@@ -745,6 +745,55 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     }
   ],
 
+  rules4: [
+    { n: 1, title: 'Сначала решение — потом источник', text: 'Выпишите 1–3 решения на ближайшее время. Под каждое — вопрос, на который вы не можете ответить сейчас. Это и есть ваш фокус; всё остальное — фон.', step: 'Запишите решение → вопрос → результат → срок' },
+    { n: 2, title: 'Жёсткий бюджет внимания', text: 'Внимание — дефицит. Держите не больше 3 активных вопросов и 20 источников. Радар — 15 минут в день, глубина — 2–4 часа в неделю, эксперимент — 1–2 часа в неделю, ревизия — 30 минут в месяц.', step: 'Поставьте слоты в календарь' },
+    { n: 3, title: 'Один вопрос → один результат', text: 'Изучаемое должно заканчиваться продуктом: решением, заметкой-выводом, прототипом, оффером или записанным прогнозом. Нет результата на ближайший месяц — это знание «про запас».', step: 'Назовите, что появится через месяц' },
+    { n: 4, title: 'Молчание — норма', text: 'Пропустить 95% — правильно. Провал — не «не уследил», а читать всё и ничего не менять в действиях. Считайте не прочитанные единицы, а осознанные решения пропустить.', step: 'Не решал дольше 90 секунд — пропускай' }
+  ],
+
+  rules10: [
+    'Сначала решение — потом источник. Нет решения → нет чтения.',
+    'Три вопроса к тезису: первичка? метод? чей интерес?',
+    'Разделяйте 6 функций наблюдения; не смешивайте «новость» и «доказательство».',
+    'Держите 1/5 внимания на несогласных (дисконформаторы).',
+    'Ядро 5–7 источников, периферия ≤20; ежеквартальная ревизия.',
+    '10–15 минут радара в день, 2–4 часа глубины в неделю, 30 минут ревизии в месяц.',
+    'Каждое «важное» — в заметку с фразой «что меняю».',
+    'Учите инварианты (статистика, причинность, байес, письмо), а не инструменты.',
+    'Учитесь по доказанным техникам: проверка по памяти, интервалы, перемешивание; объясняйте своими словами.',
+    'Прогнозируйте письменно с вероятностями и сверяйте — это единственный настоящий апдейт картины мира.'
+  ],
+
+  digestFormat: [
+    'Один экран: ≤250 слов, 5–8 пунктов максимум.',
+    'У каждого пункта: первоисточник (ссылка или DOI), суть в 1–2 фразы.',
+    'Обязательно: «что это может изменить у меня» и контр-аргумент или ограничение.',
+    'Вердикт по каждому пункту: «глубоко» или «пропустить».',
+    'Не «всё, что случилось», а «что стоит вашего решения».',
+    'Раз в неделю — «красная команда»: 3 аргумента против вашей текущей позиции.',
+    'Раз в месяц — ревизия: какие источники дали 0 решений — отключить.'
+  ],
+
+  antiPatterns: [
+    { name: 'FOMO и «уследить за всем»', fix: 'Метрика не «покрытие поля», а изменившиеся решения. Пропускать 95% — норма.' },
+    { name: 'Коллекционерство', fix: 'Закладка — не знание. Заметка должна заканчиваться фразой «что меняю».' },
+    { name: 'Продуктивная прокрастинация', fix: '«Поучусь ещё» вместо маленького действия. Лечится правилом «вопрос → результат».' },
+    { name: 'Бесконечная настройка системы', fix: 'Дашборды и правила не заменяют чтение одного первоисточника и один шаг.' },
+    { name: 'Чтение только подтверждающего', fix: 'Минимум 1/5 внимания — скептикам и несогласным.' },
+    { name: 'Новость важнее фундамента', fix: 'Свежесть не делает знание верным. Смотрите на воспроизводимость и дату.' },
+    { name: 'Погоня за чужими таймлайнами', fix: 'Чужие кейсы — выжившие. Сравнивайте себя с собственными прогнозами.' }
+  ],
+
+  leverPrinciples: [
+    'Рычаг — это отдача на усилие, а не занятость: один час может дать 0,1 результата, а может — 100.',
+    'Рычаги перемножаются: ноль в любом множителе обнуляет всё. Сон и внимание — база.',
+    'Портфель внимания: 70% — основные рычаги, 20% — смежные, 10% — эксперименты. Новых рычагов — не больше двух за раз.',
+    'Сначала удалить, потом оптимизировать, и только потом автоматизировать.',
+    'У рычага есть срок: компаундинг требует месяцев и лет. «Начато и брошено» — худший вариант.',
+    'Проверка: что исчезнет из вашего списка, если это сделать? И сократится ли результат на 20%, если убрать 20% усилий?'
+  ],
+
   quotes: [
     '«Богатство информации означает бедность внимания» — Герберт Саймон, 1971',
     'Информация имеет цену только через решение (value of information).',
@@ -1089,7 +1138,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   var ANKETA_VER = 2;
   var state = {
     tab: 'overview', subs: {}, demo: false, theme: 'light', tplSourcesHidden: false, answers: null, free: '', wiz: null, wizStep: 0,
-    audit: {}, plan: {}, forecasts: [], decisions: [], notes: [], sources: {}, extraSources: [], srcFilter: 'all', sourceReview: '', feedHidden: {}, feedKind: 'all', earnCat: 'all', earnSkill: 'all', earnKind: 'all', earnSpeed: 'all', hypo: { way: '', a: {}, d: {} }, reviews: [], lvFilter: 'all', lvSearch: ''
+    audit: {}, plan: {}, forecasts: [], decisions: [], notes: [], sources: {}, extraSources: [], srcFilter: 'all', sourceReview: '', feedHidden: {}, feedKind: 'all', digest: [], fnFocus: '', earnCat: 'all', earnSkill: 'all', earnKind: 'all', earnSpeed: 'all', hypo: { way: '', a: {}, d: {} }, reviews: [], lvFilter: 'all', lvSearch: ''
   };
   try {
     var raw = localStorage.getItem(KEY);
@@ -1098,6 +1147,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   if (!Array.isArray(state.decisions)) state.decisions = [];
   if (!Array.isArray(state.forecasts)) state.forecasts = [];
   if (!Array.isArray(state.notes)) state.notes = [];
+  if (!Array.isArray(state.digest)) state.digest = [];
+  if (typeof state.fnFocus !== 'string') state.fnFocus = '';
   if (!state.sources || typeof state.sources !== 'object') state.sources = {};
   if (!Array.isArray(state.extraSources)) state.extraSources = [];
   if (!state.srcFilter) state.srcFilter = 'all';
@@ -1123,17 +1174,17 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   applyTheme();
 
   var NAV = [
-    { id: 'today', name: 'Сегодня', lead: 'Цель, следующий шаг и что проверить' },
-    { id: 'razbor', name: 'Разбор', lead: 'Понять, чем заняться, и выбрать первый шаг', subs: [['anketa', 'Чем заниматься'], ['audit', 'Что уже делаю']] },
-    { id: 'plan', name: 'План', lead: 'Цель на 90 дней, шаги и проверка', subs: [['decisions', 'Цель и дела'], ['checklist', 'Шаги'], ['forecasts', 'Проверка'], ['rhythm', 'Ритм и итоги']] },
-    { id: 'potok', name: 'Поток', lead: 'Что читать и что из этого делать', subs: [['radar', 'Радар недели'], ['notes', 'Копилка'], ['sources', 'Источники']] },
-    { id: 'library', name: 'Библиотека', lead: 'Справочник: рычаги, заработок, методы, материалы', subs: [['levers', 'Рычаги'], ['earn', 'Атлас заработка'], ['methods', 'Методы'], ['materials', 'Материалы']] }
+    { id: 'today', name: 'Сегодня', lead: 'Главное на сегодня: решение, вопрос и следующий шаг' },
+    { id: 'razbor', name: 'Разбор', lead: 'Мои решения и вопросы — с этого начинается система', subs: [['questions', 'Решения и вопросы'], ['forecasts', 'Калибровка']] },
+    { id: 'plan', name: 'План', lead: 'Правила старта, ритм внимания и итоги', subs: [['rules', 'Правила'], ['rhythm', 'Ритм и итоги'], ['checklist', 'Шаги 90 дней']] },
+    { id: 'potok', name: 'Поток', lead: 'Дайджест по формату: что читать и что это меняет', subs: [['radar', 'Дайджест'], ['notes', 'Копилка'], ['sources', 'Источники']] },
+    { id: 'library', name: 'Рычаги', lead: '15 рычагов, что уже работает, и методы', subs: [['levers', 'Рычаги'], ['audit', 'Что уже делаю'], ['knowledge', 'Методы'], ['materials', 'Материалы'], ['earn', 'Заработок'], ['archive_anketa', 'Анкета (архив)']] }
   ];
   /* старые имена вкладок → раздел/подраздел (совместимость go() и сохранённого состояния) */
   var OLD_TABS = {
-    overview: ['today', ''], anketa: ['razbor', 'anketa'], audit: ['razbor', 'audit'],
-    decisions: ['plan', 'decisions'], plan: ['plan', 'checklist'], stream: ['potok', 'radar'],
-    levers: ['library', 'levers'], knowledge: ['library', 'methods'], base: ['library', 'earn']
+    overview: ['today', ''], anketa: ['library', 'archive_anketa'], audit: ['library', 'audit'],
+    decisions: ['razbor', 'questions'], stream: ['potok', 'radar'],
+    levers: ['library', 'levers'], knowledge: ['library', 'knowledge'], base: ['library', 'earn']
   };
   var AUDIT_LABS = ['не делаю', 'редко', 'регулярно', 'системно'];
   var CONTOUR_LABEL = { mind: 'Мозг', output: 'Выход', opp: 'Возможности', meta: 'Время и правила' };
@@ -1285,129 +1336,111 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var ds = state.decisions || [];
     var fc = state.forecasts || [];
     var decDone = ds.filter(function (d) { return d.status !== 'drop'; }).length;
+    var digestDone = (state.digest || []).length > 0 || (state.notes || []).some(function (n) { return !n.done; });
     return [
-      { done: hasAnswers(), title: 'Пройти разбор', hint: '3 минуты вопросов → понятное направление и первый шаг', btn: 'razbor', btnTxt: hasAnswers() ? 'Открыть' : 'Пройти' },
-      { done: decDone >= 1, title: 'Записать одно дело на 90 дней' + (decDone ? ' (' + Math.min(decDone, 3) + '/3)' : ''), hint: 'что хотите получить, что мешает и когда проверите', btn: 'decisions', btnTxt: decDone ? 'Открыть' : 'Записать' },
-      { done: (planDone() > 0 && fc.length > 0), title: 'Сделать шаг и проверить предположение', hint: 'отметить шаг и записать, что, по-вашему, произойдёт', btn: 'checklist', btnTxt: 'К шагам' }
+      { done: decDone >= 1, title: 'Записать решения и вопросы' + (decDone ? ' (' + Math.min(decDone, 3) + '/3)' : ''), hint: '1–3 решения, под каждое — вопрос без ответа и результат к сроку', btn: 'razbor', btnTxt: decDone ? 'Открыть' : 'Записать' },
+      { done: digestDone, title: 'Разобрать один пункт дайджеста', hint: 'первоисточник · суть · что меняет · контр-аргумент · вердикт', btn: 'radar', btnTxt: digestDone ? 'Открыть' : 'К потоку' },
+      { done: fc.length > 0, title: 'Записать один прогноз', hint: 'вероятность и дата — и сверить, когда придёт срок', btn: 'forecasts', btnTxt: fc.length ? 'Открыть' : 'Записать' }
     ];
   }
 
-  function goalForToday() {
-    var active = (state.decisions || []).filter(function (d) { return d.status === 'open'; });
-    if (active.length) {
-      var d = active[0];
-      return { title: d.title, detail: d.artifact ? 'Результат: ' + d.artifact : 'Опишите, что должно появиться через месяц.', question: d.question || '', due: d.due || '', from: 'decision' };
-    }
-    if (hasAnswers()) {
-      var res = computeProfile(state.answers);
-      var v = anketaVerdict(state.answers, res);
-      return { title: v.title, detail: 'Направление из разбора. Запишите одно конкретное дело на 90 дней — что должно получиться и когда вы это проверите.', question: '', due: '', from: 'verdict' };
-    }
-    return null;
+  function activeDecisionToday() {
+    return (state.decisions || []).filter(function (d) { return d.status === 'open'; })[0] || null;
   }
 
-  function goalCardToday() {
-    var g = goalForToday();
-    if (!g) {
-      return '<div class="card goalcard" style="margin-bottom:12px"><div class="tlab">Ваша цель на 90 дней</div>' +
-        '<p class="vtitle"><b>Цель пока не сформулирована</b></p>' +
-        '<p class="small muted">Цель здесь — одно понятное дело: что вы хотите получить или проверить за 90 дней. Начните с разбора или сразу запишите дело в план.</p>' +
-        '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'plan\',\'decisions\')">Записать цель</button>' +
-        '<button class="btn sm ghost" onclick="APP.go(\'razbor\')">Пройти разбор</button></div></div>';
+  function decisionCardToday() {
+    var d = activeDecisionToday();
+    if (!d) {
+      return '<div class="card goalcard" style="margin-bottom:12px"><div class="tlab">С чего начать</div>' +
+        '<p class="vtitle"><b>Сначала решение — потом источники</b></p>' +
+        '<p class="small muted">Запишите одно решение и вопрос, на который не можете ответить сейчас. Под них — источники, дайджест и прогнозы. Всё, что не относится к вопросу, — пропускайте.</p>' +
+        '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'razbor\',\'questions\')">Записать решение</button>' +
+        '<button class="btn sm ghost" onclick="APP.openSub(\'plan\',\'rules\')">Правила системы</button></div></div>';
     }
-    var meta = '';
-    if (g.question) meta += 'Что мешает: ' + esc(g.question) + ' · ';
-    if (g.due) meta += 'Проверить до ' + esc(g.due);
-    var btn = g.from === 'decision'
-      ? '<button class="btn sm" onclick="APP.openSub(\'plan\',\'decisions\')">Открыть цель</button>'
-      : '<button class="btn sm primary" onclick="APP.openSub(\'plan\',\'decisions\')">Записать дело</button>';
-    return '<div class="card goalcard" style="margin-bottom:12px"><div class="tlab">Ваша цель на 90 дней</div>' +
-      '<p class="vtitle"><b>' + esc(g.title) + '</b></p>' +
-      '<p class="small muted" style="margin-bottom:4px">' + esc(g.detail) + '</p>' +
-      (meta ? '<p class="small muted" style="margin:0 0 8px">' + meta + '</p>' : '') +
-      '<div class="row">' + btn + '</div></div>';
+    var bits = [];
+    if (d.question) bits.push('Вопрос: ' + esc(d.question)); else bits.push('Вопрос пока не сформулирован — добавьте его к решению.');
+    if (d.artifact) bits.push('Результат к сроку: ' + esc(d.artifact));
+    if (d.due) bits.push('Срок проверки: ' + esc(d.due));
+    return '<div class="card goalcard" style="margin-bottom:12px"><div class="tlab">Ваше решение</div>' +
+      '<p class="vtitle"><b>' + esc(d.title) + '</b></p>' +
+      '<p class="small muted" style="margin-bottom:8px">' + bits.join(' · ') + '</p>' +
+      '<div class="row"><button class="btn sm" onclick="APP.openSub(\'razbor\',\'questions\')">Открыть решение</button>' +
+      '<button class="btn sm ghost" onclick="APP.openSub(\'potok\',\'radar\')">К дайджесту</button></div></div>';
   }
 
   function nextStepToday() {
-    var active = (state.decisions || []).filter(function (d) { return d.status === 'open'; });
-    if (!hasAnswers() && !active.length) {
-      return { title: 'Начните с короткого разбора', text: 'Ответьте на несколько вопросов о ситуации — это займёт 3 минуты. В конце будет понятно, с чего начать.', btn: 'Пройти разбор', go: "APP.go('razbor')" };
-    }
-    if (!active.length) {
-      return { title: 'Запишите одно дело на 90 дней', text: 'Что вы хотите получить или проверить? Опишите результат и срок проверки — одного дела достаточно для старта.', btn: 'Записать дело', go: "APP.openSub('plan','decisions')" };
-    }
-    var d = active[0];
-    var text = 'Результат: ' + (d.artifact || 'пока не описан') + (d.due ? ' · Срок: ' + d.due : '');
-    return { title: 'Ваше дело: ' + d.title, text: text, btn: 'Открыть план', go: "APP.openSub('plan','decisions')" };
+    var d = activeDecisionToday();
+    if (!d) return { title: 'Записать первое решение и вопрос', text: 'Что вы решаете и на какой вопрос не можете ответить сейчас? Это займёт пару минут и задаст фокус всему остальному.', btn: 'Открыть разбор', go: "APP.openSub('razbor','questions')" };
+    if (!d.question) return { title: 'Сформулировать вопрос к решению', text: 'Без вопроса источники не из чего выбирать. Напишите, на что именно вы не можете ответить сейчас.', btn: 'Открыть решение', go: "APP.openSub('razbor','questions')" };
+    if (!(state.forecasts || []).length) return { title: 'Записать один прогноз', text: 'Что, по-вашему, произойдёт с вашим решением и насколько вы уверены? Укажите вероятность и дату проверки.', btn: 'Открыть калибровку', go: "APP.openSub('razbor','forecasts')" };
+    var notes = (state.notes || []).filter(function (n) { return !n.done; });
+    if (notes.length) return { title: 'Разобрать одну заметку из копилки', text: 'Заметка без вывода — коллекционерство. Решите: это меняет ваш вопрос или пора в архив?', btn: 'Открыть копилку', go: "APP.openSub('potok','notes')" };
+    return { title: 'Разобрать один пункт дайджеста', text: 'Найдите пункт, который может изменить ваше решение, и опишите: что именно и почему.', btn: 'Открыть дайджест', go: "APP.openSub('potok','radar')" };
+  }
+
+  function fnBlockToday() {
+    var cur = state.fnFocus === '' || state.fnFocus === undefined ? null : +state.fnFocus;
+    var btns = (DATA.functions || []).map(function (f, i) {
+      return '<button class="segbtn' + (cur === i ? ' on' : '') + '" onclick="APP.setFnFocus(' + i + ')">' + esc(f.name) + '</button>';
+    }).join('');
+    var sel = cur !== null && DATA.functions[cur] ? '<p class="small" style="margin:8px 0 0"><b>Сейчас закрываю:</b> ' + esc(DATA.functions[cur].name) + ' — ' + esc(DATA.functions[cur].desc) + '</p>' : '<p class="small muted" style="margin:8px 0 0">Не выбрано. Спросите себя: какую из шести функций я закрываю, когда открываю ленту?</p>';
+    return '<div class="card" style="margin-bottom:14px"><div class="tlab">Шесть функций наблюдения</div><div class="seg">' + btns + '</div>' + sel + '</div>';
   }
 
   function viewToday() {
     if (isFreshUser()) {
       return demoBar() + '<section class="hero todayhero">' +
         '<div class="kicker">Система рычагов</div>' +
-        '<h1>Найдите, чем заняться —<br>и доведите до результата</h1>' +
-        '<p class="lead">Цель проста: за 90 дней выбрать одно направление и получить один понятный результат — статью, продукт или первые деньги. Без попытки успеть всё сразу.</p>' +
-        '<p class="small muted" style="margin-top:8px">Как это работает: 3 минуты вопросов о вашей ситуации → короткий ответ, с чего начать → одно дело на 90 дней и понятные шаги. Ответы хранятся только в вашем браузере.</p>' +
+        '<h1>Что изучать, за кем следить —<br>и зачем</h1>' +
+        '<p class="lead">Цель: принимать более точные решения. Сначала — ваши решения и вопросы, потом источники под них. Читать всё подряд не нужно: 95% можно пропускать.</p>' +
+        '<p class="small muted" style="margin-top:8px">Как это работает: 1–3 решения и вопрос под каждое → дайджест по формату (первоисточник, что меняет, контр-аргумент, вердикт) → прогнозы с вероятностью и датой, чтобы калиброваться. Ответы хранятся только в вашем браузере.</p>' +
         '<div class="herobtns">' +
-        '<button class="btn primary" onclick="APP.go(\'razbor\')">Пройти разбор →</button>' +
+        '<button class="btn primary" onclick="APP.openSub(\'razbor\',\'questions\')">Начать с решений →</button>' +
         '<button class="btn" onclick="APP.loadDemo()">Посмотреть пример</button>' +
         '<button class="btn ghost" onclick="APP.openAbout()">О проекте</button>' +
         '</div>' +
         '<div class="tsteps">' +
-        '<div><b>1 · Разбор</b><span>несколько вопросов о ситуации → что делать дальше</span></div>' +
-        '<div><b>2 · План</b><span>одно дело на 90 дней, результат и срок</span></div>' +
-        '<div><b>3 · Проверка</b><span>шаги, предположения и итоги: что сработало</span></div>' +
+        '<div><b>1 · Решения и вопросы</b><span>1–3 решения, под каждое — вопрос без ответа</span></div>' +
+        '<div><b>2 · Дайджест</b><span>один экран: первоисточник, что меняет, контр-аргумент</span></div>' +
+        '<div><b>3 · Калибровка</b><span>прогнозы с вероятностью и датой, сверка и выводы</span></div>' +
         '</div>' +
         '<p class="note">Без регистрации: ответы и прогресс хранятся только в вашем браузере. Работает офлайн.</p>' +
         '</section>' +
         '<details class="acc" style="margin-top:16px"><summary>Что внутри</summary><div class="accbody">' +
         '<div class="grid c2">' +
-        '<button class="lcard" onclick="APP.go(\'razbor\')"><b>Разбор</b><span class="lc-one">вопросы о ситуации и понятный ответ, с чего начать; плюс проверка привычек</span></button>' +
-        '<button class="lcard" onclick="APP.go(\'plan\')"><b>План</b><span class="lc-one">одно дело на 90 дней, шаги и проверка результатов</span></button>' +
-        '<button class="lcard" onclick="APP.go(\'potok\')"><b>Поток</b><span class="lc-one">что почитать по теме и что из этого стоит сохранить</span></button>' +
-        '<button class="lcard" onclick="APP.go(\'library\')"><b>Библиотека</b><span class="lc-one">справочник: приёмы, способы заработка, материалы и источники</span></button>' +
+        '<button class="lcard" onclick="APP.openSub(\'razbor\',\'questions\')"><b>Разбор</b><span class="lc-one">решения и вопросы; калибровка прогнозов</span></button>' +
+        '<button class="lcard" onclick="APP.openSub(\'potok\',\'radar\')"><b>Поток</b><span class="lc-one">дайджест по формату, копилка и журнал источников</span></button>' +
+        '<button class="lcard" onclick="APP.go(\'library\')"><b>Рычаги</b><span class="lc-one">15 рычагов, что уже работает, и методы</span></button>' +
+        '<button class="lcard" onclick="APP.openSub(\'plan\',\'rules\')"><b>План</b><span class="lc-one">правила старта, ритм внимания и итоги</span></button>' +
         '</div></div></details>';
     }
-    var fcard;
-    if (hasAnswers()) {
-      var res = computeProfile(state.answers);
-      var v = anketaVerdict(state.answers, res);
-      fcard = '<div class="card tcard"><div class="tlab">Ваше направление</div>' +
-        '<p class="vtitle"><b>' + esc(String(v.title).replace(/^Ваш фокус:\s*/, '')) + '</b></p>' +
-        '<p class="small muted">' + esc(v.main) + '</p>' +
-        '<div class="row"><button class="btn sm" onclick="APP.go(\'razbor\')">Открыть разбор</button></div></div>';
-    } else {
-      fcard = '<div class="card tcard"><div class="tlab">Ваше направление</div>' +
-        '<p class="vtitle"><b>Разбор ещё не пройден</b></p>' +
-        '<p class="small muted">3 минуты вопросов — и будет понятно, с чего начать.</p>' +
-        '<div class="row"><button class="btn sm primary" onclick="APP.go(\'razbor\')">Пройти разбор →</button></div></div>';
-    }
     var na = nextStepToday();
-    var fcAll = state.forecasts || [];
-    var fcWait = fcAll.filter(function (f) { return f.done === null || f.done === undefined; });
-    var fcDue = fcWait.filter(function (f) { return f.date && new Date(f.date) <= new Date(); }).length;
+    var fcWait = (state.forecasts || []).filter(function (f) { return f.done === null || f.done === undefined; });
+    var auditN = Object.keys(state.audit || {}).filter(function (k) { return +state.audit[k] > 0; }).length;
     var steps = onboardSteps().map(function (st, i) {
-      var dest = st.btn === 'razbor' ? 'APP.go(\'razbor\')' : 'APP.openSub(\'' + (st.btn === 'decisions' ? 'plan\',\'decisions' : 'plan\',\'checklist') + '\')';
+      var dest = st.btn === 'razbor' ? "APP.openSub('razbor','questions')" : (st.btn === 'radar' ? "APP.openSub('potok','radar')" : "APP.openSub('razbor','forecasts')");
       return '<div class="steprow' + (st.done ? ' done' : '') + '"><span class="stepdot">' + (st.done ? '✓' : (i + 1)) + '</span>' +
         '<span class="steptxt"><b>' + esc(st.title) + '</b><span class="muted small"> ' + esc(st.hint) + '</span></span>' +
         '<button class="btn sm' + (st.done ? ' ghost' : ' primary') + '" onclick="' + dest + '">' + st.btnTxt + '</button></div>';
     }).join('');
-
     return demoBar() +
-      '<div class="sechead"><h1 class="sectitle">Сегодня</h1><p class="seclead">Здесь только главное: ваша цель, один следующий шаг и что проверить. Остальное — по желанию.</p></div>' +
-      goalCardToday() +
+      '<div class="sechead"><h1 class="sectitle">Сегодня</h1><p class="seclead">Главное на сегодня: ваше решение, вопрос и один следующий шаг. Остальное — фон.</p></div>' +
+      decisionCardToday() +
       '<div class="tgrid">' +
-      fcard +
       '<div class="card tcard"><div class="tlab">Что сделать сейчас</div>' +
       '<p class="vtitle"><b>' + esc(na.title) + '</b></p><p class="small muted">' + esc(na.text) + '</p>' +
       '<div class="row"><button class="btn sm" onclick="' + na.go + '">' + esc(na.btn) + '</button></div></div>' +
-      '<div class="card tcard"><div class="tlab">Что проверить</div><p class="vtitle"><b>' + fcWait.length + '</b> ждут проверки</p>' +
-      '<p class="small muted">' + (fcDue ? fcDue + ' уже пора проверить.' : 'Записывайте, что, по-вашему, произойдёт, и возвращайтесь в срок.') + '</p>' +
-      '<div class="row"><button class="btn sm" onclick="APP.openSub(\'plan\',\'forecasts\')">Открыть проверку</button></div></div>' +
-      '<div class="card tcard"><div class="tlab">Что почитать</div><p class="vtitle">Новое: <b>' + feedCount() + '</b> · Сохранённое: <b>' + noteCount() + '</b></p>' +
-      '<p class="small muted">Читайте только то, что помогает вашей цели. Остальное спокойно пропускайте.</p>' +
-      '<div class="row"><button class="btn sm" onclick="APP.openSub(\'potok\',\'radar\')">Открыть поток</button></div></div>' +
+      '<div class="card tcard"><div class="tlab">Калибровка</div><p class="vtitle"><b>' + fcWait.length + '</b> прогнозов ждут проверки</p>' +
+      '<p class="small muted">' + (fcWait.length ? 'Записывайте, что произойдёт, с вероятностью и датой — и сверяйте.' : 'Запишите первое предположение с вероятностью и датой — так вы учитесь точнее оценивать решения.') + '</p>' +
+      '<div class="row"><button class="btn sm" onclick="APP.openSub(\'razbor\',\'forecasts\')">Открыть калибровку</button></div></div>' +
+      '<div class="card tcard"><div class="tlab">Дайджест</div><p class="vtitle">Новое: <b>' + feedCount() + '</b> · Разобрано: <b>' + (state.digest || []).length + '</b></p>' +
+      '<p class="small muted">Читайте только то, что меняет ваше решение. Остальное спокойно пропускайте.</p>' +
+      '<div class="row"><button class="btn sm" onclick="APP.openSub(\'potok\',\'radar\')">Открыть дайджест</button></div></div>' +
+      '<div class="card tcard"><div class="tlab">Рычаги</div><p class="vtitle">Отмечено: <b>' + auditN + ' из 15</b></p>' +
+      '<p class="small muted">Что уже работает и что можно усилить первым — сон, внимание, обучение, решения, код, публичность.</p>' +
+      '<div class="row"><button class="btn sm" onclick="APP.openSub(\'library\',\'audit\')">Проверить рычаги</button></div></div>' +
       '</div>' +
+      fnBlockToday() +
       '<div class="card pathcard"><h3 style="margin-top:0">Ваш путь</h3>' + steps + '</div>';
   }
 
@@ -1719,7 +1752,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   /* ---------- решения на 90 дней ---------- */
   function openDecisions() { return (state.decisions || []).filter(function (d) { return d.status === 'open'; }).length; }
 
-  function viewDecisions() {
+  function viewQuestions() {
     var ds = state.decisions || [];
     var active = ds.filter(function (d) { return d.status === 'open'; });
     var cards = ds.length ? ds.map(function (d) {
@@ -1728,32 +1761,34 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       var stTxt = d.status === 'done' ? 'готово ✓' : (d.status === 'drop' ? 'отложено' : 'в работе');
       return '<div class="card dc"><div class="dc-head"><span class="tag ' + st + '">' + stTxt + '</span><b>' + esc(d.title) + '</b></div>' +
         '<dl class="dc-fields">' +
-        '<dt>Что мешает</dt><dd>' + esc(d.question || '—') + '</dd>' +
-        '<dt>Что появится через месяц</dt><dd>' + esc(d.artifact || '—') + '</dd>' +
+        '<dt>Вопрос</dt><dd>' + esc(d.question || '— пока не сформулирован') + '</dd>' +
+        '<dt>Результат к сроку</dt><dd>' + esc(d.artifact || '— пока не описан') + '</dd>' +
         '<dt>Срок проверки</dt><dd>' + esc(d.due || '—') + (dleft !== null ? ' <span class="muted small">(' + (dleft >= 0 ? 'осталось ' + dleft + ' дн.' : 'срок прошёл') + ')</span>' : '') + '</dd></dl>' +
         '<div class="row">' +
         (d.status === 'open'
           ? '<button class="btn sm" onclick="APP.setDecision(\'' + d.id + '\',\'done\')">Готово ✓</button><button class="btn sm ghost" onclick="APP.setDecision(\'' + d.id + '\',\'drop\')">Отложить</button>'
           : '<button class="btn sm ghost" onclick="APP.setDecision(\'' + d.id + '\',\'open\')">Вернуть в работу</button>') +
         '<button class="btn sm ghost" onclick="APP.delDecision(\'' + d.id + '\')">Удалить</button></div></div>';
-    }).join('') : '<p class="muted">Пока нет ни одного дела. Запишите первое — что хотите получить или проверить за 90 дней.</p>';
+    }).join('') : '<p class="muted">Пока нет ни одного решения. Начните с одного: что вы решаете и какой вопрос нужно прояснить?</p>';
 
     var form = '';
     if (active.length >= 3) {
-      form = '<div class="warnbox">В работе уже 3 дела — это максимум, чтобы не распыляться. Закройте или отложите одно, чтобы добавить новое.</div>';
+      form = '<div class="warnbox">В работе уже 3 решения — это максимум, чтобы не распыляться. Закройте или отложите одно, чтобы добавить новое.</div>';
     } else {
-      form = '<div class="card" style="margin-top:14px"><h3 style="margin-top:2px">Новое дело на 90 дней</h3>' +
+      form = '<div class="card" style="margin-top:14px"><h3 style="margin-top:2px">Новое решение</h3>' +
         '<div class="dcform">' +
-        '<input id="dc_title" aria-label="Что вы хотите получить" placeholder="Что вы хотите получить? Напр. «Запустить первый продукт для…»">' +
-        '<input id="dc_question" aria-label="Что мешает" placeholder="Что сейчас мешает? (необязательно)">' +
-        '<input id="dc_artifact" aria-label="Что появится через месяц" placeholder="Что конкретно появится через месяц? (лендинг, текст, первый клиент)">' +
+        '<input id="dc_title" aria-label="Решение" placeholder="Решение: что вы решаете? Напр. «Какой вопрос проекта проверить первым»">' +
+        '<input id="dc_question" aria-label="Вопрос" placeholder="Вопрос, на который вы не можете ответить сейчас">' +
+        '<input id="dc_artifact" aria-label="Результат к сроку" placeholder="Что должно появиться к сроку: заметка-вывод, тест, прототип, оффер">' +
         '<input id="dc_due" type="date" aria-label="Срок проверки" value="' + isoPlusDays(30) + '">' +
-        '<button class="btn primary" onclick="APP.addDecision()">Записать дело</button></div>' +
-        '<p class="note">Срок нужен, чтобы вернуться и проверить результат. «Готово» — когда результат есть; «Отложить» — осознанно закрыть без чувства вины.</p></div>';
+        '<button class="btn primary" onclick="APP.addDecision()">Записать решение</button></div>' +
+        '<p class="note">Сначала решение — потом источники. Одно решение → один вопрос → один результат к сроку. «Готово» — когда результат есть; «Отложить» — сознательно закрыть.</p></div>';
     }
-    return '<h2 style="margin-top:6px">Цель на 90 дней</h2>' +
-      '<p class="sub">Здесь вы записываете, что хотите получить или проверить. Одно дело — один результат и срок проверки. В работе — не больше трёх дел.</p>' +
-      (state.free ? '<div class="quote">Вопрос, который вы хотите проверить: «' + esc(state.free) + '». Превратите его в одно дело ниже.</div>' : '') +
+    return '<h2 style="margin-top:6px">Решения и вопросы</h2>' +
+      '<p class="sub">С этого начинается система: 1–3 активных решения. Под каждое — вопрос, на который вы не можете ответить сейчас, и результат, который проверите к сроку. Это ваш фокус; всё остальное — фон.</p>' +
+      '<div class="card" style="margin-bottom:12px"><b>Нет решения → нет чтения.</b> <span class="small muted">Сначала выпишите решение и вопрос, а уже потом подбирайте источники под них — по ролям, а не «что попалось».</span>' +
+      '<div class="row"><button class="btn sm ghost" onclick="APP.openSub(\'plan\',\'rules\')">Правила и роли источников</button></div></div>' +
+      (state.free ? '<div class="quote">Вопрос, который вы хотели проверить: «' + esc(state.free) + '». Превратите его в одно решение ниже.</div>' : '') +
       cards + form;
   }
 
@@ -1855,19 +1890,50 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         '<button class="linkbtn" onclick="APP.feedToNote(\'' + it.id + '\')">→ в копилку</button>' +
         '<button class="linkbtn" onclick="APP.feedHide(\'' + it.id + '\')">скрыть</button></div></div>';
     }).join('');
-    return '<h3 style="margin-top:10px">Радар недели <span class="muted small">обновлён ' + esc(F.generated || '') + '</span></h3>' +
-      '<p class="sub">Выпуски дайджестов одной лентой: «в копилку» — подумать (уйдёт в заметки), «скрыть» — пропустить. Не про 3 вопроса — закрывай сразу.</p>' +
+    return '<h3 style="margin-top:10px">Лента дайджестов <span class="muted small">обновлён ' + esc(F.generated || '') + '</span></h3>' +
+      '<p class="sub">Сортируйте сразу: «в копилку» — подумать, «скрыть» — пропустить. Если пункт не про ваш вопрос — закрывайте.</p>' +
       '<div class="seg">' + seg + '</div>' +
       '<div class="card" style="padding-top:4px;padding-bottom:4px">' + list + '</div>';
   }
 
+  function digestListHtml() {
+    var dg = state.digest || [];
+    if (!dg.length) return '<p class="muted small">Пока нет разобранных пунктов. Добавьте один — по формату: первоисточник, суть, что меняет, контр-аргумент, вердикт.</p>';
+    var fnNames = (DATA.functions || []).map(function (f) { return f.name; });
+    return dg.slice().reverse().map(function (d) {
+      var fname = fnNames[+d.fn] || '—';
+      var vtxt = d.verdict === 'deep' ? 'глубоко' : 'пропустить';
+      return '<div class="card digest-item"><div class="dc-head"><span class="tag ' + (d.verdict === 'deep' ? 'ok' : '') + '">' + vtxt + '</span><b>' + esc(d.summary || 'Без названия') + '</b></div>' +
+        '<dl class="dc-fields">' +
+        '<dt>Первоисточник</dt><dd>' + esc(d.source || '—') + '</dd>' +
+        '<dt>Что меняет</dt><dd>' + esc(d.changes || '—') + '</dd>' +
+        '<dt>Контр-аргумент</dt><dd>' + esc(d.counter || '—') + '</dd>' +
+        '<dt>Функция</dt><dd>' + esc(fname) + '</dd></dl>' +
+        '<div class="row"><button class="btn sm ghost" onclick="APP.delDigest(\'' + d.id + '\')">Удалить</button></div></div>';
+    }).join('');
+  }
+
   function viewRadar() {
+    var fnOpts = (DATA.functions || []).map(function (f, i) { return '<option value="' + i + '">' + esc(f.name) + '</option>'; }).join('');
+    var form = '<div class="card"><h3 style="margin-top:2px">Добавить пункт дайджеста</h3>' +
+      '<div class="dcform">' +
+      '<input id="dg_source" aria-label="Первоисточник" placeholder="Первоисточник: ссылка или DOI">' +
+      '<input id="dg_summary" aria-label="Суть" placeholder="Суть в 1–2 фразы">' +
+      '<input id="dg_changes" aria-label="Что это может изменить" placeholder="Что это может изменить у меня?">' +
+      '<input id="dg_counter" aria-label="Контр-аргумент" placeholder="Контр-аргумент или ограничение">' +
+      '<select id="dg_fn" aria-label="Функция наблюдения">' + fnOpts + '</select>' +
+      '<select id="dg_verdict" aria-label="Вердикт"><option value="skip">Пропустить</option><option value="deep">Глубоко</option></select>' +
+      '<button class="btn primary" onclick="APP.addDigest()">Записать пункт</button></div>' +
+      '<p class="note">Не «всё, что случилось», а «что стоит вашего решения». Если не можете назвать, что это меняет, — пропускайте.</p></div>';
+    var fmt = '<details class="acc" open><summary>Формат одного пункта дайджеста</summary><div class="accbody"><ul class="ulist">' +
+      (DATA.digestFormat || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div></details>';
     var fb = feedBlock();
-    if (!fb) {
-      return '<div class="card"><p class="muted" style="margin:0">Лента пока пуста: она собирается из дайджестов (файл <code>feed.js</code>). Входящее можно складывать в копилку.</p>' +
-        '<div class="row"><button class="btn sm" onclick="APP.openSub(\'potok\',\'notes\')">Открыть копилку</button></div></div>';
-    }
-    return '<p class="small muted">Лента собирается из дайджестов (<code>feed.js</code>); свои находки складывайте в копилку.</p>' + fb;
+    return '<p class="sub">Дайджест — это не чтение, а сортировка. Один экран, 5–8 пунктов, у каждого — первоисточник, суть, «что это меняет», контр-аргумент и вердикт «глубоко / пропустить».</p>' +
+      fmt +
+      '<h3>Мои разобранные пункты</h3>' + digestListHtml() +
+      '<h3>Добавить пункт</h3>' + form +
+      '<h3 style="margin-top:16px">Лента из дайджестов</h3>' +
+      (fb || '<div class="card"><p class="muted" style="margin:0">Лента пока пуста: она собирается из дайджестов. Свои находки добавляйте в форму выше или в копилку.</p></div>');
   }
 
   function viewNotes() {
@@ -1954,7 +2020,11 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var anti = DATA.antiLevers.map(function (a) {
       return '<div class="lcard anti" data-tier="X" data-anti="1"><b>✗ ' + esc(a.name) + '</b><span>' + esc(a.why) + '</span></div>';
     }).join('');
-    return '<p class="sub">15 рычагов и 6 анти-рычагов. ★★★ сильная эмпирика · ★★ сходящиеся данные/теория · ★ эвристика/практика.</p>' +
+    var principles = '<details class="acc" open><summary>Как работают рычаги: главное</summary><div class="accbody"><ul class="ulist">' +
+      (DATA.leverPrinciples || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+      '<p class="small muted">Tier S — делать первым; Tier A — высокий рычаг, если подходит ситуация; анти-рычаги — переоценённое и ловушки. ★★★ сильная эмпирика · ★★ сходящиеся данные или теория · ★ эвристика и практика.</p></div></details>';
+    return '<p class="sub">15 рычагов и 6 анти-рычагов: что умножает результат, а что только кажется полезным. Нажмите на карточку — суть, научная опора, минимальный шаг и ритм.</p>' +
+      principles +
       '<details class="acc"><summary>Карта: 4 контура и 15 рычагов</summary><div class="accbody"><p class="small muted">Клик по узлу — суть, научная опора и минимальный шаг.</p>' + mapBlock() + '</div></details>' +
       '<div class="seg" id="lvSeg">' + seg + '</div>' +
       '<input id="lvSearch" class="search" aria-label="Поиск по рычагам" placeholder="Поиск по рычагам…" value="' + esc(state.lvSearch || '') + '" oninput="APP.searchLevers(this.value)">' +
@@ -2153,6 +2223,29 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       reviewBlock();
   }
 
+  function viewRules() {
+    var r4 = (DATA.rules4 || []).map(function (r) {
+      return '<div class="card rulecard"><div class="tlab">Правило ' + r.n + '</div><b>' + esc(r.title) + '</b>' +
+        '<p style="margin:6px 0 4px">' + esc(r.text) + '</p><p class="small muted" style="margin:0">' + esc(r.step) + '</p></div>';
+    }).join('');
+    var fn = (DATA.functions || []).map(function (f) {
+      return '<div class="card" style="box-shadow:none"><b>' + esc(f.name) + '</b><p class="small muted" style="margin:4px 0 0">' + esc(f.desc) + '</p></div>';
+    }).join('');
+    var roles = (DATA.roles || []).map(function (r) {
+      return '<tr><td><b>' + esc(r.role) + '</b></td><td>' + esc(r.why) + '</td><td>' + esc(r.ex) + '</td></tr>';
+    }).join('');
+    return '<p class="sub">Система наблюдения за полем: что изучать, за кем следить и зачем. Главный критерий — <b>меняет ли это ваше решение</b>; качество меряется калибровкой, а не количеством прочитанного.</p>' +
+      '<h2>4 правила старта</h2>' + r4 +
+      '<h2>10 правил</h2><div class="card"><ol class="ulist">' + (DATA.rules10 || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div>' +
+      '<h2>6 функций наблюдения</h2><p class="small muted">Если не сформулировать, какую функцию вы сейчас закрываете, любая лента превращается в развлечение.</p><div class="grid c2">' + fn + '</div>' +
+      '<h2>Источник идёт за вопросом, а не наоборот</h2><p class="small muted">На один вопрос — 4–6 источников по ролям, не больше. Не меньше 1/5 внимания — скептикам и несогласным.</p>' +
+      '<div class="tblwrap"><table class="tbl"><tr><th>Роль</th><th>Зачем</th><th>Пример</th></tr>' + roles + '</table></div>' +
+      '<h2>Формат дайджеста</h2><ul class="ulist">' + (DATA.digestFormat || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+      '<h2>Антипаттерны</h2><div class="grid c2">' + (DATA.antiPatterns || []).map(function (a) {
+        return '<div class="card" style="box-shadow:none"><b>' + esc(a.name) + '</b><p class="small muted" style="margin:4px 0 0">' + esc(a.fix) + '</p></div>';
+      }).join('') + '</div>';
+  }
+
   function viewKnowledge() {
     var mlevel = { high: ['высокая', 'good'], mid: ['средняя', 'mid'], low: ['низкая', 'bad'], myth: ['миф', 'myth'] };
     return '<h2 style="margin-top:6px">Методы: правила и протоколы</h2>' +
@@ -2326,10 +2419,10 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   }
 
   var SUBVIEWS = {
-    anketa: viewAnketa, audit: viewAudit,
-    decisions: viewDecisions, checklist: viewChecklist, forecasts: viewForecasts, rhythm: viewRhythm,
+    questions: viewQuestions, forecasts: viewForecasts, rules: viewRules, rhythm: viewRhythm, checklist: viewChecklist,
     radar: viewRadar, notes: viewNotes, sources: viewSources,
-    levers: viewLevers, earn: viewEarn, methods: viewKnowledge, materials: viewMaterials
+    levers: viewLevers, audit: viewAudit, knowledge: viewKnowledge, materials: viewMaterials, earn: viewEarn,
+    archive_anketa: viewAnketa
   };
 
   function navSec(id) { return NAV.filter(function (s) { return s.id === id; })[0] || NAV[0]; }
@@ -2372,11 +2465,11 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       html = viewToday();
     } else {
       if (sec.subs && !sec.subs.some(function (x) { return x[0] === sub; })) { sub = sec.subs[0][0]; state.subs = state.subs || {}; state.subs[sec.id] = sub; }
-      var fn = SUBVIEWS[sub] || SUBVIEWS.anketa;
+      var fn = SUBVIEWS[sub] || SUBVIEWS.questions;
       html = sectionHead(sec, sub) + stripHead(fn());
     }
     app.innerHTML = html;
-    if (sec.id === 'razbor' && sub === 'audit') updateAuditUI();
+    if (sec.id === 'library' && sub === 'audit') updateAuditUI();
     if (sec.id === 'library' && sub === 'levers') applyLeverFilter();
     if (!keepScroll) window.scrollTo(0, 0);
   }
@@ -2416,7 +2509,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     state.answers = null; state.free = ''; state.audit = {}; state.plan = {}; state.forecasts = []; state.decisions = [];
     state.notes = []; state.sources = {}; state.extraSources = []; state.sourceReview = ''; state.feedHidden = {};
     state.hypo = { way: '', a: {}, d: {} }; state.earnSkill = 'all'; state.earnKind = 'all'; state.earnSpeed = 'all'; state.earnCat = 'all';
-    state.reviews = []; state.wiz = null; state.wizStep = 0; state.demo = false; state.subs = {}; state.tab = 'today';
+    state.digest = []; state.fnFocus = ''; state.reviews = []; state.wiz = null; state.wizStep = 0; state.demo = false; state.subs = {}; state.tab = 'today';
     state.tplSourcesHidden = false;
   }
 
@@ -2431,14 +2524,14 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       if (arr.length !== d[k].length) notes.push('«' + k + '»: отброшены повреждённые записи (' + (d[k].length - arr.length) + ')');
       return arr;
     }
-    ['decisions', 'forecasts', 'notes', 'reviews'].forEach(function (k) { var a = list(k); if (a) out[k] = a; });
+    ['decisions', 'forecasts', 'notes', 'reviews', 'digest'].forEach(function (k) { var a = list(k); if (a) out[k] = a; });
     var ex = list('extraSources'); if (ex) out.extraSources = ex;
     ['audit', 'plan', 'sources', 'subs', 'feedHidden'].forEach(function (k) {
       if (d[k] === undefined) return;
       if (d[k] && typeof d[k] === 'object' && !Array.isArray(d[k])) out[k] = d[k];
       else notes.push('«' + k + '» пропущено: ожидался объект');
     });
-    ['free', 'sourceReview'].forEach(function (k) { if (typeof d[k] === 'string') out[k] = d[k]; });
+    ['free', 'sourceReview', 'fnFocus'].forEach(function (k) { if (typeof d[k] === 'string') out[k] = d[k]; });
     if (d.theme === 'light' || d.theme === 'dark') out.theme = d.theme;
     if (typeof d.tplSourcesHidden === 'boolean') out.tplSourcesHidden = d.tplSourcesHidden;
     if (d.hypo && typeof d.hypo === 'object' && !Array.isArray(d.hypo)) {
@@ -2476,17 +2569,17 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     openAbout: function () {
       showModal('<button class="mx" onclick="APP.closeModal()" aria-label="Закрыть">✕</button>' +
         '<div class="kicker">О проекте</div><h2>Система рычагов</h2>' +
-        '<p class="sub">Личная база, которая помогает выбрать, чем заниматься, и превратить это в план на 90 дней.</p>' +
-        '<p class="sub"><b>Цель:</b> за 90 дней выбрать одно направление и получить один понятный результат — статью, продукт или первые деньги.</p>' +
+        '<p class="sub">Личная система наблюдения за полем: что изучать, за кем следить и зачем.</p>' +
+        '<p class="sub"><b>Цель:</b> принимать более точные решения. Сначала — ваши решения и вопросы, потом источники под них. Читать всё подряд не нужно: 95% можно пропускать.</p>' +
         '<ul class="why">' +
-        '<li><b>Сегодня</b> — ваша цель, один следующий шаг и что проверить.</li>' +
-        '<li><b>Разбор</b> — короткие вопросы о вашей ситуации → понятный ответ, с чего начать, и три направления; плюс проверка того, что уже работает.</li>' +
-        '<li><b>План</b> — одно дело на 90 дней, шаги и проверка предположений.</li>' +
-        '<li><b>Поток</b> — что почитать по теме и что из этого сохранить.</li>' +
-        '<li><b>Библиотека</b> — справочник: приёмы, способы заработка, материалы и источники.</li>' +
+        '<li><b>Сегодня</b> — ваше решение, следующий шаг, дайджест и калибровка.</li>' +
+        '<li><b>Разбор</b> — решения и вопросы, под каждое — вопрос без ответа и результат к сроку.</li>' +
+        '<li><b>План</b> — 4 правила старта, 10 правил, ритм внимания и итоги.</li>' +
+        '<li><b>Поток</b> — дайджест по формату: первоисточник, что меняет, контр-аргумент, вердикт; копилка и источники.</li>' +
+        '<li><b>Рычаги</b> — 15 рычагов, что уже работает, методы и материалы.</li>' +
         '</ul>' +
         '<p class="note">Без регистрации и сервера: ответы, план и прогнозы хранятся только в этом браузере (localStorage). Копию можно скачать и загрузить в подвале страницы.</p>' +
-        '<div class="row"><button class="btn sm primary" onclick="APP.closeModal();APP.go(\'razbor\')">Пройти разбор →</button></div>');
+        '<div class="row"><button class="btn sm primary" onclick="APP.closeModal();APP.openSub(\'razbor\',\'questions\')">Пройти разбор →</button></div>');
     },
     loadDemo: function () {
       function dPlus(n) { return new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); }
@@ -2505,6 +2598,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         { id: 9002, title: 'Демо: первая оплата за услугу', p: 40, date: dPlus(-5), done: null, created: dPlus(-30) }
       ];
       state.audit = { S1: 2, S2: 1, S3: 2, S4: 1, S5: 3, S6: 1, S7: 2, A4: 1 };
+      state.digest = [{ id: 'dg_demo', source: 'arXiv:2501.00001', summary: 'Демо: бенчмарк долгосрочных агентов', changes: 'Проверить, какие метрики предсказывают надёжность', counter: 'Одна лаборатория, нет независимой репликации', fn: '2', verdict: 'deep', date: dPlus(0) }];
+      state.fnFocus = '2';
       state.notes = [{ id: 'n_demo1', text: 'Демо-заметка: разбор отчёта Future of Jobs — что меняется в найме', dId: 'demo1', ts: Date.now(), done: false }];
       state.sources = { yt1: { score: 4 }, yt2: { score: 2 }, yt3: { score: 5 }, yt4: { score: 1 } };
       state.demo = true;
@@ -2611,6 +2706,24 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       var bar = $('planBar'); if (bar) bar.style.width = (total ? Math.round(100 * done / total) : 0) + '%';
       var cnt = $('planCount'); if (cnt) cnt.textContent = done + ' / ' + total;
       var s = document.querySelector('.stat b'); if (s) { /* обновим при следующем рендере */ }
+    },
+    addDigest: function () {
+      var src = $('dg_source'), sum = $('dg_summary'), ch = $('dg_changes'), co = $('dg_counter'), fn = $('dg_fn'), vd = $('dg_verdict');
+      if (!sum) return;
+      var summary = sum.value.trim();
+      if (!summary) { sum.focus(); return; }
+      state.digest = state.digest || [];
+      state.digest.push({ id: 'dg' + Date.now(), source: (src ? src.value.trim() : ''), summary: summary,
+        changes: (ch ? ch.value.trim() : ''), counter: (co ? co.value.trim() : ''), fn: (fn ? fn.value : '0'),
+        verdict: (vd && vd.value === 'deep') ? 'deep' : 'skip', date: new Date().toISOString().slice(0, 10) });
+      save(); render(true);
+    },
+    delDigest: function (id) {
+      state.digest = (state.digest || []).filter(function (x) { return x.id !== id; });
+      save(); render(true);
+    },
+    setFnFocus: function (i) {
+      state.fnFocus = String(i); save(); render(true);
     },
     addForecast: function () {
       var tEl = $('fc_title'), pEl = $('fc_prob'), dEl = $('fc_date');
