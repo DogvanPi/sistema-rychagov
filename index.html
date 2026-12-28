@@ -1,0 +1,2133 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0e7a65">
+<title>Система рычагов — личная база</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>:root{
+  --bg:#f5f3ee; --panel:#fffdf9; --panel2:#edeae2; --ink:#1c1f24; --muted:#5f6a75; --line:#dcd8cd;
+  --accent:#0e7a65; --accent2:#0a5f4f; --accentbg:#e3f2ed;
+  --s:#a85a05; --sbg:#fbeeda; --a:#46566a; --abg:#eef1f4; --b:#9a1c3c; --bbg:#fae7ec;
+  --ok:#15803d; --okbg:#e6f4ea; --warn:#a16207; --warnbg:#fdf3d8; --no:#9a3412;
+  --radius:14px; --shadow:0 1px 2px rgba(20,20,20,.05), 0 8px 26px rgba(20,20,20,.06);
+}
+html[data-theme="dark"]{
+  --bg:#0f1419; --panel:#161c22; --panel2:#1d252d; --ink:#e8edf1; --muted:#95a1ad; --line:#28323b;
+  --accent:#54c4a7; --accent2:#7edcc1; --accentbg:#133129;
+  --s:#f0b160; --sbg:#352813; --a:#a8b6c5; --abg:#202a34; --b:#f08aa3; --bbg:#3a1d26;
+  --ok:#6ede97; --okbg:#12301f; --warn:#f0c05a; --warnbg:#332a13; --no:#f59e7c;
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:10px;top:10px;z-index:99;background:var(--panel);padding:6px 10px;border-radius:8px}
+.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);opacity:.97;backdrop-filter:blur(10px)}
+.topin{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:8px 12px;padding:9px 16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;cursor:pointer;flex:none}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:18px}
+.brandtxt{display:flex;flex-direction:column;line-height:1.15}
+.brandtxt b{font-size:15px}
+.brandtxt small{color:var(--muted);font-size:11px}
+.tabs{display:flex;gap:2px;flex:1;flex-wrap:wrap;padding:2px 0}
+.tab{border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;padding:6px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
+@media(max-width:820px){.brandtxt small{display:none} .tabs{flex:1 1 100%;order:3} .tab{font-size:13px;padding:5px 8px} .logo{width:30px;height:30px} .iconbtn{width:32px;height:32px} .wrap{padding:16px 12px 48px} .hero{padding:18px 14px}}
+.tab:hover{background:var(--panel2);color:var(--ink)}
+.tab.on{background:var(--ink);color:var(--bg)}
+.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--ink);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:16px;flex:none}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 20px 56px}
+.foot{border-top:1px solid var(--line);margin-top:30px}
+.footin{max-width:1120px;margin:0 auto;padding:16px 20px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;color:var(--muted);font-size:13px;align-items:center}
+.linkbtn{border:0;background:none;color:var(--accent);cursor:pointer;font:inherit;font-size:13px;text-decoration:underline;padding:0}
+h1{font-size:34px;line-height:1.12;margin:6px 0 10px;letter-spacing:-.02em}
+h2{font-size:21px;line-height:1.25;margin:34px 0 8px;letter-spacing:-.01em}
+h3{font-size:16.5px;margin:18px 0 6px}
+p{margin:8px 0}
+.sub{color:var(--muted);font-size:14.5px;margin:4px 0 12px}
+.lead{font-size:17px;line-height:1.55;max-width:760px}
+.kicker{font-size:12px;letter-spacing:.14em;color:var(--accent);font-weight:700;text-transform:uppercase}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:30px 30px 24px;box-shadow:var(--shadow)}
+.herobtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.stat{font-size:12.5px;color:var(--muted);background:var(--panel2);border-radius:999px;padding:4px 11px}
+.stat b{color:var(--ink)}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14.5px;padding:9px 15px;border-radius:10px;cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent2);color:#fff}
+.btn.ghost{background:transparent}
+.btn.sm{font-size:13px;padding:5px 10px;border-radius:8px}
+.grid{display:grid;gap:14px}
+.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.c3,.c4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.c2,.c3,.c4{grid-template-columns:1fr} h1{font-size:27px} .hero{padding:22px 18px}}
+.badge{display:inline-grid;place-items:center;font-size:11px;font-weight:800;width:22px;height:22px;border-radius:7px;flex:none}
+.badge.S{background:var(--sbg);color:var(--s)}
+.badge.A{background:var(--abg);color:var(--a)}
+.badge.B{background:var(--bbg);color:var(--b)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;background:var(--panel2);border-radius:999px;padding:3px 10px;color:var(--muted)}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;background:var(--accentbg);color:var(--accent2);font-weight:600}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.tag.warn{background:var(--warnbg);color:var(--warn)}
+.tag.no{background:var(--bbg);color:var(--b)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.segbtn{border:1px solid var(--line);background:var(--panel);color:var(--muted);font:inherit;font-size:13.5px;padding:6px 12px;border-radius:999px;cursor:pointer}
+.segbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{width:100%;max-width:420px;font:inherit;font-size:14.5px;padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);margin-bottom:14px}
+.search:focus{outline:2px solid var(--accent);outline-offset:1px}
+/* map */
+.map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:980px){.map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.map{grid-template-columns:1fr}}
+.contour{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.contour .chead{display:flex;flex-direction:column;line-height:1.2;margin-bottom:10px}
+.contour .chead small{color:var(--muted);font-size:12px}
+.chips{display:flex;flex-direction:column;gap:6px}
+.lchip{border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;font-size:13px;text-align:left;padding:6px 9px;border-radius:9px;cursor:pointer;display:flex;gap:7px;align-items:center}
+.lchip:hover{border-color:var(--accent)}
+.lchip.tS{border-left:3px solid var(--s)}
+.lchip.tA{border-left:3px solid var(--a)}
+.lchip .id{color:var(--muted);font-size:11px;font-family:ui-monospace,Consolas,monospace;min-width:22px}
+/* lever cards */
+.lgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.lgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.lgrid{grid-template-columns:1fr}}
+.lcard{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;cursor:pointer;font:inherit;color:var(--ink);box-shadow:var(--shadow)}
+.lcard:hover{border-color:var(--accent);transform:translateY(-1px)}
+.lcard[hidden]{display:none}
+.lc-top{display:flex;align-items:center;justify-content:space-between}
+.lc-contour{font-size:11.5px;color:var(--muted)}
+.lc-name{font-size:15.5px}
+.lc-id{font-size:11.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace;font-weight:400}
+.lc-one{font-size:13.5px;color:var(--muted)}
+.lcard.anti{cursor:default;background:var(--bbg);border-color:transparent;box-shadow:none}
+.lcard.anti:hover{transform:none;border-color:transparent}
+.lcard.anti b{color:var(--b)}
+.lcard.anti span{font-size:13.5px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(10,12,14,.5);z-index:60;display:grid;place-items:center;padding:18px}
+.modalbox{background:var(--panel);border-radius:18px;max-width:640px;width:100%;max-height:86vh;overflow:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.35);border:1px solid var(--line)}
+.modalbox h2{margin:4px 0 2px;font-size:22px}
+.mx{float:right;border:0;background:var(--panel2);color:var(--ink);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px}
+.why{margin:10px 0 4px;padding-left:20px}
+.why li{margin:5px 0}
+.minstep{background:var(--accentbg);border-radius:10px;padding:10px 13px;margin:12px 0}
+.minstep b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent2);margin-bottom:2px}
+.dots{letter-spacing:2px;color:var(--s);font-size:14px}
+.evline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin-top:12px}
+/* anketa */
+.q{border:0;padding:0;margin:0 0 18px}
+.q legend{font-weight:650;font-size:15px;padding:0;margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+.q legend small{font-weight:400;color:var(--muted);font-size:12.5px}
+.qnum{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:7px;background:var(--panel2);font-size:12px;color:var(--muted);font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media(max-width:640px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;gap:8px;align-items:flex-start;font-size:14px;background:var(--panel2);border-radius:10px;padding:8px 10px;cursor:pointer;border:1px solid transparent}
+.opt:hover{border-color:var(--line)}
+.opt input{margin-top:3px;accent-color:var(--accent)}
+.opt input:checked + span{font-weight:600}
+.result{border-color:var(--accent)}
+.toplist{padding-left:20px;margin:8px 0}
+.toplist li{margin:12px 0}
+.tl-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.scorebar{display:inline-block;width:110px;height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}
+.scorebar i{display:block;height:100%;background:var(--accent)}
+.pts{font-size:12px;color:var(--muted)}
+.tl-one{margin:4px 0 2px;font-size:14px}
+.tl-reason{margin:0;font-size:12.5px;color:var(--muted)}
+.steps li{margin:5px 0}
+.warnbox{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 13px;font-size:14px;margin:10px 0}
+details.acc{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin:10px 0;padding:0 16px;box-shadow:var(--shadow)}
+details.acc > summary{cursor:pointer;padding:14px 0;font-weight:650;font-size:15.5px;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+details.acc > summary::-webkit-details-marker{display:none}
+details.acc > summary::after{content:"+";color:var(--muted);font-size:18px;font-weight:400}
+details.acc[open] > summary::after{content:"–"}
+details.acc > summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.accbody{padding:0 0 16px;font-size:14.5px}
+.accbody h3:first-child{margin-top:2px}
+/* audit */
+.arow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(120px,1fr) 92px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.arow:last-child{border-bottom:0}
+.arow .aname{display:flex;gap:8px;align-items:center;font-size:14.5px}
+.arow input[type=range]{width:100%;accent-color:var(--accent)}
+.alab{font-size:12.5px;color:var(--muted);text-align:right}
+@media(max-width:640px){.arow{grid-template-columns:1fr 70px} .arow .aname{grid-column:1/-1}}
+.radar{width:100%;max-width:360px;height:auto;display:block;margin:0 auto}
+.radar .rg{fill:none;stroke:var(--line);stroke-width:1}
+.radar .ra{stroke:var(--line);stroke-width:1}
+.radar .rv{fill:color-mix(in srgb,var(--accent) 30%,transparent);stroke:var(--accent);stroke-width:2}
+.radar .rt{fill:var(--muted);font-size:12px}
+.radar .rvl{fill:var(--ink);font-size:11px}
+/* plan */
+.progress{height:10px;border-radius:6px;background:var(--panel2);overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.pgroup{margin:16px 0}
+.pgroup h3{display:flex;gap:8px;align-items:baseline}
+.pgroup h3 small{font-weight:400;color:var(--muted);font-size:12.5px}
+.chk{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;padding:6px 0;cursor:pointer;line-height:1.45}
+.chk input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.chk input:checked + span{color:var(--muted);text-decoration:line-through}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.8px}
+table.tbl th,table.tbl td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+table.tbl th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.tblwrap{overflow-x:auto}
+.fcform{display:grid;grid-template-columns:2fr 90px 150px auto;gap:8px;margin:10px 0 12px}
+@media(max-width:760px){.fcform{grid-template-columns:1fr}}
+.fcform input{font:inherit;font-size:14px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+.fc{border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--panel)}
+.fc.win{border-color:var(--ok)}
+.fc.fail{border-color:var(--line)}
+.fc .fcmeta{font-size:12.5px;color:var(--muted)}
+.fc .fctitle{font-size:14.5px}
+.fc .fcacts{display:flex;gap:6px}
+.brier{display:flex;flex-wrap:wrap;gap:14px;align-items:baseline;background:var(--panel2);border-radius:11px;padding:10px 14px;margin:10px 0;font-size:14px}
+.brier b{font-size:22px}
+/* misc */
+.prio{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+@media(max-width:640px){.prio{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.prio label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.prio input,.prio select{font:inherit;font-size:14px;padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.verdict{border-radius:10px;padding:10px 14px;font-size:15px;font-weight:600;margin:8px 0}
+.verdict.ok{background:var(--okbg);color:var(--ok)}
+.verdict.warn{background:var(--warnbg);color:var(--warn)}
+.verdict.no{background:var(--panel2);color:var(--muted)}
+.tri{background:var(--panel2);border-radius:12px;padding:14px}
+.tri ol{margin:6px 0 10px;padding-left:20px}
+.tribar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tritime{font:700 26px/1 ui-monospace,Consolas,monospace;min-width:92px}
+.mlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+@media(max-width:640px){.mlist{grid-template-columns:1fr}}
+.mitem{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.good{color:var(--ok)} .bad{color:var(--no)} .mid{color:var(--warn)} .myth{color:var(--b)}
+.ulist{margin:6px 0;padding-left:20px}
+.ulist li{margin:4px 0}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 12px;margin:10px 0;color:var(--muted);font-size:14.5px}
+.catrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+code{background:var(--panel2);border-radius:5px;padding:1px 5px;font:13px/1.4 ui-monospace,Consolas,monospace;word-break:break-word}
+.note{font-size:13px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.fx{display:flex;gap:10px;flex-wrap:wrap}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+
+.modal[hidden]{display:none}
+
+.footacts{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.dc{margin-bottom:10px}
+.dc-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.dc-fields{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;margin:6px 0 2px;font-size:14px}
+.dc-fields dt{color:var(--muted);font-size:12.5px}
+.dc-fields dd{margin:0}
+.dcform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 6px}
+.dcform input{font:inherit;font-size:14px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+.dcform .btn{justify-self:start}
+@media(max-width:700px){.dcform{grid-template-columns:1fr} .dc-fields{grid-template-columns:1fr}}
+.footacts{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+textarea#nt_text{width:100%;font:inherit;font-size:14px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);resize:vertical;min-height:56px}
+#nt_dec,#src_kind{font:inherit;font-size:13px;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);max-width:100%}
+#src_name{font:inherit;font-size:13px;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-width:120px}
+.note{padding:9px 0;border-bottom:1px solid var(--line)}
+.note:last-child{border-bottom:0}
+.note.done .note-txt{opacity:.5;text-decoration:line-through}
+.note-txt{font-size:14px;overflow-wrap:anywhere}
+.note-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.note-acts{margin-left:auto;display:flex;gap:10px}
+.srcgrp{font-size:12px;color:var(--muted);margin:10px 0 2px;font-weight:600}
+.src-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:5px 2px;border-bottom:1px solid var(--line)}
+.src-row:last-child{border-bottom:0}
+.src-nm{min-width:0;overflow-wrap:anywhere;font-size:14px}
+.src-sc{font:inherit;font-size:13px;padding:2px 4px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.feed-it{padding:9px 0;border-bottom:1px solid var(--line)}
+.feed-it:last-child{border-bottom:0}
+.feed-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.feed-src{font-size:13.5px;overflow-wrap:anywhere}
+.feed-txt{font-size:14px;margin-top:3px;overflow-wrap:anywhere}
+.feed-acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
+a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
+.mat{padding:10px 0;border-bottom:1px solid var(--line)}
+.mat:last-child{border-bottom:0}
+.mat-top{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.mat-top b{font-size:14px}
+.mat-acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.mat-acts .muted{overflow-wrap:anywhere}
+.hstep{padding:8px 0;border-bottom:1px solid var(--line)}
+.hstep:last-of-type{border-bottom:0}
+.hcheck{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:14px}
+.hcheck input{width:16px;height:16px;accent-color:var(--accent)}
+.hinput{width:100%;margin-top:6px;font:inherit;font-size:13.5px;padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.wizbar{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.wizbar .progress{flex:1;margin:0}
+.wiz{padding:18px 16px}
+.qtitle{font-size:16px;margin-bottom:10px}
+.qtitle small{color:var(--muted);font-weight:400;font-size:12.5px}
+.wopts{display:flex;flex-direction:column;gap:7px}
+.wopt{display:flex;gap:10px;align-items:center;text-align:left;width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14.5px;padding:10px 12px;border-radius:11px;cursor:pointer}
+.wopt:hover{border-color:var(--accent)}
+.wopt.on{border-color:var(--accent);background:var(--accentbg);color:var(--accent2);font-weight:600}
+.wbox{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--accent2)}
+.wopt.on .wbox{border-color:var(--accent);background:var(--accent);color:#fff}
+.wint{width:100%;font:inherit;font-size:14px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);resize:vertical;min-height:56px}
+.wiz .row{margin-top:12px}
+
+
+
+</style>
+</head>
+<body>
+<a class="skip" href="#app">К содержанию</a>
+<header class="top">
+  <div class="topin">
+    <div class="brand" onclick="APP.go('overview')" title="На обзор">
+      <span class="logo">◎</span>
+      <div class="brandtxt"><b>Система рычагов</b><small>личная база: рычаги · выбор · план</small></div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Разделы"></nav>
+    <button class="iconbtn" id="themeBtn" onclick="APP.toggleTheme()" title="Сменить тему" aria-label="Сменить тему">◐</button>
+  </div>
+</header>
+<main id="app" class="wrap" tabindex="-1"></main>
+<footer class="foot">
+  <div class="footin">
+    <span>Всё локально: ответы и прогресс хранятся только в этом браузере (localStorage).</span>
+    <span class="footacts">
+      <button class="linkbtn" onclick="APP.exportPlan()">Скачать план (.md)</button>
+      <button class="linkbtn" onclick="APP.exportAll()">Скачать копию (JSON)</button>
+      <button class="linkbtn" onclick="document.getElementById('impFile').click()">Загрузить копию (JSON)</button>
+      <input type="file" id="impFile" accept=".json,application/json" style="display:none" onchange="APP.importAll(this)">
+      <button class="linkbtn" onclick="APP.resetAll()">Сбросить всё</button>
+    </span>
+  </div>
+</footer>
+<div id="modal" class="modal" hidden onclick="if(event.target===this) APP.closeModal()">
+  <div class="modalbox" id="modalbox" role="dialog" aria-modal="true"></div>
+</div>
+<script src="feed.js"></script>
+<script>const DATA = {
+  tiers: {
+    S: { name: 'Tier S — делать первым', desc: 'универсально, компаундится, безразрешительно' },
+    A: { name: 'Tier A — высокий рычаг по контексту', desc: 'работает, если совпадает с вашей ситуацией' },
+    B: { name: 'Анти-рычаги', desc: 'выглядят продуктивно, но обкрадывают' }
+  },
+
+  contours: [
+    { id: 'mind', name: 'Мозг', sub: 'внутренние множители', levers: ['S1', 'S2', 'S3', 'S4'] },
+    { id: 'output', name: 'Выход', sub: 'тиражирование результата', levers: ['S5', 'S6', 'S7', 'A4', 'A5'] },
+    { id: 'opp', name: 'Возможности', sub: 'позиция в поле', levers: ['A1', 'A2', 'A3', 'A8'] },
+    { id: 'meta', name: 'Время и правила', sub: 'финансовая база и институты', levers: ['A6', 'A7'] }
+  ],
+
+  levers: {
+    S1: {
+      tier: 'S', contour: 'mind', name: 'Сон', icon: '🌙',
+      one: '7–8 часов — базовый множитель для всего остального.',
+      why: [
+        'Недосып ухудшает внимание, память и способность учиться (Lim & Dinges, 2010; Rasch & Born, 2013).',
+        'Сон консолидирует выученное: без него практика усваивается хуже.',
+        'При недосыпе любые другие рычаги дисконтируются — это множитель «ноль».'
+      ],
+      minStep: 'Фиксированное окно 7–8 ч; подъём в одно время; экран за 60–90 мин до сна.',
+      rhythm: 'каждую ночь', ev: 3,
+      evNote: 'Метаанализы и физиология памяти', refs: ['Lim & Dinges, 2010', 'Rasch & Born, 2013']
+    },
+    S2: {
+      tier: 'S', contour: 'mind', name: 'Внимание', icon: '🎯',
+      one: 'Один фокус, глубокие блоки, без переключений: плотность часов важнее их длины.',
+      why: [
+        'Переключение задач имеет измеримую цену (Rubinstein, Meyer & Evans, 2001).',
+        '«Остаток внимания» (attention residue) держится после перехода (Leroy, 2009).',
+        'Информационная перегрузка ухудшает качество решений (Eppler & Mengis, 2004).'
+      ],
+      minStep: 'Один блок 60–90 мин в день без телефона; один экран; батчинг мелкого.',
+      rhythm: 'каждый день', ev: 3,
+      evNote: 'Эксперименты по переключению задач', refs: ['Rubinstein et al., 2001', 'Leroy, 2009', 'Eppler & Mengis, 2004']
+    },
+    S3: {
+      tier: 'S', contour: 'mind', name: 'Обучение с проверкой', icon: '🧠',
+      one: 'Проверка по памяти + интервалы + обратная связь — максимум знания на час.',
+      why: [
+        'Тестирование и распределённая практика — сильнейшие техники (Dunlosky et al., 2013; Roediger & Karpicke, 2006).',
+        'Обратная связь — один из крупнейших факторов обучения (Hattie & Timperley, 2007).',
+        'Тьютор 1-на-1 до ~2σ (Bloom, 1984); репетиторство ~0,3–0,4σ (Nickow et al., 2020).'
+      ],
+      minStep: '1 первоисточник/нед → конспект по памяти → 3 вопроса себе → пересказ кому-то или агенту.',
+      rhythm: '2–4 ч/нед', ev: 3,
+      evNote: 'Метаанализы в науке об обучении', refs: ['Dunlosky et al., 2013', 'Roediger & Karpicke, 2006', 'Bloom, 1984', 'Nickow et al., 2020']
+    },
+    S4: {
+      tier: 'S', contour: 'mind', name: 'Калибровка и решения', icon: '⚖️',
+      one: 'Вероятности, журнал прогнозов, причинность — навык, который повышает отдачу от любой информации.',
+      why: [
+        'Суперпрогнозисты точнее: они вероятностны, часто обновляются и не боятся цифр (Tetlock, 2005; Mellers et al., 2015).',
+        'Интуитивная экспертиза работает только в среде с быстрой обратной связью (Kahneman & Klein, 2009).',
+        'VoI: информация ценна только тогда, когда меняет решение.'
+      ],
+      minStep: '3 прогноза в неделю с % и датой; 1 premortem перед решением; фиксировать «что изменит мнение».',
+      rhythm: '15–20 мин/нед', ev: 3,
+      evNote: 'Хорошая эмпирика (Good Judgment Project)', refs: ['Tetlock, 2005', 'Mellers et al., 2015', 'Kahneman & Klein, 2009']
+    },
+    S5: {
+      tier: 'S', contour: 'output', name: 'Код и AI-агенты', icon: '🤖',
+      one: 'Делегируемый труд: копируется бесплатно и не требует ничьего разрешения.',
+      why: [
+        'Технологии автоматизируют задачи, а не профессии (Autor, Levy & Murnane, 2003); ИИ — новый исполнитель (Felten, Raj & Seamans, 2021).',
+        'Предельная стоимость копии кода/агента — ноль → возрастающая отдача.',
+        'У вас уже есть ядро: Hermes, скрипты yt_/tg_, кроны.'
+      ],
+      minStep: 'Одну рутину — до конца: не «помогает», а делает сама (с логом и проверкой).',
+      rhythm: '1–2 ч/нед', ev: 3,
+      evNote: 'Экономика задач + накопленный опыт', refs: ['Autor, Levy & Murnane, 2003', 'Felten, Raj & Seamans, 2021']
+    },
+    S6: {
+      tier: 'S', contour: 'output', name: 'Письмо и публичность', icon: '✍️',
+      one: 'Учит вас, воспроизводится без затрат, притягивает возможности.',
+      why: [
+        'Знание неконкурентно (Romer, 1990): написано один раз — читается годами.',
+        'Ожидание, что будешь учить, улучшает структуру усвоенного (Nestojko et al., 2014); учение через преподавание помогает (Fiorella & Mayer, 2013).',
+        'Публикация — это сигнал (Spence, 1973) и канал дистрибуции.'
+      ],
+      minStep: '1 публичный текст/мес по своему вопросу: разбор, конспект, эксперимент.',
+      rhythm: '1 текст/мес', ev: 2,
+      evNote: 'Теория + эмпирика обучения; дистрибуция — практика', refs: ['Romer, 1990', 'Nestojko et al., 2014', 'Fiorella & Mayer, 2013', 'Spence, 1973']
+    },
+    S7: {
+      tier: 'S', contour: 'output', name: 'Собственность', icon: '🏠',
+      one: 'Своё (продукт, аудитория, код, данные) компаундится; время за деньги — нет.',
+      why: [
+        'Капитал и активы растут по r > g (Piketty, 2014), зарплата линейна.',
+        'Пет-проект = актив: бренд, код и трафик остаются с вами.',
+        'Ваши заметки и документы — уже сырьё для продукта.'
+      ],
+      minStep: 'Выбрать один актив и довести до состояния «к нему можно вернуться через год».',
+      rhythm: 'постоянно', ev: 2,
+      evNote: 'Экономическая теория + практика', refs: ['Piketty, 2014']
+    },
+    A4: {
+      tier: 'A', contour: 'output', name: 'Дистрибуция и продажи', icon: '📣',
+      one: 'Продукт без дистрибуции — хобби; канал множит продукт.',
+      why: [
+        'Рынки вознаграждают замеченных (Spence, 1973; Akerlof, 1970 о неблагоприятном отборе).',
+        'Из разбора эфира: «продавать результат, а не AI; решает количество попыток».',
+        'Один час на дистрибуцию может стоить десяти часов на «доделать фичу».'
+      ],
+      minStep: '1 канал + 10 попыток контакта (оффер, сообщение, лендинг) с замером.',
+      rhythm: 'еженедельно', ev: 1,
+      evNote: 'Теория сигналов + практика', refs: ['Spence, 1973', 'Akerlof, 1970']
+    },
+    A5: {
+      tier: 'A', contour: 'output', name: 'Автоматизация и делегирование', icon: '⚙️',
+      one: 'Управленческий рычаг: влияет на многих и меняет выход других людей (Гроув).',
+      why: [
+        'Гроув: leverage — это (1) воздействие на многих, (2) изменение чужого выхода, (3) передача знания/техники многим.',
+        'Правило: удалить → оптимизировать → автоматизировать то, что осталось.',
+        'Ваши кроны уже «радар»; следующий шаг — чтобы агент делал, а не только присылал.'
+      ],
+      minStep: 'Список рутины (30 мин) → помечаете: удалить / шаблон / агент.',
+      rhythm: '1 раз/мес', ev: 1,
+      evNote: 'Менеджмент-классика', refs: ['Grove, High Output Management']
+    },
+    A1: {
+      tier: 'A', contour: 'opp', name: 'Слабые связи', icon: '🕸️',
+      one: 'Слабые связи дают доступ к тому, чего нет в вашем круге.',
+      why: [
+        'Granovetter (1973): слабые связи — мост к новой информации.',
+        'Брокеры структурных дыр чаще получают хорошие идеи (Burt, 2004).'
+      ],
+      minStep: '1–2 новых полезных контакта в месяц вокруг конкретного проекта.',
+      rhythm: '1–2/мес', ev: 2,
+      evNote: 'Классические исследования сетей', refs: ['Granovetter, 1973', 'Burt, 2004']
+    },
+    A2: {
+      tier: 'A', contour: 'opp', name: 'Выбор поля', icon: '🧭',
+      one: 'Скорость роста области важнее вашей стартовой позиции в ней.',
+      why: [
+        'Есть сферы с возрастающей отдачей (Arthur, 1996; Graham, 2023 «Superlinear Returns»).',
+        '«Экономика суперзвёзд»: рынок платит непропорционально (Rosen, 1981).'
+      ],
+      minStep: 'Проверить: растёт ли поле >20%/год и есть ли в нём ваши активы.',
+      rhythm: 'раз в квартал', ev: 2,
+      evNote: 'Экономика + наблюдения', refs: ['Arthur, 1996', 'Graham, 2023', 'Rosen, 1981']
+    },
+    A3: {
+      tier: 'A', contour: 'opp', name: 'Уникальная комбинация', icon: '🧬',
+      one: 'Топ-20% в 3–4 областях, а не топ-1 в одной.',
+      why: [
+        '«Specific knowledge» трудно скопировать другим и дёшево для вас (Навал).',
+        'Talent stack (Скотт Адамс): произведение навыков вместо суммы (Scott Adams).',
+        'Ваша комбинация «science-of-science + LLM-агенты + язык» уже редка.'
+      ],
+      minStep: 'Выписать 3 своих навыка/сферы и одну комбинацию, которой нет у других.',
+      rhythm: 'разовый разбор', ev: 1,
+      evNote: 'Эвристика', refs: ['Naval Ravikant', 'Scott Adams']
+    },
+    A8: {
+      tier: 'A', contour: 'opp', name: 'Язык и первоисточники', icon: '📚',
+      one: 'Английский и умение читать статьи = доступ к 80% знания.',
+      why: [
+        'Keshav (2007): три прохода по статье экономят годы.',
+        'Первичка быстрее и точнее пересказов; «правило 5 лет» — для фундамента.'
+      ],
+      minStep: '1 первоисточник в неделю на английском; чтение по трём проходам.',
+      rhythm: '1/нед', ev: 1,
+      evNote: 'Практика', refs: ['Keshav, 2007']
+    },
+    A6: {
+      tier: 'A', contour: 'meta', name: 'Финансовая база', icon: '💰',
+      one: 'Компаундинг сбережений и отсутствие плохих долгов — работает во сне.',
+      why: [
+        'Сложный процент; r > g (Piketty, 2014).',
+        'Плохие плечи — отрицательный компаундинг: он умножает убытки так же, как активы — прибыль.'
+      ],
+      minStep: 'Автоперевод 5–10% дохода; закрыть долг >20% годовых; не использовать плечо без опыта.',
+      rhythm: '1 раз/мес', ev: 2,
+      evNote: 'Финансовая теория', refs: ['Piketty, 2014']
+    },
+    A7: {
+      tier: 'A', contour: 'meta', name: 'Институты', icon: '📜',
+      one: 'Права, контракты, форма, лицензии: кому принадлежит результат.',
+      why: [
+        'Институты (собственность, контракты) определяют распределение выигрыша.',
+        'Скучно, но меняет исход на порядки.'
+      ],
+      minStep: 'Ревизия: что из моего не оформлено как моё (лицензия, домен, договор).',
+      rhythm: 'раз в квартал', ev: 1,
+      evNote: 'Экономическая теория', refs: ['Дуглас Норт; институциональная экономика']
+    }
+  },
+
+  antiLevers: [
+    { name: 'Многозадачность и «хастл» как самоцель', why: 'Линейный труд плюс издержки переключения (Rubinstein et al., 2001). 12-часовые дни не рычаг, а расход.' },
+    { name: '«Продуктивное» потребление: курсы, книги, дашборды', why: 'Прокрастинация в маске учёбы: учиться про рычаги вместо того, чтобы их применить.' },
+    { name: 'Нетворкинг без проекта', why: 'Контакты без общего дела размываются; ценность сети — в совместной работе.' },
+    { name: 'Кредитное / торговое плечо без опыта', why: 'Отрицательный компаундинг: те же проценты, но в минус.' },
+    { name: 'Копирование чужой биографии', why: 'Выживший отбор: у победителя не видно причин успеха и удачи. Копируйте механизмы, не историю.' },
+    { name: 'Один «секрет» / один рычаг', why: 'Рычаги перемножаются; ставка на один — лотерея, а не компаундинг.' }
+  ],
+
+  functions: [
+    { name: 'Первичка (ground truth)', desc: 'Что на самом деле работает: данные, код, бенчмарки, испытания. Без этого якоря всё остальное — мнения.' },
+    { name: 'Карта поля', desc: 'Кто лидеры, какие группы, где деньги, какие темы насыщены. Чтобы не изобретать велосипед и находить людей.' },
+    { name: 'Раннее предупреждение', desc: 'Слабые сигналы: препринты, репозитории, гранты, вакансии, регуляторика. Цель — снизить неожиданность.' },
+    { name: 'Красная команда', desc: 'Источники, которые ломают вашу картину мира. Самая высокая ценность на единицу слов.' },
+    { name: 'Калибровка', desc: 'Практика прогнозов с обратной связью: записал → проверил → увидел, где систематически ошибаешься.' },
+    { name: 'Действие и сеть', desc: 'Люди, у которых можно подсмотреть, как они делают, и с кем можно поговорить. Слабые связи сильнее близких в доступе к новому (Granovetter, 1973).' }
+  ],
+
+  roles: [
+    { role: 'Первичка', why: 'Истина в последней инстанции — данные, код, эксперименты', ex: 'arXiv cs.AI / cs.CL / cs.LG / q-bio; bioRxiv; GitHub; HF Daily Papers' },
+    { role: 'Картограф', why: 'Карта поля без обхода всех работ', ex: 'Annual Reviews; survey; Cochrane; систематические обзоры' },
+    { role: 'Измеритель', why: 'Цифры, по которым видно прогресс', ex: 'Epoch AI; METR; Stanford AI Index; HELM; LMSYS Arena' },
+    { role: 'Синтезатор', why: 'Отбор и контекст, с историей и связями', ex: 'Import AI (Jack Clark); Interconnects (Nathan Lambert); One Useful Thing (Ethan Mollick); Lil’ Log (Lilian Weng); Simon Willison' },
+    { role: 'Скептик', why: 'Ломает вашу картину мира; правило 1/5', ex: 'AI Snake Oil (Narayanan & Kapoor); Gary Marcus; Ed Zitron; в медицине — PubPeer, Retraction Watch' },
+    { role: 'Практик', why: 'Как это работает руками и со «шкурой на кону»', ex: 'ваш собственный опыт; Indie Hackers, MicroConf; инженерные блоги' }
+  ],
+
+  flags: {
+    green: [
+      'Ссылки на первоисточники (DOI, данные, код), а не «по слухам»',
+      'Публикует ограничения и неудачные кейсы; обновляет мнение («что изменило моё суждение»)',
+      'Проверяемые, фальсифицируемые утверждения; названы условия, при которых они неверны',
+      'Прозрачный конфликт интересов (гранты, реферальные ссылки, партнёрство)',
+      'Длинный трек-рекорд (5–10 лет); признаёт ошибки публично',
+      'Есть независимая проверка / адвокат дьявола внутри'
+    ],
+    red: [
+      'Продаёт решение, которое «доказывает» (партнёрские ссылки не раскрыты)',
+      'Обещает быстрые деньги, «уникальный вход», «цена повысится в понедельник»',
+      'Эмоции и срочность как основной аргумент; «они скрывают»',
+      'Кейс как доказательство (n=1), нет базовых ставок',
+      'Нет ссылок, скрыты методы и данные',
+      'Всегда прав, никогда не меняет позицию, шумит в обе стороны'
+    ]
+  },
+
+  methods: [
+    { name: 'Проверка по памяти (retrieval practice)', level: 'high', note: 'Пересказать по памяти до подглядывания; тесты; карточки. Сильнейшая техника.' },
+    { name: 'Распределённая практика (spacing)', level: 'high', note: 'Повторять через растущие интервалы — не в один день.' },
+    { name: 'Интерливинг', level: 'mid', note: 'Перемешивать темы и типы задач: труднее сейчас, прочнее потом.' },
+    { name: 'Self-explanation', level: 'high', note: 'Объяснять своими словами; ловит иллюзию понятого.' },
+    { name: 'Учить других (teach-to-learn)', level: 'high', note: 'Ожидание, что будешь учить, уже улучшает усвоение (Nestojko, 2014).' },
+    { name: 'Deliberate practice', level: 'high', note: 'Конкретная цель + быстрая обратная связь + работа на пределе; нужна валидная среда (Kahneman & Klein, 2009).' },
+    { name: 'Перечитывание', level: 'low', note: 'Знакомо ≠ выучено. Низкая польза (Dunlosky et al., 2013).' },
+    { name: 'Выделение маркером', level: 'low', note: 'Почти нет эффекта — та же причина.' },
+    { name: '«Стили обучения» (визуал/аудиал)', level: 'myth', note: 'Подгонка материала под «стиль» не подтверждается (Pashler et al., 2008).' }
+  ],
+
+  readingSteps: [
+    'Вопрос и дизайн: чем измеряли, что контролировали, как отобрали.',
+    'Данные и выборка: размер, репрезентативность, мощность.',
+    'Baseline и альтернативные объяснения: что ещё менялось в это время.',
+    'Эффект: величина, доверительный интервал, что это значит в деньгах/жизни — не «p<0.05».',
+    'Robustness: ablations, репликации, воспроизводимость.',
+    'Limitations: что авторы сами не сделали.',
+    'Что это меняет в моей модели мира — одна строка в заметке, иначе не закрепится.',
+    'Кто платил и чей это интерес.'
+  ],
+
+  passes: [
+    { n: 'Проход 1', t: '5–10 минут', d: 'Заголовок, аннотация, введение, заголовки разделов, выводы. Решение: читать дальше или нет. Большинство статей должно умирать здесь.' },
+    { n: 'Проход 2', t: '~1 час', d: 'Понять метод и данные, разобраться в рисунках. Достаточно, чтобы пересказать статью с примерами.' },
+    { n: 'Проход 3', t: 'часы', d: 'Воспроизвести/применить: детали, вычисления, критика. Нужен для работ, на которых вы строите.' }
+  ],
+
+  starters: [
+    {
+      area: 'AI для науки (Liminal)',
+      who: 'ваши вопросы про агентов, гипотезы, воспроизводимость, оценки',
+      items: [
+        { r: 'Первичка', s: 'arXiv cs.AI / cs.CL / cs.LG / q-bio; bioRxiv; GitHub; HF Daily Papers' },
+        { r: 'Измеритель', s: 'Epoch AI; METR; Stanford AI Index; HELM; LMSYS Arena' },
+        { r: 'Синтезатор', s: 'Import AI; Interconnects; One Useful Thing; Lil’ Log' },
+        { r: 'Скептик', s: 'AI Snake Oil (Narayanan & Kapoor); Gary Marcus' },
+        { r: 'Лаборатории', s: 'DeepMind/Isomorphic, OpenAI, Anthropic, Meta FAIR, AI2, FutureHouse, Edison Scientific, Sakana' }
+      ],
+      deep: '1 первоисточник/нед (3 прохода) + 1 обзор/мес + «снежный ком» раз в квартал'
+    },
+    {
+      area: 'Заработок на AI',
+      who: 'проверка гипотез дохода: услуги, пет-проекты, контент',
+      items: [
+        { r: 'Гипотезы', s: 'каталог «База → Способы заработка» (26 позиций из §1–§4)' },
+        { r: 'Проверка спроса', s: 'Google Trends, Яндекс Wordstat, Serpstat/Ahrefs, выдача, Kwork/Авито' },
+        { r: 'Кейсы (со скидкой на survivorship)', s: 'Indie Hackers, MicroConf, Starter Story — самоотчёты, не статистика' },
+        { r: 'Первичка', s: 'магазины приложений, вакансии, объявления, реестры' }
+      ],
+      deep: '1 гипотеза/мес: «есть ли спрос на X у Y по цене Z?» → оффер → 10 попыток → замер'
+    },
+    {
+      area: 'Медицина и наука',
+      who: 'ваши списки «Наука» и «Докмед» — как карта, а не доказательство',
+      items: [
+        { r: 'Первичка', s: 'Cochrane; PubMed; ClinicalTrials.gov; рекомендации ВОЗ и ассоциаций' },
+        { r: 'Проверка', s: 'PubPeer; Retraction Watch; GRADE-уверенность' },
+        { r: 'Фон', s: '«Наука» (11 каналов) и «Докмед» (16 каналов) из вашего Telegram' }
+      ],
+      deep: 'любой тезис → первоисточник → GRADE → «применимо ли ко мне»'
+    }
+  ],
+
+  triage: {
+    questions: [
+      'К какому моему активному вопросу это относится? (нет → архив)',
+      'Это первоисточник или пересказ? (пересказ → найти первоисточник)',
+      'Может ли изменить решение в ближайшие 30 дней? (нет → заметка «на потом»)',
+      'Какова цена пропуска? (обратимая → пропускай)'
+    ],
+    actions: ['Пропустить', 'Заметка (1 строка)', 'Глубоко (≤2–3/нед)', 'Действовать сейчас']
+  },
+
+  limits: [
+    '≤3 активных вопроса одновременно',
+    '≤20 источников (ядро 5–7 + периферия)',
+    '≤2–3 глубоких чтения в неделю',
+    '≤2 новых рычага за раз',
+    'Портфель внимания: 70% эксплуатация · 20% широкие рычаги · 10% эксперименты',
+    'Правило «один пришёл — один ушёл» для источников'
+  ],
+
+  weekly: [
+    { what: 'Радар', time: '15 мин/день', how: 'один дайджест, один слот' },
+    { what: 'Глубина', time: '2–4 ч/нед', how: '1–2 первоисточника целиком + конспект' },
+    { what: 'Эксперимент', time: '1–2 ч/нед', how: 'действие, не чтение' },
+    { what: 'Ревизия', time: '30 мин/мес', how: 'кого выгнать, что закрыть' },
+    { what: 'Квартал', time: '2 ч', how: 'что учить дальше; ревизия рычагов' }
+  ],
+
+  plan: [
+    {
+      phase: 'День 0 — 45 минут', sub: 'настроить систему', items: [
+        'Выписать 3 решения/артефакта на 90 дней',
+        'Под каждый — один неотвеченный вопрос',
+        'Собрать стартовый набор: ≤5 источников по ролям на вопрос',
+        'Поставить бюджет внимания в календарь: 15 мин/день · 90 мин глубина · 60 мин эксперимент · 30 мин ревизия/мес',
+        'Выучить 4 вопроса триажа (раздел «Знания»)'
+      ]
+    },
+    {
+      phase: 'Неделя 1', sub: 'первые действия', items: [
+        'Триаж всех дайджестов: 90 секунд на выпуск (пропустить / заметка / глубоко / действовать)',
+        '1 первоисточник целиком (3 прохода) + конспект на 1 страницу: «что меняю»',
+        'Записать 3 прогноза с вероятностью и датой проверки',
+        'Отписаться от 3–5 источников, не прошедших фильтр'
+      ]
+    },
+    {
+      phase: 'Недели 2–4', sub: 'цикл «снежный ком → эксперимент → сводка»', items: [
+        'Снежный ком по каждому вопросу: 3 ключевые работы → их ссылки → цитирующие (карта 10–15 работ)',
+        '1 эксперимент в неделю (мини-ставка: оффер, тест, прототип) → результат в журнал',
+        'Раз в неделю — «случайный билет»: 20 минут на источник вне списка',
+        'Воскресенье, 20 минут: недельная сводка — что узнал → что сделал → что изменилось в прогнозах'
+      ]
+    },
+    {
+      phase: 'Месяц 2', sub: 'ревизия и калибровка', items: [
+        'Ревизия источников: оценка по журналу, удалить «нулевые», заменить',
+        'Проверка калибровки: сверка прогнозов (Brier), вывод «где ошибаюсь систематически»',
+        'Глубокий день (3–4 ч): закрыть отложенное, переформулировать зависшие вопросы'
+      ]
+    },
+    {
+      phase: 'Месяц 3 / квартал', sub: 'следующий цикл', items: [
+        'Квартальный вопрос: какой навык/вопрос следующий (по формуле приоритета)',
+        'Проверка: какие решения приняты; какие вопросы висят 90 дней — переформулировать',
+        'Аудит источников и рычагов: что выгнать, что добавить'
+      ]
+    }
+  ],
+
+  quotes: [
+    '«Богатство информации означает бедность внимания» — Герберт Саймон, 1971',
+    'Информация имеет цену только через решение (value of information).',
+    'Пропустить 95% — правильно. Провал — читать всё и ничего не менять в действиях.',
+    'Люди переоценивают параметры и недооценивают парадигмы — Донелла Медоуз, 1999.',
+    'Рычаги перемножаются: ноль в любом множителе обнуляет всё.',
+    'Один вопрос → один артефакт за 30 дней.',
+    'Уследить за всем нельзя — и не нужно: нужно, чтобы поток не мешал вашим трём вопросам.'
+  ],
+
+  refs: [
+    { g: 'Экономика и природа рычага', items: [
+      'Rosen, S. The Economics of Superstars (AER, 1981)',
+      'Frank & Cook. The Winner-Take-All Society (1995)',
+      'Arthur, W. B. Increasing Returns and the New World of Business (HBR, 1996)',
+      'Romer, P. Endogenous Technological Change (JPE, 1990)',
+      'Piketty, T. Capital in the Twenty-First Century (2014)',
+      'Autor, Levy & Murnane. The Skill Content of Recent Technological Change (QJE, 2003)',
+      'Felten, Raj & Seamans (2021) — AI exposure; Acemoglu & Restrepo (2019) — automation tasks',
+      'Spence, M. Job Market Signaling (QJE, 1973); Akerlof (1970) — «lemons»'
+    ]},
+    { g: 'Системное мышление', items: [
+      'Meadows, D. Leverage Points: Places to Intervene in a System (1999)',
+      'Goldratt, E. The Goal — теория ограничений'
+    ]},
+    { g: 'Обучение, внимание, тело', items: [
+      'Dunlosky et al. (2013); Roediger & Karpicke (2006); Bjork — desirable difficulties',
+      'Bloom (1984) — 2 sigma; Kulik & Fletcher (2016); Nickow, Oreopoulos & Quan (2020); Hattie & Timperley (2007)',
+      'Chi et al. (1994) — self-explanation; Nestojko et al. (2014); Fiorella & Mayer (2013)',
+      'Rasch & Born (2013) — sleep and memory; Lim & Dinges (2010); Erickson et al. (2011, PNAS)',
+      'Rubinstein, Meyer & Evans (2001) — task switching; Leroy (2009) — attention residue',
+      'Eppler & Mengis (2004) — information overload; Lally et al. (2010) — habit formation',
+      'Pashler et al. (2008) — learning styles; Rozenblit & Keil (2002) — illusion of explanatory depth',
+      'Ericsson, Krampe & Tesch-Römer (1993); Macnamara et al. (2014); Kahneman & Klein (2009)'
+    ]},
+    { g: 'Решения и прогнозы', items: [
+      'Tetlock, P. Expert Political Judgment (2005); Mellers et al. (2015) — суперпрогнозисты',
+      'Kahneman & Lovallo (1993); Flyvbjerg (2006) — reference class forecasting',
+      'Klein, G. Performing a Project Premortem (HBR, 2007)',
+      'Howard, R. Information Value Theory (1966); Simon, H. (1956) — satisficing'
+    ]},
+    { g: 'Сети и репутация', items: [
+      'Granovetter (1973); Burt (2004); Merton (1968); Putnam (2000)',
+      'Wuchty, Jones & Uzzi (2007, Science) — команды; Wohlin (2014) — snowballing'
+    ]},
+    { g: 'Наука и чтение', items: [
+      'Keshav, S. How to Read a Paper (2007)',
+      'Ioannidis (2005); Open Science Collaboration (2015); Sumner et al. (2014)',
+      'Bornmann & Mutz (2015); Chu & Evans (2021, PNAS); Fortunato et al. (2018, Science)',
+      'Vosoughi, Roy & Aral (2018, Science); Sperber et al. (2010); Mercier & Sperber (2017)',
+      'Ansoff (1975) — weak signals; Hiltunen (2010); Narayanan & Kapoor. AI Snake Oil (2024)'
+    ]},
+    { g: 'Популярные каталоги (читайте как гипотезы)', items: [
+      'Grove, High Output Management; Naval Ravikant, The Almanack',
+      'Paul Graham, Superlinear Returns (2023), How to Do Great Work (2023)',
+      'Thiel, Zero to One; Clear, Atomic Habits; Newport, Deep Work, So Good They Can’t Ignore You'
+    ]}
+  ],
+
+  earn: [
+    { cat: 'Текст', name: 'Копирайтинг и тексты', what: 'статьи, контент-планы, заголовки, описания товаров, рекламные тексты', price: '—', src: '§1', skills: ['текст'], kind: 'услуга', speed: 'дни' },
+    { cat: 'Текст', name: 'Транскрибация и упаковка', what: 'расшифровка чужих видео/курсов → статьи, гайды', price: '—', src: '§1', skills: ['текст'], kind: 'услуга', speed: 'дни' },
+    { cat: 'Текст', name: 'Книги и истории', what: 'генерация книг и историй', price: '—', src: '§1', skills: ['текст'], kind: 'контент', speed: 'недели' },
+    { cat: 'Текст', name: 'Маркетинг по брифу', what: 'УТП, портрет ЦА, анализ конкурентов, рекламные тексты одним прогоном', price: '—', src: '§1', skills: ['текст', 'аналитика'], kind: 'услуга', speed: 'дни' },
+    { cat: 'Услуги', name: 'Контекст / таргет', what: 'настройка и ведение рекламы', price: 'пример: 40 000 ₽/мес', src: '§1', skills: ['аналитика', 'общение'], kind: 'услуга', speed: 'дни' },
+    { cat: 'Услуги', name: 'Консультации', what: 'консультации по нейросетям и внедрению', price: '5 000–15 000 ₽/час', src: '§1', skills: ['общение'], kind: 'услуга', speed: 'дни' },
+    { cat: 'Визуал', name: 'Нейро-фотосессии', what: 'фотосессии, замена лиц, портреты', price: 'от 10 000 ₽ (обычная от 30 000 ₽); картинка от 3 000 ₽', src: '§1', skills: ['визуал'], kind: 'услуга', speed: 'дни' },
+    { cat: 'Видео', name: 'Цифровые аватары', what: 'генерация видео с аватаром, интеграции в компании', price: 'интеграция — до 500 000 ₽; пакет 20–30 единиц — 150–200 тыс. ₽', src: '§1', skills: ['видео'], kind: 'услуга', speed: 'недели' },
+    { cat: 'Видео', name: 'Анимация / видео', what: 'стилизованные ролики для компаний и праздников', price: '10 000 ₽ за 1 минуту', src: '§1', skills: ['видео'], kind: 'услуга', speed: 'дни' },
+    { cat: 'Визуал', name: 'Креатив для печати и дизайн', what: 'интерьерные картины (Авито + принтшоп), логотипы, брендинг, презентации, сайты', price: '—', src: '§1', skills: ['визуал'], kind: 'услуга', speed: 'дни' },
+    { cat: 'Визуал', name: '3D-модели', what: 'модели для 3D-магазинов (3ddd)', price: '—', src: '§1', skills: ['визуал'], kind: 'услуга', speed: 'недели' },
+    { cat: 'Визуал', name: 'Стоки', what: 'продажа сгенерированных изображений/видео', price: 'до $900/нед (по словам автора; из РФ — обходы/карты/VPN)', src: '§1', skills: ['визуал'], kind: 'контент', speed: 'месяцы' },
+    { cat: 'Продукт', name: 'Чат-боты', what: 'разработка и интеграция ботов, автоматизация продаж и контента', price: '—', src: '§1', skills: ['код'], kind: 'услуга', speed: 'недели' },
+    { cat: 'Услуги', name: 'SMM', what: 'ведение соцсетей', price: '20 000 ₽ массово; >100 000 ₽ — единицы', src: '§1', skills: ['общение', 'текст'], kind: 'услуга', speed: 'дни' },
+    { cat: 'Видео', name: 'Контент без лица', what: 'ролики/шортсы без съёмки и голоса', price: '«окупается с одного урока»', src: '§1', skills: ['видео'], kind: 'контент', speed: 'недели' },
+    { cat: 'Продукт', name: 'Микро-SaaS / пет-проекты', what: 'одна функция: Excel-формулы — $23k/мес при $7/мес; Yarn Pal — ~$200k/мес; AI-портреты в TG-боте — $280k за 6 мес', price: 'подписка $7/мес и т. п.', src: '§2', skills: ['код'], kind: 'продукт', speed: 'месяцы' },
+    { cat: 'Продукт', name: 'AI-резюме под вакансию', what: 'резюме + адаптация под конкретную вакансию, PDF', price: 'бесплатно 2 резюме + 2 адаптации, дальше подписка', src: '§2', skills: ['код', 'текст'], kind: 'продукт', speed: 'месяцы' },
+    { cat: 'Продукт', name: 'Утилиты-конвертеры', what: '«сжать PDF», «убрать фон», «видео в текст», субтитры', price: '—', src: '§2', skills: ['код'], kind: 'продукт', speed: 'недели' },
+    { cat: 'Визуал', name: 'Улучшение фото товаров/меню', what: 'пакет 10–20 карточек или всё меню; ежемесячное сопровождение', price: 'фотосессия меню −30–40%', src: '§3', skills: ['визуал'], kind: 'услуга', speed: 'дни' },
+    { cat: 'Видео', name: 'Пакеты коротких рекламных роликов', what: '3–5 вертикальных креативов на тест', price: 'зависит от объёма', src: '§3', skills: ['видео'], kind: 'услуга', speed: 'дни' },
+    { cat: 'Видео', name: 'Переупаковка длинного контента', what: 'шортсы/рилсы/посты/рассылки из подкаста, вебинара, урока', price: 'договорная; возможен рев-шер', src: '§3', skills: ['текст', 'видео'], kind: 'услуга', speed: 'дни' },
+    { cat: 'Услуги', name: 'Лендинги для локального бизнеса', what: 'редизайн сайта + обслуживание', price: '$1 200 за лендинг (США)', src: '§3', skills: ['код', 'визуал'], kind: 'услуга', speed: 'недели' },
+    { cat: 'Продукт', name: 'Калькуляторы и квизы', what: 'интерактив для сайта (ремонт, подбор курса)', price: 'ровнять со стоимостью лида', src: '§3', skills: ['код'], kind: 'продукт', speed: 'недели' },
+    { cat: 'Продукт', name: 'FAQ-боты', what: 'бот-помощник в Telegram / на сайте', price: '«на уровне лендинга»', src: '§3', skills: ['код'], kind: 'услуга', speed: 'дни' },
+    { cat: 'Услуги', name: 'Мониторинг по подписке', what: 'еженедельный отчёт: цены, конкуренты, вакансии, тренды', price: 'подписка', src: '§3', skills: ['код', 'аналитика'], kind: 'автоматизация', speed: 'недели' },
+    { cat: 'Аналитика', name: 'Аналитический дашборд (вайб-кодинг)', what: 'система аналитики: источники → тренды → решения → материалы → аналитика', price: '—', src: '§4', skills: ['код', 'аналитика'], kind: 'автоматизация', speed: 'недели' }
+  ],
+
+  questions: [
+    { id: 'goal', n: 1, title: 'Главная цель на 90 дней', hint: 'выберите одну', options: [
+      { id: 'liminal', label: 'Довести Liminal до результата (milestone, статья, релиз)', w: { S5: 3, S4: 3, S6: 2, A2: 2, A8: 2, S2: 1 } },
+      { id: 'income', label: 'Найти дополнительный доход с ИИ', w: { S7: 3, A4: 3, S5: 2, S6: 2, A3: 2 } },
+      { id: 'learn', label: 'Разобраться в теме глубоко (научиться)', w: { S3: 3, S4: 2, S6: 2, A8: 2 } },
+      { id: 'health', label: 'Восстановить энергию, сон, здоровье', w: { S1: 3, S2: 2 } },
+      { id: 'product', label: 'Сделать свой продукт / бизнес', w: { S7: 3, A4: 3, S6: 2, S5: 2, A1: 1 } },
+      { id: 'clarity', label: 'Понять, чем заняться (выбор направления)', w: { S4: 2, A2: 2, S3: 1, A1: 1 } }
+    ]},
+    { id: 'hours', n: 2, title: 'Сколько часов в неделю готов вкладывать', options: [
+      { id: 'lt3', label: 'Меньше 3 ч/нед', w: { S1: 2, S2: 2, S4: 1 } },
+      { id: '3to7', label: '3–7 ч/нед', w: { S2: 1, S3: 1 } },
+      { id: '7to15', label: '7–15 ч/нед', w: { S5: 1, S7: 1 } },
+      { id: 'gt15', label: '15+ ч/нед', w: { S5: 2, S7: 2, A4: 1 } }
+    ]},
+    { id: 'assets', n: 3, title: 'Что уже есть', hint: 'можно несколько', multi: true, options: [
+      { id: 'code', label: 'Код, скрипты, агенты', w: { S5: 2, A5: 1 } },
+      { id: 'domain', label: 'Глубокая предметная экспертиза', w: { A3: 2, S6: 1 } },
+      { id: 'notes', label: 'Заметки, тексты, документы', w: { S6: 2 } },
+      { id: 'audience', label: 'Аудитория / подписчики', w: { S6: 1, A4: 1 } },
+      { id: 'product', label: 'Работающий продукт', w: { S7: 2, A4: 1 } },
+      { id: 'team', label: 'Команда / партнёры', w: { A5: 2 } },
+      { id: 'capital', label: 'Сбережения / капитал', w: { A6: 1 } },
+      { id: 'nothing', label: 'Пока ничего из этого', w: { S3: 2, S1: 1 } }
+    ]},
+    { id: 'bottleneck', n: 4, title: 'Что сейчас сильнее всего мешает', options: [
+      { id: 'time', label: 'Время', w: { A5: 2, S2: 2 } },
+      { id: 'attention', label: 'Внимание, расфокус', w: { S2: 3, S1: 1 } },
+      { id: 'money', label: 'Деньги', w: { A4: 2, S7: 2, A6: 1 } },
+      { id: 'knowledge', label: 'Знания / уверенность', w: { S3: 2, S4: 2 } },
+      { id: 'ideas', label: 'Нет идей / направления', w: { S4: 2, A2: 2, A1: 1 } },
+      { id: 'clients', label: 'Нет клиентов / дистрибуции', w: { A4: 3, S6: 2 } },
+      { id: 'energy', label: 'Энергия / здоровье', w: { S1: 3, S2: 1 } }
+    ]},
+    { id: 'clients_where', title: 'Где проще всего найти первых клиентов?', options: [
+      { id: 'nobody', label: 'Не знаю, где их искать', w: { A1: 2, A3: 2, S4: 1 } },
+      { id: 'friends', label: 'Знакомые / бывшие коллеги', w: { A2: 1, A4: 1 } },
+      { id: 'soc', label: 'Соцсети, свои подписчики', w: { S6: 2, A4: 1 } },
+      { id: 'chats', label: 'Чаты, сообщества, Авито', w: { A2: 2, A4: 1 } },
+      { id: 'cold', label: 'Холодные письма, обзвон', w: { A4: 2, S5: 1 } }
+    ]},
+    { id: 'stage', n: 5, title: 'На какой вы стадии', options: [
+      { id: 'idea', label: 'Идея', w: { S4: 2, S3: 1 } },
+      { id: 'draft', label: 'Есть набросок / прототип', w: { S7: 2, S5: 1 } },
+      { id: 'product_nosales', label: 'Продукт есть, продаж нет', w: { A4: 3, S6: 2 } },
+      { id: 'sales', label: 'Есть продажи', w: { A5: 2, A4: 2, S7: 1 } }
+    ]},
+    { id: 'proof', title: 'Есть ли уже подтверждение спроса?', hint: 'честно: что уже проверено', options: [
+      { id: 'none', label: 'Пока нет — идея на бумаге', w: { S4: 2, A3: 2, A2: 1 } },
+      { id: 'asked', label: 'Спрашивал знакомых / в чатах — «интересно»', w: { A2: 2, A4: 1, S4: 1 } },
+      { id: 'paid', label: 'Кто-то уже платил или просил сделать', w: { A4: 3, S7: 2 } },
+      { id: 'freelance', label: 'Были заказы на фрилансе по теме', w: { A4: 2, A3: 1, S7: 1 } }
+    ]},
+    { id: 'learnstyle', n: 6, title: 'Как вы обычно учитесь', options: [
+      { id: 'read', label: 'Читаю / смотрю', w: { S3: 2 } },
+      { id: 'hands', label: 'Делаю руками', w: { S3: 1, S5: 1 } },
+      { id: 'teach', label: 'Учу других / пишу', w: { S6: 2, S3: 1 } },
+      { id: 'course', label: 'Курсы, тьютор', w: { S3: 2 } }
+    ]},
+    { id: 'public', n: 7, title: 'Публичность', options: [
+      { id: 'write', label: 'Пишу публично', w: { S6: 2 } },
+      { id: 'ready', label: 'Готов начать', w: { S6: 1 } },
+      { id: 'notready', label: 'Пока не готов' }
+    ]},
+    { id: 'health_what', title: 'Что проседает сильнее всего?', options: [
+      { id: 'sleep', label: 'Сон / не высыпаюсь', w: { S1: 2 } },
+      { id: 'focus', label: 'Внимание, расфокус', w: { S2: 2 } },
+      { id: 'mood', label: 'Настроение, тревога', w: { S1: 1, S2: 1 } },
+      { id: 'energy', label: 'Нет сил, энергия', w: { S1: 2, S2: 1 } }
+    ]},
+    { id: 'sleep', n: 8, title: 'Сколько спите', options: [
+      { id: 'lt6', label: 'Меньше 6 часов', w: { S1: 3 }, warn: 'Сон < 6 ч обнуляет половину рычагов. Начните с S1, даже если анкета зовёт в другое место.' },
+      { id: '6to7', label: '6–7 часов', w: { S1: 1 } },
+      { id: '7to8', label: '7–8 часов' },
+      { id: 'gt8', label: '8+ часов' }
+    ]},
+    { id: 'move', n: 9, title: 'Движение', options: [
+      { id: 'none', label: 'Почти не двигаюсь', w: { S1: 2 } },
+      { id: 'one', label: '1–2 раза в неделю', w: { S1: 1 } },
+      { id: 'three', label: '3+ раза в неделю' }
+    ]},
+    { id: 'ai', n: 10, title: 'Как пользуетесь ИИ', options: [
+      { id: 'none', label: 'Почти не пользуюсь', w: { S5: 1, S3: 1 } },
+      { id: 'chat', label: 'Чат-боты для задач', w: { S5: 1 } },
+      { id: 'agents', label: 'Настраиваю агентов / скрипты', w: { S5: 2, A5: 1 } },
+      { id: 'auto', label: 'Автоматизирую процессы', w: { S5: 2, A5: 2 } }
+    ]},
+    { id: 'network', n: 11, title: 'Новые люди', options: [
+      { id: 'none', label: 'Почти не общаюсь с новыми людьми', w: { A1: 2 } },
+      { id: 'some', label: 'Иногда', w: { A1: 1 } },
+      { id: 'many', label: 'Регулярно' }
+    ]},
+    { id: 'dislikes', n: 12, title: 'Чего точно не готов делать', hint: 'можно несколько — это снимет часть рекомендаций', multi: true, options: [
+      { id: 'noclient', label: 'Общаться с клиентами / продавать', w: { A4: -2 } },
+      { id: 'nowrite', label: 'Писать публично', w: { S6: -3 } },
+      { id: 'nocode', label: 'Разбираться в технике', w: { S5: -2, A5: -1 } },
+      { id: 'nocamera', label: 'Говорить на камеру' },
+      { id: 'noroutine', label: 'Долгая рутина' }
+    ]},
+    { id: 'interests', n: 13, title: 'Что интересует', hint: 'можно несколько', multi: true, options: [
+      { id: 'scia', label: 'AI для науки / Liminal', w: { S5: 2, S4: 1, A2: 1, S6: 1 } },
+      { id: 'med', label: 'Медицина / биология', w: { A8: 1, S3: 1 } },
+      { id: 'content', label: 'Контент, образование', w: { S6: 2 } },
+      { id: 'local', label: 'Локальный бизнес, услуги', w: { A4: 1 } },
+      { id: 'saas', label: 'Пет-проекты, микро-SaaS', w: { S5: 2, S7: 2 } },
+      { id: 'invest', label: 'Инвестиции / финансы', w: { A6: 2 } }
+    ]}
+  ],
+
+  materials: [
+    { id: 'ktjKjh0IhQg', kind: 'Эфир', title: 'ЭФИР РОСТ В ДОХОДЕ НА НЕЙРОСЕТЯХ', author: 'Cg_Stas | Нейросети с Головой', date: '10.05.2024', dur: '1:32:45',
+      url: 'https://www.youtube.com/watch?v=ktjKjh0IhQg', file: 'Заработок на ИИ\\Транскрипты\\ktjKjh0IhQg.txt', chars: '76 750', sec: '§1',
+      theses: [
+        'Система: продукт → трафик → продажи. Нейросети — инструмент; деньги приносят трафик и продажи, «кнопки бабло не будет».',
+        'МВП, а не Камаз: «сделай на двойку». Первые клиенты — из записной книжки и соцсетей (отклик 10–20%); один продукт, одна ЦА, один канал.'
+      ],
+      task: 'Задание из эфира: 10 пунктов ожиданий + цифра дохода; 10 «готов / не готов»; 3 гипотезы-ниши → одна ЦА → один канал → тест.' },
+    { id: 'bd__NVPGlBo', kind: 'Видео', title: 'Как зарабатывать с помощью ИИ: 5 шагов от идеи до первого сервиса', author: 'Web3nity', date: '05.07.2026', dur: '32:22',
+      url: 'https://youtu.be/bd__NVPGlBo', file: 'Заработок на ИИ\\Транскрипты\\bd__NVPGlBo.txt', chars: '33 981', sec: '§2',
+      theses: [
+        'Начинать не с идеи, а со спроса: одна маленькая функция, которую уже гуглят. Формулы Excel — $23 000/мес при $7/мес; Yarn Pal ~$200 000/мес; AI-портреты в TG-боте — $280 000 за 6 мес.',
+        'Проверка спроса: Google Trends, Wordstat, Keyword Planner, Serpstat / Ahrefs / SEMrush — конкретные запросы, затем узкая аудитория и «бесплатно → платное продолжение».',
+        'Спецификация → сборка агентом (MVP за ~40 мин, ~$10 кредитов) → оплата. Узкое место — продвижение и продажи, а не код.'
+      ],
+      task: 'Мастер «Проверка гипотезы за 5 шагов» в этой же вкладке повторяет путь из видео.' },
+    { id: 'Uk7HHfF9n2Q', kind: 'Видео', title: 'Как зарабатывать на ИИ: 7 конкретных способов, которые можно повторить', author: 'Web3nity', date: '21.08.2026', dur: '22:27',
+      url: 'https://youtu.be/Uk7HHfF9n2Q', file: 'Заработок на ИИ\\Транскрипты\\Uk7HHfF9n2Q.txt', chars: '26 065', sec: '§3',
+      theses: [
+        '7 способов: фото товаров/меню, пакеты коротких роликов, переупаковка длинного контента, лендинги локальному бизнесу ($1 200 в США), калькуляторы/квизы, FAQ-боты, мониторинг по подписке.',
+        'Продавать не AI, а результат (решение боли); начинать со своего города — локальные бизнесы часто не знают про AI и им некогда.',
+        'Деньги = количество попыток; ценник равнять на альтернативу: фотосессия меню −30–40%, стоимость лида, цена лендинга.'
+      ],
+      task: 'Выбрать 1 способ в атласе → «проверить» → сделать 3–5 попыток в своём городе.' },
+    { id: 'YrnhobV0R4E', kind: 'Видео', title: 'Клиенты, конкуренты, тренды: как собрать систему аналитики с ИИ', author: 'Web3nity', date: '20.09.2026', dur: '21:44',
+      url: 'https://youtu.be/YrnhobV0R4E', file: 'Заработок на ИИ\\Транскрипты\\YrnhobV0R4E.txt', chars: '23 431', sec: '§4',
+      theses: [
+        'Внедрение AI начинать с аналитики, а не с автоматизации рутины: петля «источники → смыслы → решение → материалы → публикация → аналитика → обратная связь».',
+        'Дашборд собирается вайб-кодингом (Codex) без программистов: Hacker News API, Google Trends, RSS, комментарии, семантический поиск Exa (~$5 при регистрации).',
+        'Сначала одна задача и 2–3 источника → первый экран с настоящими данными, потом добавлять шаги; пример переноса — магазин рюкзаков (отзывы → доработка карточки).'
+      ],
+      task: 'Мониторинг по подписке (§3.7) — та же петля, проданная как услуга.' }
+  ],
+
+  sources: [
+    { id: 'yt1', kind: 'YouTube', name: 'Web3nity', note: 'ИИ-заработок, разборы кейсов' },
+    { id: 'yt2', kind: 'YouTube', name: 'Риса за Творчество', note: 'креатив/AI-контент' },
+    { id: 'yt3', kind: 'YouTube', name: 'Тихон Смирнов', note: 'ИИ и продукт' },
+    { id: 'yt4', kind: 'YouTube', name: 'ТОНИ ТУТ', note: 'ИИ-инструменты' },
+    { id: 'yt5', kind: 'YouTube', name: 'Lex Fridman', note: 'длинные интервью, наука/AI' },
+    { id: 'yt6', kind: 'YouTube', name: 'Cg_Stas', note: 'нейросети и доход' },
+    { id: 'yt7', kind: 'YouTube', name: 'ALI', note: 'AI/технологии' },
+    { id: 'yt8', kind: 'YouTube', name: 'BIOMACHINE', note: 'био/наука, медицина' },
+    { id: 'yt9', kind: 'YouTube', name: 'Мечтатель', note: 'наука/будущее' },
+    { id: 'yt10', kind: 'YouTube', name: 'Женя Зайцев', note: 'наука, здоровье' },
+    { id: 'yt11', kind: 'YouTube', name: 'SciOne', note: 'научпоп' },
+    { id: 'yt12', kind: 'YouTube', name: 'Михаил Дементьев', note: 'AI/технологии' },
+    { id: 'tg1', kind: 'Telegram', grp: 'Наука', name: '@chemistrybyolga' },
+    { id: 'tg2', kind: 'Telegram', grp: 'Наука', name: '@khokhlovAR' },
+    { id: 'tg3', kind: 'Telegram', grp: 'Наука', name: '@neuronovosti' },
+    { id: 'tg4', kind: 'Telegram', grp: 'Наука', name: '@alipov_shorts' },
+    { id: 'tg5', kind: 'Telegram', grp: 'Наука', name: '@biomolecula' },
+    { id: 'tg6', kind: 'Telegram', grp: 'Наука', name: '@belkastrelkapodcast' },
+    { id: 'tg7', kind: 'Telegram', grp: 'Наука', name: '@medstatistic_ru' },
+    { id: 'tg8', kind: 'Telegram', grp: 'Наука', name: '@elementy_ru' },
+    { id: 'tg9', kind: 'Telegram', grp: 'Наука', name: '@straightbiology' },
+    { id: 'tg10', kind: 'Telegram', grp: 'Наука', name: '@sci_one_tv' },
+    { id: 'tg11', kind: 'Telegram', grp: 'Наука', name: '@rinc_kruto' },
+    { id: 'tg12', kind: 'Telegram', grp: 'Докмед', name: '@dr_voenvrach' },
+    { id: 'tg13', kind: 'Telegram', grp: 'Докмед', name: '@doctorkhanstanislav' },
+    { id: 'tg14', kind: 'Telegram', grp: 'Докмед', name: '@dr_bykanov' },
+    { id: 'tg15', kind: 'Telegram', grp: 'Докмед', name: '@funwithmedicine' },
+    { id: 'tg16', kind: 'Telegram', grp: 'Докмед', name: '@medach' },
+    { id: 'tg17', kind: 'Telegram', grp: 'Докмед', name: '@mediq' },
+    { id: 'tg18', kind: 'Telegram', grp: 'Докмед', name: '@dmitry_beinusov' },
+    { id: 'tg19', kind: 'Telegram', grp: 'Докмед', name: '@doc_burlakov' },
+    { id: 'tg20', kind: 'Telegram', grp: 'Докмед', name: '@pribytkov_psy' },
+    { id: 'tg21', kind: 'Telegram', grp: 'Докмед', name: '@Bashankaev' },
+    { id: 'tg22', kind: 'Telegram', grp: 'Докмед', name: '@ninavaccina' },
+    { id: 'tg23', kind: 'Telegram', grp: 'Докмед', name: '@dr_ozolin' },
+    { id: 'tg24', kind: 'Telegram', grp: 'Докмед', name: '@immunobee1' },
+    { id: 'tg25', kind: 'Telegram', grp: 'Докмед', name: '@doctorborisov' },
+    { id: 'tg26', kind: 'Telegram', grp: 'Докмед', name: '@prosto_revma' },
+    { id: 'tg27', kind: 'Telegram', grp: 'Докмед', name: '@modicine' },
+    { id: 'tg28', kind: 'Telegram', grp: 'Falcon', name: '@falconinvestors' },
+    { id: 'tg29', kind: 'Telegram', grp: 'Falcon', name: '@finfalconx' },
+    { id: 'tg30', kind: 'Telegram', grp: 'Falcon', name: '@Falcon_Results' }
+  ]
+};
+</script>
+<script>(function () {
+  'use strict';
+
+  var KEY = 'leverage_base_v1';
+  var state = {
+    tab: 'overview', theme: 'light', answers: null, free: '', wiz: null, wizStep: 0,
+    audit: {}, plan: {}, forecasts: [], decisions: [], notes: [], sources: {}, extraSources: [], srcFilter: 'all', sourceReview: '', feedHidden: {}, feedKind: 'all', earnCat: 'all', earnSkill: 'all', earnKind: 'all', earnSpeed: 'all', hypo: { way: '', a: {}, d: {} }, reviews: [], lvFilter: 'all', lvSearch: ''
+  };
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) { var d = JSON.parse(raw); Object.keys(d || {}).forEach(function (k) { state[k] = d[k]; }); }
+  } catch (e) { /* localStorage недоступен — работаем в памяти */ }
+  if (!Array.isArray(state.decisions)) state.decisions = [];
+  if (!Array.isArray(state.forecasts)) state.forecasts = [];
+  if (!Array.isArray(state.notes)) state.notes = [];
+  if (!state.sources || typeof state.sources !== 'object') state.sources = {};
+  if (!Array.isArray(state.extraSources)) state.extraSources = [];
+  if (!state.srcFilter) state.srcFilter = 'all';
+  if (!state.feedHidden || typeof state.feedHidden !== 'object') state.feedHidden = {};
+  if (!state.feedKind) state.feedKind = 'all';
+  if (!state.hypo || typeof state.hypo !== 'object') state.hypo = { way: '', a: {}, d: {} };
+  if (!state.hypo.a) state.hypo.a = {};
+  if (!state.hypo.d) state.hypo.d = {};
+  if (!state.earnSkill) state.earnSkill = 'all';
+  if (!state.earnKind) state.earnKind = 'all';
+  if (!state.earnSpeed) state.earnSpeed = 'all';
+  if (!Array.isArray(state.reviews)) state.reviews = [];
+  if (!(state.wiz && typeof state.wiz === 'object')) state.wiz = null;
+  if (typeof state.wizStep !== 'number') state.wizStep = 0;
+  if (state.theme === 'dark') document.documentElement.dataset.theme = 'dark';
+
+  var TABS = [
+    ['overview', 'Обзор'], ['anketa', 'Анкета'], ['decisions', 'Решения'], ['stream', 'Поток'], ['levers', 'Рычаги'], ['audit', 'Аудит'],
+    ['plan', 'План 90 дней'], ['knowledge', 'Знания'], ['base', 'База']
+  ];
+  var AUDIT_LABS = ['не делаю', 'редко', 'регулярно', 'системно'];
+  var CONTOUR_LABEL = { mind: 'Мозг', output: 'Выход', opp: 'Возможности', meta: 'Время и правила' };
+  var RADAR_NAMES = ['Мозг', 'Выход', 'Возможности', 'Время'];
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function $(id) { return document.getElementById(id); }
+
+  /* ---------- план: id пунктов ---------- */
+  function planItems() {
+    var out = [];
+    DATA.plan.forEach(function (g, gi) {
+      g.items.forEach(function (it, ii) { out.push({ id: 'g' + gi + '_' + ii, text: it, phase: g.phase }); });
+    });
+    return out;
+  }
+  function planTotal() { return planItems().length; }
+  function planDone() { return planItems().filter(function (i) { return !!state.plan[i.id]; }).length; }
+
+  /* ---------- анкета: профиль ---------- */
+  function computeProfile(ans) {
+    var score = {}, reasons = {}, warns = [];
+    DATA.questions.forEach(function (q) {
+      if (!qVisible(q, ans)) return;
+      var v = ans[q.id];
+      var chosen = q.multi ? (Array.isArray(v) ? v : []) : (v ? [v] : []);
+      chosen.forEach(function (oid) {
+        var o = q.options.filter(function (x) { return x.id === oid; })[0];
+        if (!o) return;
+        if (o.w) Object.keys(o.w).forEach(function (k) {
+          var d = o.w[k];
+          score[k] = (score[k] || 0) + d;
+          if (d > 0) { (reasons[k] = reasons[k] || []).push(o.label); }
+        });
+        if (o.warn) warns.push(o.warn);
+      });
+    });
+    var arr = Object.keys(DATA.levers).filter(function (id) { return (score[id] || 0) > 0; })
+      .map(function (id) { return { id: id, score: score[id], reasons: Array.from(new Set(reasons[id] || [])).slice(0, 4) }; })
+      .sort(function (a, b) {
+        if (b.score !== a.score) return b.score - a.score;
+        var at = DATA.levers[a.id].tier === 'S' ? 1 : 0, bt = DATA.levers[b.id].tier === 'S' ? 1 : 0;
+        return bt - at;
+      })
+      .slice(0, 5);
+    return { top: arr, warns: Array.from(new Set(warns)) };
+  }
+
+  /* ---------- аудит: радар ---------- */
+  function contourAvgs() {
+    return DATA.contours.map(function (c) {
+      var vs = c.levers.map(function (id) { return +(state.audit[id] || 0); });
+      return vs.reduce(function (a, b) { return a + b; }, 0) / vs.length;
+    });
+  }
+  function radarSvg(vals) {
+    var cx = 170, cy = 145, R = 92;
+    var ang = [-90, 0, 90, 180];
+    function pt(r, i) { var a = ang[i] * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+    function poly(pts) { return pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
+    var rings = [1, 2, 3].map(function (k) {
+      return '<polygon class="rg" points="' + poly(ang.map(function (_, i) { return pt(R * k / 3, i); })) + '"/>';
+    }).join('');
+    var axes = ang.map(function (_, i) { var p = pt(R, i); return '<line class="ra" x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '"/>'; }).join('');
+    var vp = poly(vals.map(function (v, i) { return pt(R * Math.max(0, Math.min(3, v)) / 3, i); }));
+    var labels = [[cx, cy - R - 14, 'middle'], [cx + R + 12, cy + 4, 'start'], [cx, cy + R + 20, 'middle'], [cx - R - 12, cy + 4, 'end']];
+    var texts = RADAR_NAMES.map(function (n, i) {
+      return '<text class="rt" x="' + labels[i][0] + '" y="' + labels[i][1] + '" text-anchor="' + labels[i][2] + '">' + n + ' ' + vals[i].toFixed(1) + '</text>';
+    }).join('');
+    return '<svg viewBox="0 0 340 290" class="radar" role="img" aria-label="Профиль по контурам">' + rings + axes +
+      '<polygon class="rv" points="' + vp + '"/>' + texts + '</svg>';
+  }
+  function updateAuditUI() {
+    var rb = $('radarBox'); if (!rb) return;
+    rb.innerHTML = radarSvg(contourAvgs());
+    var box = $('audRecs'); if (!box) return;
+    var recs = Object.keys(DATA.levers).map(function (id) {
+      var L = DATA.levers[id]; var sc = +(state.audit[id] || 0);
+      var w = L.tier === 'S' ? 1.6 : 1;
+      return { id: id, sc: sc, prio: w * (3 - sc) };
+    }).filter(function (r) { return r.sc < 3; })
+      .sort(function (a, b) { return b.prio - a.prio; }).slice(0, 3);
+    if (!recs.length) { box.innerHTML = '<p class="muted">Все 15 рычагов на максимуме — не верится, но поздравляем.</p>'; return; }
+    box.innerHTML = '<ol class="steps">' + recs.map(function (r) {
+      var L = DATA.levers[r.id];
+      return '<li><b>' + esc(L.name) + '</b> <span class="tag ' + (L.tier === 'S' ? 'ok' : '') + '">' + L.tier + '</span> <span class="muted small">(' + AUDIT_LABS[r.sc] + ')</span><br><span class="small">' + esc(L.minStep) + '</span></li>';
+    }).join('') + '</ol>';
+  }
+
+  /* ---------- фильтр рычагов ---------- */
+  function applyLeverFilter() {
+    var f = state.lvFilter || 'all'; var q = (state.lvSearch || '').trim().toLowerCase();
+    var shown = 0;
+    document.querySelectorAll('#lgrid .lcard').forEach(function (el) {
+      var tier = el.dataset.tier, anti = el.dataset.anti === '1', ok;
+      if (f === 'all') ok = true; else if (f === 'anti') ok = anti; else ok = !anti && tier === f;
+      if (ok && q) ok = el.textContent.toLowerCase().indexOf(q) !== -1;
+      el.hidden = !ok; if (ok) shown++;
+    });
+    var empty = $('lvEmpty'); if (empty) empty.style.display = shown ? 'none' : 'block';
+  }
+
+  /* ---------- VIEWS ---------- */
+  function statChips() {
+    var aud = Object.keys(state.audit || {}).filter(function (k) { return +state.audit[k] > 0; }).length;
+    var done = planDone();
+    var openD = (state.decisions || []).filter(function (d) { return d.status === 'open'; }).length;
+    return '<span class="stat">Анкета: <b>' + (state.answers ? 'пройдена' : 'нет') + '</b></span>' +
+      '<span class="stat">Решения: <b>' + openD + '/3</b></span>' +
+      '<span class="stat">Копилка: <b>' + noteCount() + '</b></span>' +
+      '<span class="stat">Радар: <b>' + feedCount() + '</b></span>' +
+      '<span class="stat">Аудит: <b>' + aud + '/15</b></span>' +
+      '<span class="stat">План: <b>' + done + '/' + planTotal() + '</b></span>' +
+      '<span class="stat">Прогнозы: <b>' + (state.forecasts || []).length + '</b></span>';
+  }
+
+  function viewOverview() {
+    var map = DATA.contours.map(function (c) {
+      return '<div class="contour"><div class="chead"><b>' + c.name + '</b><small>' + c.sub + '</small></div><div class="chips">' +
+        c.levers.map(function (id) {
+          var L = DATA.levers[id];
+          return '<button class="lchip t' + L.tier + '" onclick="APP.openLever(\'' + id + '\')"><span class="badge ' + L.tier + '">' + L.tier + '</span><span>' + esc(L.name) + '</span></button>';
+        }).join('') + '</div></div>';
+    }).join('');
+    return '<section class="hero">' +
+      '<div class="kicker">Личная база · v1</div>' +
+      '<h1>Система рычагов</h1>' +
+      '<p class="lead">Один контур, связывающий: <b>зачем следить</b> → <b>что изучать и у кого</b> → <b>как выбрать</b> → <b>рычаги</b> → <b>90 дней действий</b>. Короткая карта; детали — по клику.</p>' +
+      '<div class="herobtns">' +
+      '<button class="btn primary" onclick="APP.go(\'anketa\')">' + (state.answers ? 'Открыть результаты анкеты' : 'Пройти анкету →') + '</button>' +
+      '<button class="btn" onclick="APP.go(\'decisions\')">Решения</button>' +
+      '<button class="btn" onclick="APP.go(\'levers\')">Каталог рычагов</button>' +
+      '<button class="btn ghost" onclick="APP.go(\'plan\')">План 90 дней</button>' +
+      '</div><div class="stats">' + statChips() + '</div></section>' +
+
+      '<h2>Три принципа</h2><div class="grid c3">' +
+      '<div class="card"><span class="tag">VoI</span><h3>Ценность через решение</h3><p class="small"><code>VoI = E[maxₐ U(a | новая информация)] − maxₐ U(a | старое знание)</code></p><p class="small muted">Если сообщение не может изменить ни одно действие — это потребление контента, а не информация.</p></div>' +
+      '<div class="card"><span class="tag">70 / 20 / 10</span><h3>Портфель внимания</h3><p class="small">70% — эксплуатация текущих рычагов; 20% — широкие (медиа, сеть); 10% — эксперименты.</p></div>' +
+      '<div class="card"><span class="tag">WIP</span><h3>Лимиты</h3><p class="small">≤3 активных вопроса · ≤20 источников · ≤2–3 глубоких чтения/нед · ≤2 новых рычага за раз.</p></div>' +
+      '</div>' +
+
+      '<h2>Карта системы</h2><p class="sub">4 контура. Клик по узлу — суть, научная опора и минимальный шаг.</p>' +
+      '<div class="map">' + map + '</div>' +
+      '<p class="note" style="margin-top:8px">Tier S — делать первым · Tier A — когда совпадает с вашей ситуацией.</p>' +
+
+      '<h2>Как пользоваться</h2><div class="grid c3">' +
+      '<button class="lcard" onclick="APP.go(\'anketa\')"><b>1. Анкета</b><span class="lc-one">Адаптивный мастер по шагам → фокусные рычаги и шаги на 7 дней.</span></button>' +
+      '<button class="lcard" onclick="APP.go(\'decisions\')"><b>2. Решения</b><span class="lc-one">3 решения на 90 дней: вопрос → артефакт → срок.</span></button>' +
+      '<button class="lcard" onclick="APP.go(\'stream\')"><b>3. Поток</b><span class="lc-one">Радар недели, копилка входящего и журнал источников.</span></button>' +
+      '<button class="lcard" onclick="APP.go(\'audit\')"><b>4. Аудит</b><span class="lc-one">Что из 15 рычагов вы уже делаете → профиль по контурам.</span></button>' +
+      '<button class="lcard" onclick="APP.go(\'plan\')"><b>5. План 90 дней</b><span class="lc-one">Чек-листы, недельный ритм и журнал прогнозов.</span></button>' +
+      '<button class="lcard" onclick="APP.go(\'knowledge\')"><b>6. Знания</b><span class="lc-one">Триаж, протокол чтения, как выбирать темы и источники.</span></button>' +
+      '<button class="lcard" onclick="APP.go(\'levers\')"><b>7. Рычаги</b><span class="lc-one">15 рычагов и 6 анти-рычагов с фильтром и поиском.</span></button>' +
+      '<button class="lcard" onclick="APP.go(\'base\')"><b>8. База</b><span class="lc-one">Атлас заработка с фильтрами, мастер гипотезы, литература.</span></button>' +
+      '</div>' +
+
+      '<h2>Цитаты-якоря</h2>' + DATA.quotes.map(function (q) { return '<div class="quote">' + esc(q) + '</div>'; }).join('');
+  }
+
+  /* ---------- анкета: адаптивные правила видимости ---------- */
+  var WIZ_RULES = {
+    assets: function (a) { return a.goal !== 'health'; },
+    stage: function (a) { return a.goal === 'income' || a.goal === 'product' || a.goal === 'liminal'; },
+    proof: function (a) { return a.goal === 'income' || a.goal === 'product'; },
+    clients_where: function (a) { return a.bottleneck === 'clients'; },
+    health_what: function (a) { return a.goal === 'health'; },
+    learnstyle: function (a) { return a.goal !== 'health'; },
+    public: function (a) { return a.goal !== 'health'; },
+    ai: function (a) { return a.goal !== 'health'; },
+    network: function (a) { return a.goal !== 'health'; },
+    dislikes: function (a) { return a.goal !== 'health'; },
+    interests: function (a) { return a.goal !== 'health'; }
+  };
+  function qVisible(q, a) {
+    var r = WIZ_RULES[q.id];
+    return r ? !!r(a || {}) : true;
+  }
+  function visibleQuestions(a) {
+    return DATA.questions.filter(function (q) { return qVisible(q, a); });
+  }
+
+  function renderWizard(draft) {
+    draft = draft || {};
+    var vis = visibleQuestions(draft);
+    var total = vis.length;
+    var idx = Math.max(0, Math.min(state.wizStep || 0, total));
+    var head = '<h2 style="margin-top:6px">Анкета</h2>' +
+      '<p class="sub">По шагам: анкета подстраивается под ответы — часть вопросов пропускается, нужные появляются (обычно 7–14 шагов).</p>' +
+      '<div class="wizbar"><div class="progress"><i style="width:' + Math.round(100 * idx / (total + 1)) + '%"></i></div>' +
+      '<span class="small muted">' + (idx < total ? 'Шаг ' + (idx + 1) + ' из ' + (total + 1) : 'Финиш') + '</span></div>';
+    if (idx >= total) {
+      return head + '<div class="card wiz"><div class="qtitle"><b>Главный вопрос сейчас</b> <small>необязательно; одной строкой — что хотите решить?</small></div>' +
+        '<textarea id="wiz_free" rows="2" class="wint" placeholder="Напр. «Проверить нишу AI-резюме за 30 дней»">' + esc(state.free || '') + '</textarea>' +
+        '<div class="row"><button class="btn ghost" onclick="APP.wizBack()">← Назад</button><button class="btn primary" onclick="APP.finishWizard()">Рассчитать фокус →</button></div>' +
+        '<p class="note">Ответы сохраняются только у вас в браузере.</p></div>';
+    }
+    var q = vis[idx];
+    var cur = draft[q.id];
+    var opts = q.options.map(function (o) {
+      var on = q.multi ? (Array.isArray(cur) && cur.indexOf(o.id) !== -1) : cur === o.id;
+      return '<button type="button" class="wopt' + (on ? ' on' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="APP.wizPick(\'' + q.id + '\',\'' + o.id + '\')">' +
+        '<span class="wbox">' + (on ? (q.multi ? '✓' : '●') : '') + '</span><span>' + esc(o.label) + '</span></button>';
+    }).join('');
+    return head + '<div class="card wiz" data-qid="' + q.id + '">' +
+      '<div class="qtitle"><span class="qnum">' + (idx + 1) + '</span> <b>' + esc(q.title) + '</b>' + (q.hint ? ' <small>' + esc(q.hint) + '</small>' : '') + '</div>' +
+      '<div class="opts wopts">' + opts + '</div>' +
+      '<div class="row">' +
+      '<button class="btn ghost" onclick="APP.wizBack()"' + (idx === 0 ? ' disabled' : '') + '>← Назад</button>' +
+      (q.multi ? '<button class="btn primary" onclick="APP.wizNext()">Далее →</button>' : '') +
+      '<button class="linkbtn" onclick="APP.wizSkip()">Пропустить</button>' +
+      '<button class="linkbtn" onclick="APP.clearAnketa()">Начать заново</button>' +
+      '</div></div>';
+  }
+
+  function viewAnketa() {
+    var ans = state.answers;
+    if (!ans) {
+      if (!state.wiz) state.wiz = {};
+      return renderWizard(state.wiz);
+    }
+    var res = computeProfile(ans);
+    var max = res.top.length ? res.top[0].score : 1;
+    var h = '<div class="card result" style="margin-bottom:18px"><h2 style="margin-top:0">Ваш фокус</h2>';
+    if (res.top.length) {
+      h += '<ol class="toplist">' + res.top.map(function (t) {
+        var L = DATA.levers[t.id];
+        return '<li><div class="tl-head"><span class="badge ' + L.tier + '">' + L.tier + '</span><b>' + esc(L.name) + '</b>' +
+          '<span class="scorebar"><i style="width:' + Math.max(8, Math.round(100 * t.score / max)) + '%"></i></span>' +
+          '<span class="pts">' + t.score + '</span></div>' +
+          '<p class="tl-one">' + esc(L.one) + '</p>' +
+          '<p class="tl-reason">почему: ' + (t.reasons.length ? t.reasons.map(esc).join(' · ') : '—') + '</p></li>';
+      }).join('') + '</ol>';
+    } else {
+      h += '<p class="muted">Недостаточно ответов, чтобы построить фокус.</p>';
+    }
+    if (res.warns.length) h += '<div class="warnbox">' + res.warns.map(esc).join('<br>') + '</div>';
+    h += '<h3>Шаги на 7 дней</h3><ul class="steps">' + res.top.slice(0, 3).map(function (t) {
+      var L = DATA.levers[t.id];
+      return '<li><b>' + esc(L.name) + ':</b> ' + esc(L.minStep) + '</li>';
+    }).join('') + '</ul>';
+    if (state.free) h += '<p class="note">Ваш вопрос: «' + esc(state.free) + '» — держите его в разделе «Знания → Триаж».</p>';
+    h += '<div class="row">' +
+      '<button class="btn sm" onclick="APP.go(\'decisions\')">К решениям →</button>' +
+      '<button class="btn sm" onclick="APP.go(\'plan\')">К плану 90 дней →</button>' +
+      '<button class="btn sm ghost" onclick="APP.startWizard(true)">Изменить ответы по шагам</button>' +
+      '<button class="btn sm ghost" onclick="APP.clearAnketa()">Пройти заново</button></div></div>';
+    return h;
+  }
+
+  /* ---------- решения на 90 дней ---------- */
+  function openDecisions() { return (state.decisions || []).filter(function (d) { return d.status === 'open'; }).length; }
+
+  function viewDecisions() {
+    var ds = state.decisions || [];
+    var active = ds.filter(function (d) { return d.status === 'open'; });
+    var cards = ds.length ? ds.map(function (d) {
+      var dleft = d.due ? Math.ceil((new Date(d.due) - Date.now()) / 864e5) : null;
+      var st = d.status === 'done' ? 'ok' : (d.status === 'drop' ? '' : 'warn');
+      var stTxt = d.status === 'done' ? 'готово ✓' : (d.status === 'drop' ? 'отпущено' : 'в работе');
+      return '<div class="card dc"><div class="dc-head"><span class="tag ' + st + '">' + stTxt + '</span><b>' + esc(d.title) + '</b></div>' +
+        '<dl class="dc-fields">' +
+        '<dt>Вопрос</dt><dd>' + esc(d.question || '—') + '</dd>' +
+        '<dt>Артефакт</dt><dd>' + esc(d.artifact || '—') + '</dd>' +
+        '<dt>Срок</dt><dd>' + esc(d.due || '—') + (dleft !== null ? ' <span class="muted small">(' + (dleft >= 0 ? 'осталось ' + dleft + ' дн.' : 'срок прошёл') + ')</span>' : '') + '</dd></dl>' +
+        '<div class="row">' +
+        (d.status === 'open'
+          ? '<button class="btn sm" onclick="APP.setDecision(\'' + d.id + '\',\'done\')">Готово ✓</button><button class="btn sm ghost" onclick="APP.setDecision(\'' + d.id + '\',\'drop\')">Отпустить</button>'
+          : '<button class="btn sm ghost" onclick="APP.setDecision(\'' + d.id + '\',\'open\')">Вернуть в работу</button>') +
+        '<button class="btn sm ghost" onclick="APP.delDecision(\'' + d.id + '\')">Удалить</button></div></div>';
+    }).join('') : '<p class="muted">Пока нет решений. Запишите первое — что вы решите за 90 дней.</p>';
+
+    var form = '';
+    if (active.length >= 3) {
+      form = '<div class="warnbox">Лимит: 3 активных решения (WIP). Закройте или отпустите одно, чтобы добавить новое.</div>';
+    } else {
+      form = '<div class="card" style="margin-top:14px"><h3 style="margin-top:2px">Новое решение</h3>' +
+        '<div class="dcform">' +
+        '<input id="dc_title" placeholder="Решение: что должно быть сделано (напр. «Выбрать нишу для пет-проекта»)">' +
+        '<input id="dc_question" placeholder="Вопрос: что сейчас мешает решить?">' +
+        '<input id="dc_artifact" placeholder="Артефакт за 30 дней: что появится (лендинг, тест, черновик, замер)">' +
+        '<input id="dc_due" type="date" value="' + isoPlusDays(30) + '">' +
+        '<button class="btn primary" onclick="APP.addDecision()">Добавить решение</button></div>' +
+        '<p class="note">Правило: 1 вопрос → 1 артефакт за 30 дней. «Готово» — когда артефакт есть; «Отпустить» — сознательно закрыть.</p></div>';
+    }
+    return '<h2 style="margin-top:6px">Решения на 90 дней</h2>' +
+      '<p class="sub">Ваш контур: вопрос → артефакт → срок. Сюда же смотрите, когда читаете дайджесты: всё, что не относится к этим вопросам, — пропускается.</p>' +
+      (state.free ? '<div class="quote">Главный вопрос из анкеты: «' + esc(state.free) + '»</div>' : '') +
+      cards + form;
+  }
+
+  function buildPlanMd() {
+    var out = [];
+    out.push('# Система рычагов — план и решения');
+    out.push('Дата: ' + new Date().toISOString().slice(0, 10));
+    out.push('');
+    if (state.answers) {
+      var res = computeProfile(state.answers);
+      out.push('## Фокус (анкета)');
+      if (state.free) out.push('- Главный вопрос: ' + state.free);
+      res.top.forEach(function (t) { var Lv = DATA.levers[t.id]; out.push('- ' + t.id + ' ' + Lv.name + ' — ' + Lv.one); });
+      out.push('');
+    }
+    var ds = state.decisions || [];
+    out.push('## Решения на 90 дней');
+    if (!ds.length) out.push('- (пока нет)');
+    ds.forEach(function (d, i) {
+      out.push('### ' + (i + 1) + '. ' + d.title + ' [' + (d.status === 'done' ? 'готово' : d.status === 'drop' ? 'отпущено' : 'в работе') + ']');
+      out.push('- Вопрос: ' + (d.question || '—'));
+      out.push('- Артефакт: ' + (d.artifact || '—'));
+      out.push('- Срок: ' + (d.due || '—'));
+      out.push('');
+    });
+    var openNotes = (state.notes || []).filter(function (n) { return !n.done; });
+    if (openNotes.length) {
+      out.push('## Копилка (не обработано)');
+      openNotes.forEach(function (n) {
+        var dd = (state.decisions || []).filter(function (d) { return d.id === n.dId; })[0];
+        out.push('- ' + n.text + (dd ? ' → ' + dd.title : ''));
+      });
+      out.push('');
+    }
+    var useful = allSources().filter(function (s) { var m = srcInfo(s.id); return typeof m.score === 'number' && m.score >= 3 && !m.archived; });
+    if (useful.length) {
+      out.push('## Источники, которые стоит читать (>=3)' + (state.sourceReview ? ' - ревизия ' + state.sourceReview : ''));
+      useful.forEach(function (s) { out.push('- ' + s.name + ' (' + s.kind + ') - ' + srcInfo(s.id).score); });
+      out.push('');
+    }
+    var hy = state.hypo;
+    if (hy && hy.way) {
+      out.push('## Проверка гипотезы: ' + hy.way);
+      HYPO_STEPS.forEach(function (s) { out.push('- [' + ((hy.d || {})[s[0]] ? 'x' : ' ') + '] ' + s[1] + ': ' + (((hy.a || {})[s[0]]) || '—')); });
+      out.push('');
+    }
+    out.push('## План 90 дней');
+    DATA.plan.forEach(function (g, gi) {
+      out.push('### ' + g.phase);
+      g.items.forEach(function (it, ii) { var id = 'g' + gi + '_' + ii; out.push('- [' + (state.plan[id] ? 'x' : ' ') + '] ' + it); });
+      out.push('');
+    });
+    var fc = state.forecasts || [];
+    if (fc.length) {
+      out.push('## Прогнозы');
+      fc.forEach(function (f) {
+        var st = f.done === 1 ? 'сбылось' : (f.done === 0 ? 'не сбылось' : 'ждёт');
+        out.push('- [' + st + '] ' + f.title + ' — p=' + f.p + '%, до ' + (f.date || '—'));
+      });
+    }
+    return out.join('\n') + '\n';
+  }
+
+  /* ---------- поток: копилка и журнал источников ---------- */
+  function allSources() {
+    var base = (DATA.sources || []).map(function (s) { return { id: s.id, kind: s.kind, name: s.name, grp: s.grp || '', own: false }; });
+    var ex = (state.extraSources || []).map(function (s) { return { id: s.id, kind: s.kind, name: s.name, grp: '', own: true }; });
+    return base.concat(ex);
+  }
+  function srcInfo(id) { return (state.sources && state.sources[id]) || {}; }
+  function noteCount() { return (state.notes || []).filter(function (n) { return !n.done; }).length; }
+
+  function feedItems() {
+    var F = window.FEED; if (!F || !Array.isArray(F.items)) return [];
+    var hid = state.feedHidden || {};
+    return F.items.filter(function (it) { return !hid[it.id]; });
+  }
+  function feedCount() { return feedItems().length; }
+
+  function feedBlock() {
+    var F = window.FEED;
+    if (!F || !Array.isArray(F.items) || !F.items.length) return '';
+    var all = feedItems();
+    if (!all.length) return '<h3 style="margin-top:10px">Радар недели</h3><p class="muted">Лента пуста — всё разобрано или скрыто. Новый выпуск появится после следующего дайджеста.</p>';
+    var cnt = {};
+    all.forEach(function (it) { cnt[it.kind] = (cnt[it.kind] || 0) + 1; });
+    var kf = state.feedKind || 'all';
+    var seg = [['all', 'Все (' + all.length + ')'], ['tg', 'Telegram (' + (cnt.tg || 0) + ')'], ['yt', 'YouTube (' + (cnt.yt || 0) + ')'], ['news', 'Новости (' + (cnt.news || 0) + ')']]
+      .map(function (x) { return '<button class="segbtn' + (kf === x[0] ? ' on' : '') + '" onclick="APP.feedKind(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('');
+    var shown = all.filter(function (it) { return kf === 'all' || it.kind === kf; });
+    var list = shown.map(function (it) {
+      var kn = it.kind === 'tg' ? 'TG' : (it.kind === 'yt' ? 'YT' : 'NEWS');
+      var kc = it.kind === 'yt' ? ' warn' : (it.kind === 'news' ? ' ok' : '');
+      return '<div class="feed-it"><div class="feed-top"><span class="tag' + kc + '">' + kn + '</span><b class="feed-src">' + esc(it.src) + '</b>' +
+        (it.date ? '<span class="muted small">' + esc(it.date) + '</span>' : '') + '</div>' +
+        '<div class="feed-txt">' + esc(it.text) + '</div>' +
+        '<div class="feed-acts">' +
+        (it.url ? '<a class="linkbtn" href="' + esc(it.url) + '" target="_blank" rel="noopener">открыть ↗</a>' : '') +
+        '<button class="linkbtn" onclick="APP.feedToNote(\'' + it.id + '\')">→ в копилку</button>' +
+        '<button class="linkbtn" onclick="APP.feedHide(\'' + it.id + '\')">скрыть</button></div></div>';
+    }).join('');
+    return '<h3 style="margin-top:10px">Радар недели <span class="muted small">обновлён ' + esc(F.generated || '') + '</span></h3>' +
+      '<p class="sub">Выпуски дайджестов одной лентой: «в копилку» — подумать (уйдёт в заметки), «скрыть» — пропустить. Не про 3 вопроса — закрывай сразу.</p>' +
+      '<div class="seg">' + seg + '</div>' +
+      '<div class="card" style="padding-top:4px;padding-bottom:4px">' + list + '</div>';
+  }
+
+  function viewStream() {
+    var notes = (state.notes || []).slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+    var decs = state.decisions || [];
+    var active = decs.filter(function (d) { return d.status === 'open'; });
+    var decOpts = '<option value="">— не привязано —</option>' + active.map(function (d) { return '<option value="' + d.id + '">' + esc(d.title) + '</option>'; }).join('');
+    var notesHtml = notes.length ? notes.map(function (n) {
+      var dd = decs.filter(function (d) { return d.id === n.dId; })[0];
+      var dt = new Date(n.ts || Date.now()).toISOString().slice(0, 10);
+      return '<div class="note' + (n.done ? ' done' : '') + '"><div class="note-txt">' + esc(n.text) + '</div>' +
+        '<div class="note-meta">' + (dd ? '<span class="tag warn">' + esc(dd.title) + '</span>' : '') +
+        '<span class="muted small">' + dt + '</span><span class="note-acts">' +
+        '<button class="linkbtn" onclick="APP.toggleNote(\'' + n.id + '\')">' + (n.done ? 'вернуть' : '✓ обработано') + '</button>' +
+        '<button class="linkbtn" onclick="APP.delNote(\'' + n.id + '\')">удалить</button></span></div></div>';
+    }).join('') : '<p class="muted">Пусто. Сюда — всё, что зацепило в дайджесте или видео: одна строка, не сортируя.</p>';
+
+    var list = allSources();
+    var flt = state.srcFilter || 'all';
+    var scored = list.filter(function (s) { var m = srcInfo(s.id); return typeof m.score === 'number'; });
+    var nGood = scored.filter(function (s) { return srcInfo(s.id).score >= 3; }).length;
+    var nBad = scored.filter(function (s) { return srcInfo(s.id).score <= 1; }).length;
+    var nArch = list.filter(function (s) { return !!srcInfo(s.id).archived; }).length;
+    var seg = [['all', 'Все'], ['good', 'Полезные ≥3'], ['bad', 'На вылет 0–1'], ['yt', 'YouTube'], ['tg', 'Telegram'], ['arch', 'Архив']]
+      .map(function (x) { return '<button class="segbtn' + (flt === x[0] ? ' on' : '') + '" onclick="APP.filterSources(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('');
+    var shown = list.filter(function (s) {
+      var m = srcInfo(s.id);
+      if (flt === 'arch') return !!m.archived;
+      if (m.archived) return false;
+      if (flt === 'good') return typeof m.score === 'number' && m.score >= 3;
+      if (flt === 'bad') return typeof m.score === 'number' && m.score <= 1;
+      if (flt === 'yt') return s.kind === 'YouTube';
+      if (flt === 'tg') return s.kind === 'Telegram' && !s.own;
+      return true;
+    });
+    var groups = {};
+    shown.forEach(function (s) { var g = s.kind === 'YouTube' ? 'YouTube' : (s.grp ? 'Telegram · ' + s.grp : 'Telegram' + (s.own ? ' · мои' : '')); (groups[g] = groups[g] || []).push(s); });
+    var rows = Object.keys(groups).map(function (g) {
+      return '<div class="srcgrp">' + esc(g) + ' (' + groups[g].length + ')</div>' + groups[g].map(function (s) {
+        var m = srcInfo(s.id);
+        var so = '<option value="">—</option>' + [0, 1, 2, 3, 4, 5].map(function (v) { return '<option value="' + v + '"' + (typeof m.score === 'number' && m.score === v ? ' selected' : '') + '>' + v + '</option>'; }).join('');
+        return '<div class="src-row"><span class="src-nm">' + esc(s.name) + '</span>' +
+          '<select class="src-sc" aria-label="Оценка ' + esc(s.name) + '" onchange="APP.setSourceScore(\'' + s.id + '\',this.value)">' + so + '</select>' +
+          '<button class="linkbtn" onclick="APP.archiveSource(\'' + s.id + '\')">' + (m.archived ? 'вернуть' : 'в архив') + '</button></div>';
+      }).join('');
+    }).join('') || '<p class="muted">Нет источников под этот фильтр.</p>';
+
+    var review = state.sourceReview || '';
+
+    return '<h2 style="margin-top:6px">Поток: копилка и источники</h2>' +
+      '<p class="sub">Входящее не должно копиться: записал → привязал к решению → разобрал. Всё, что не относится к 3 вопросам, — пропускается.</p>' +
+      feedBlock() +
+      '<h3>Копилка <span class="muted small">(' + noteCount() + ' новых)</span></h3>' +
+      '<div class="card"><textarea id="nt_text" rows="2" placeholder="Что зацепило? 1–2 фразы + ссылка, если есть"></textarea>' +
+      '<div class="row"><select id="nt_dec" aria-label="К какому решению">' + decOpts + '</select>' +
+      '<button class="btn sm primary" onclick="APP.addNote()">В копилку</button></div></div>' +
+      '<div class="card" style="padding-top:6px;padding-bottom:6px">' + notesHtml + '</div>' +
+
+      '<h3 style="margin-top:22px">Журнал источников <span class="muted small">(' + scored.length + ' из ' + list.length + ' оценено)</span></h3>' +
+      '<p class="sub">Оценка: 0–1 — шум / в архив; 2 — наблюдать, не читать; 3–4 — полезно; 5 — дал решение. Ревизия раз в месяц: ' +
+      '<b>' + (review ? 'последняя ' + esc(review) : 'ещё не было') + '</b> ' +
+      '<button class="linkbtn" onclick="APP.reviewDone()">ревизия проведена ✓</button></p>' +
+      '<p class="small">Полезных (≥3): <b>' + nGood + '</b> · на вылет (0–1): <b>' + nBad + '</b> · в архиве: <b>' + nArch + '</b></p>' +
+      '<div class="seg">' + seg + '</div>' +
+      '<div class="card" style="padding-top:6px;padding-bottom:6px">' + rows + '</div>' +
+      '<div class="row"><input id="src_name" placeholder="Свой источник: название" style="flex:1 1 160px">' +
+      '<select id="src_kind" aria-label="Тип источника"><option>YouTube</option><option>Telegram</option><option>Сайт</option><option>Подкаст</option><option>Книга</option></select>' +
+      '<button class="btn sm" onclick="APP.addSource()">Добавить источник</button></div>';
+  }
+
+  function viewLevers() {
+    var ids = Object.keys(DATA.levers);
+    var cnt = { S: 0, A: 0 };
+    ids.forEach(function (id) { cnt[DATA.levers[id].tier]++; });
+    var f = state.lvFilter || 'all';
+    var seg = [['all', 'Все (' + ids.length + ')'], ['S', 'Tier S (' + cnt.S + ')'], ['A', 'Tier A (' + cnt.A + ')'], ['anti', 'Анти-рычаги']]
+      .map(function (x) { return '<button class="segbtn' + (f === x[0] ? ' on' : '') + '" data-f="' + x[0] + '" onclick="APP.filterLevers(\'' + x[0] + '\',this)">' + x[1] + '</button>'; }).join('');
+    var cards = ids.map(function (id) {
+      var L = DATA.levers[id];
+      return '<button class="lcard" data-tier="' + L.tier + '" data-anti="0" onclick="APP.openLever(\'' + id + '\')">' +
+        '<div class="lc-top"><span class="badge ' + L.tier + '">' + L.tier + '</span><span class="lc-contour">' + CONTOUR_LABEL[L.contour] + '</span></div>' +
+        '<b class="lc-name">' + esc(L.name) + ' <span class="lc-id">' + id + '</span></b>' +
+        '<span class="lc-one">' + esc(L.one) + '</span></button>';
+    }).join('');
+    var anti = DATA.antiLevers.map(function (a) {
+      return '<div class="lcard anti" data-tier="X" data-anti="1"><b>✗ ' + esc(a.name) + '</b><span>' + esc(a.why) + '</span></div>';
+    }).join('');
+    return '<h2 style="margin-top:6px">Рычаги</h2>' +
+      '<p class="sub">15 рычагов и 6 анти-рычагов. ★★★ сильная эмпирика · ★★ сходящиеся данные/теория · ★ эвристика/практика.</p>' +
+      '<div class="seg" id="lvSeg">' + seg + '</div>' +
+      '<input id="lvSearch" class="search" placeholder="Поиск по рычагам…" value="' + esc(state.lvSearch || '') + '" oninput="APP.searchLevers(this.value)">' +
+      '<div class="lgrid" id="lgrid">' + cards + anti + '</div>' +
+      '<div id="lvEmpty" class="muted small" style="display:none;margin-top:12px">Ничего не найдено — измените запрос или фильтр.</div>';
+  }
+
+  function viewAudit() {
+    var rows = Object.keys(DATA.levers).map(function (id) {
+      var L = DATA.levers[id]; var v = +(state.audit[id] || 0);
+      return '<div class="arow"><div class="aname"><span class="badge ' + L.tier + '">' + L.tier + '</span><span>' + esc(L.name) + '</span></div>' +
+        '<input type="range" min="0" max="3" step="1" value="' + v + '" aria-label="' + esc(L.name) + '" oninput="APP.setAudit(\'' + id + '\',this.value)">' +
+        '<span class="alab" id="al_' + id + '">' + AUDIT_LABS[v] + '</span></div>';
+    }).join('');
+    return '<h2 style="margin-top:6px">Аудит: что из рычагов вы уже делаете?</h2>' +
+      '<p class="sub">0 — не делаю · 1 — редко · 2 — регулярно · 3 — системно (встроено). Это не оценка себя, а карта внимания.</p>' +
+      '<div class="card" style="padding:8px 18px">' + rows + '</div>' +
+      '<div class="grid c2" style="margin-top:16px">' +
+      '<div class="card"><h3 style="margin-top:4px">Профиль по контурам</h3><div id="radarBox"></div><p class="note" style="text-align:center">Средний уровень по 4 контурам (0–3)</p></div>' +
+      '<div class="card"><h3 style="margin-top:4px">Что включить первым</h3><div id="audRecs"></div></div></div>';
+  }
+
+  function isoPlusDays(n) { return new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); }
+
+  function downloadText(name, text) {
+    try {
+      var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) {}
+  }
+
+  function reviewSnapshot() {
+    var items = planItems();
+    var done = items.filter(function (i) { return !!state.plan[i.id]; }).length;
+    var aud = Object.keys(state.audit || {}).filter(function (k) { return +state.audit[k] > 0; }).length;
+    var ds = state.decisions || [];
+    var dOpen = ds.filter(function (d) { return d.status === 'open'; }).length;
+    var dDone = ds.filter(function (d) { return d.status === 'done'; }).length;
+    var fc = state.forecasts || [];
+    var resolved = fc.filter(function (f) { return f.done === 0 || f.done === 1; });
+    var brier = resolved.length ? resolved.reduce(function (a, f) { return a + Math.pow(f.p / 100 - f.done, 2); }, 0) / resolved.length : null;
+    var src = allSources();
+    var scored = src.filter(function (s) { return typeof srcInfo(s.id).score === 'number'; });
+    var good = scored.filter(function (s) { return srcInfo(s.id).score >= 3 && !srcInfo(s.id).archived; }).length;
+    var arch = src.filter(function (s) { return !!srcInfo(s.id).archived; }).length;
+    var hy = state.hypo || {};
+    var hypoDoneN = Object.keys(hy.d || {}).filter(function (k) { return hy.d[k]; }).length;
+    return { date: new Date().toISOString().slice(0, 10), planDone: done, planTotal: items.length, auditN: aud,
+      dOpen: dOpen, dDone: dDone, fcOpen: fc.length - resolved.length, fcResolved: resolved.length,
+      brier: brier === null ? null : Math.round(brier * 1000) / 1000,
+      notesOpen: noteCount(), srcScored: scored.length, srcTotal: src.length, srcGood: good, srcArch: arch,
+      hypoWay: hy.way || '', hypoDone: hypoDoneN };
+  }
+
+  function buildReviewMd() {
+    var s = reviewSnapshot();
+    var o = [];
+    o.push('# Ревизия месяца — ' + s.date);
+    o.push('');
+    o.push('## Срез');
+    o.push('- План 90 дней: ' + s.planDone + ' / ' + s.planTotal);
+    o.push('- Аудит: оценено рычагов ' + s.auditN + ' / 15');
+    o.push('- Решения: в работе ' + s.dOpen + ', готово ' + s.dDone);
+    o.push('- Прогнозы: открытых ' + s.fcOpen + ', разрешено ' + s.fcResolved + (s.brier !== null ? ', Brier ' + s.brier : ''));
+    o.push('- Копилка: необработанных ' + s.notesOpen);
+    o.push('- Источники: оценено ' + s.srcScored + ' / ' + s.srcTotal + ', полезных ' + s.srcGood + ', в архиве ' + s.srcArch + (state.sourceReview ? ', последняя ревизия источников ' + state.sourceReview : ''));
+    o.push('');
+    if (state.answers) {
+      var res = computeProfile(state.answers);
+      o.push('## Фокус (анкета)');
+      if (state.free) o.push('- Главный вопрос: ' + state.free);
+      res.top.forEach(function (t) { var Lv = DATA.levers[t.id]; o.push('- ' + t.id + ' ' + Lv.name + ' — ' + Lv.one); });
+      o.push('');
+    }
+    var ds = state.decisions || [];
+    if (ds.length) {
+      o.push('## Решения');
+      ds.forEach(function (d) {
+        o.push('- [' + (d.status === 'done' ? 'x' : ' ') + '] ' + d.title + (d.status === 'drop' ? ' (отпущено)' : '') + ' — артефакт: ' + (d.artifact || '—') + ', срок: ' + (d.due || '—'));
+      });
+      o.push('');
+    }
+    var next = planItems().filter(function (i) { return !state.plan[i.id]; }).slice(0, 5).map(function (i) { return i.text; });
+    if (next.length) {
+      o.push('## Следующие шаги плана');
+      next.forEach(function (t) { o.push('- ' + t); });
+      o.push('');
+    }
+    var fc = state.forecasts || [];
+    if (fc.length) {
+      o.push('## Прогнозы');
+      fc.forEach(function (f) {
+        var st = f.done === 1 ? 'сбылось' : (f.done === 0 ? 'не сбылось' : 'ждёт');
+        o.push('- [' + st + '] ' + f.title + ' — p=' + f.p + '%, до ' + (f.date || '—'));
+      });
+      o.push('');
+    }
+    var op = (state.notes || []).filter(function (n) { return !n.done; });
+    if (op.length) {
+      o.push('## Копилка (не обработано)');
+      op.slice(0, 10).forEach(function (n) { o.push('- ' + n.text); });
+      if (op.length > 10) o.push('- … ещё ' + (op.length - 10));
+      o.push('');
+    }
+    var bad = allSources().filter(function (s2) { var m = srcInfo(s2.id); return typeof m.score === 'number' && m.score <= 1 && !m.archived; });
+    if (bad.length) {
+      o.push('## Источники на вылет (0–1) — в архив');
+      bad.forEach(function (s2) { o.push('- ' + s2.name + ' (' + s2.kind + ') — ' + srcInfo(s2.id).score); });
+      o.push('');
+    }
+    var hy = state.hypo || {};
+    if (hy.way) {
+      o.push('## Гипотеза: ' + hy.way + ' (' + s.hypoDone + '/5)');
+      HYPO_STEPS.forEach(function (st2) { o.push('- [' + ((hy.d || {})[st2[0]] ? 'x' : ' ') + '] ' + st2[1] + ': ' + (((hy.a || {})[st2[0]]) || '—')); });
+      o.push('');
+    }
+    o.push('## Вопросы на рефлексию');
+    o.push('1. Что из прочитанного за месяц поменяло решение, а не просто «было интересно»?');
+    o.push('2. Какой источник дал 0 решений? → в архив.');
+    o.push('3. Какой один рычаг я усилю в следующем месяце?');
+    return o.join('\n') + '\n';
+  }
+
+  function reviewBlock() {
+    var rv = (state.reviews || []).slice().reverse();
+    var table = rv.length ? '<div class="tblwrap"><table class="tbl"><tr><th>Дата</th><th>План</th><th>Аудит</th><th>Решения</th><th>Прогнозы / Brier</th><th>Копилка</th><th>Источники</th></tr>' +
+      rv.map(function (r) {
+        return '<tr><td>' + esc(r.date) + '</td><td>' + r.planDone + '/' + r.planTotal + '</td><td>' + r.auditN + '/15</td><td>' + r.dOpen + ' в работе · ' + r.dDone + ' готово</td>' +
+          '<td>' + r.fcResolved + (r.brier !== null && r.brier !== undefined ? ' · ' + r.brier : '') + '</td><td>' + r.notesOpen + '</td><td>' + r.srcGood + ' полезных · ' + r.srcArch + ' в архиве</td></tr>';
+      }).join('') + '</table></div>'
+      : '<p class="muted small">Пока ревизий не было. Первая — в конце месяца: 30 минут, факты без самообмана.</p>';
+    return '<h2>Ревизия месяца</h2>' +
+      '<p class="sub">Раз в месяц (30 мин): собрать факты, обновить оценки, выбрать 1–3 правки. Кнопка фиксирует срез в таблицу и скачивает .md (для Дневника).</p>' +
+      '<div class="row"><button class="btn primary" onclick="APP.monthReview()">Ревизия месяца → .md</button></div>' +
+      table;
+  }
+
+  function viewPlan() {
+    var items = planItems();
+    var total = items.length;
+    var done = items.filter(function (i) { return !!state.plan[i.id]; }).length;
+    var pct = total ? Math.round(100 * done / total) : 0;
+    var groups = DATA.plan.map(function (g, gi) {
+      return '<div class="pgroup"><h3>' + esc(g.phase) + ' <small>' + esc(g.sub) + '</small></h3>' +
+        g.items.map(function (it, ii) {
+          var id = 'g' + gi + '_' + ii; var on = !!state.plan[id];
+          return '<label class="chk"><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="APP.togglePlan(\'' + id + '\',this.checked)"><span>' + esc(it) + '</span></label>';
+        }).join('') + '</div>';
+    }).join('');
+
+    var fc = state.forecasts || [];
+    var resolved = fc.filter(function (f) { return f.done === 0 || f.done === 1; });
+    var brier = resolved.length ? resolved.reduce(function (a, f) { return a + Math.pow(f.p / 100 - f.done, 2); }, 0) / resolved.length : null;
+    var fclist = fc.map(function (f) {
+      var dleft = Math.ceil((new Date(f.date || Date.now()) - Date.now()) / 864e5);
+      var st = f.done === 1 ? 'win' : (f.done === 0 ? 'fail' : '');
+      var meta = 'p=' + f.p + '% · до ' + esc(f.date || '—');
+      if (f.done === null || f.done === undefined) meta += isFinite(dleft) ? (' (' + (dleft >= 0 ? 'осталось ' + dleft + ' дн.' : 'срок прошёл') + ')') : '';
+      else meta += f.done === 1 ? ' · сбылось ✓' : ' · не сбылось ✗';
+      return '<div class="fc ' + st + '"><div><div class="fctitle">' + esc(f.title) + '</div><div class="fcmeta">' + meta + '</div></div>' +
+        '<div class="fcacts">' +
+        ((f.done === null || f.done === undefined) ? '<button class="btn sm" onclick="APP.resolveFc(' + f.id + ',1)">сбылось</button><button class="btn sm" onclick="APP.resolveFc(' + f.id + ',0)">не сбылось</button>' : '') +
+        '<button class="btn sm ghost" title="Удалить" onclick="APP.delFc(' + f.id + ')">✕</button></div></div>';
+    }).join('');
+    if (!fclist) fclist = '<p class="muted small">Пока пусто. Запишите 3 прогноза на эту неделю.</p>';
+
+    return '<h2 style="margin-top:6px">План 90 дней</h2>' +
+      '<p class="sub">Отметьте шаги. Состояние сохраняется в браузере.</p>' +
+      '<div class="card"><h3 style="margin-top:4px">Прогресс</h3><div class="progress"><i id="planBar" style="width:' + pct + '%"></i></div>' +
+      '<p class="small muted" id="planCount" style="margin:0">' + done + ' / ' + total + '</p></div>' +
+      groups +
+
+      '<h2>Недельный ритм</h2><div class="tblwrap"><table class="tbl"><tr><th>Что</th><th>Сколько</th><th>Как</th></tr>' +
+      DATA.weekly.map(function (w) { return '<tr><td><b>' + esc(w.what) + '</b></td><td>' + esc(w.time) + '</td><td>' + esc(w.how) + '</td></tr>'; }).join('') +
+      '</table></div>' +
+      '<ul class="ulist small">' + DATA.limits.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
+
+      '<h2>Журнал прогнозов</h2>' +
+      '<p class="sub">Записывайте вероятность (%) и дату — и сверяйте. Brier-скор считается по разрешённым.</p>' +
+      '<div class="fcform">' +
+      '<input id="fc_title" placeholder="Утверждение: что проверить">' +
+      '<input id="fc_prob" type="number" min="1" max="99" placeholder="%">' +
+      '<input id="fc_date" type="date" value="' + isoPlusDays(30) + '">' +
+      '<button class="btn primary" onclick="APP.addForecast()">Записать</button></div>' +
+      (brier !== null ? '<div class="brier"><span>Brier-скор:</span><b>' + brier.toFixed(3) + '</b><span class="muted small">чем меньше, тем лучше · оценено: ' + resolved.length + ' · 0.1 отлично, 0.2 уже есть над чем работать</span></div>' : '') +
+      fclist +
+      reviewBlock();
+  }
+
+  function viewKnowledge() {
+    var mlevel = { high: ['высокая', 'good'], mid: ['средняя', 'mid'], low: ['низкая', 'bad'], myth: ['миф', 'myth'] };
+    return '<h2 style="margin-top:6px">Знания: правила и протоколы</h2>' +
+      '<p class="sub">Всё, что нужно, чтобы фильтровать, выбирать и учиться. Раскройте нужный блок.</p>' +
+
+      '<details class="acc" open><summary>Триаж: 4 вопроса за 90 секунд</summary><div class="accbody"><div class="tri">' +
+      '<ol>' + DATA.triage.questions.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>' +
+      '<p class="small muted">Итог по каждому пункту — только одно из четырёх: ' + DATA.triage.actions.map(function (a) { return '<span class="chip">' + esc(a) + '</span>'; }).join(' ') + '</p>' +
+      '<div class="tribar"><span class="tritime" id="triTime">01:30</span>' +
+      '<button class="btn sm primary" onclick="APP.startTriage()">Старт</button>' +
+      '<button class="btn sm ghost" onclick="APP.resetTriage()">Сброс</button>' +
+      '<span class="small muted" id="triMsg">Таймер: 90 секунд на выпуск; не решил — по умолчанию «пропустить».</span></div></div></div></details>' +
+
+      '<details class="acc"><summary>Фундамент: VoI, 4 вопроса к источнику, 3 метрики</summary><div class="accbody">' +
+      '<p><b>VoI</b> = E[maxₐ U(a | новая информация)] − maxₐ U(a | старое знание). Информация ценна только через решение.</p>' +
+      '<h3>4 вопроса к любому источнику</h3><ol class="ulist">' +
+      '<li>Какое моё решение изменится после него?</li>' +
+      '<li>Какое свидетельство заставило бы меня передумать?</li>' +
+      '<li>Кто выигрывает от того, что я в это поверю?</li>' +
+      '<li>Воспроизводимо ли это?</li></ol>' +
+      '<h3>Метрики вместо «покрытия поля»</h3><ul class="ulist">' +
+      '<li>Сколько решений улучшилось</li><li>Сколько дорогих ошибок не произошло</li><li>Насколько вы откалиброваны (Brier)</li></ul>' +
+      '</div></details>' +
+
+      '<details class="acc"><summary>Шесть функций наблюдения</summary><div class="accbody"><div class="grid c2">' +
+      DATA.functions.map(function (f) { return '<div class="card" style="box-shadow:none"><b>' + esc(f.name) + '</b><p class="small muted" style="margin:4px 0 0">' + esc(f.desc) + '</p></div>'; }).join('') +
+      '</div></div></details>' +
+
+      '<details class="acc"><summary>Как выбирать, что изучать: формула приоритета</summary><div class="accbody">' +
+      '<p>Приоритет ≈ <code>P × I × D / H</code>: P — вероятность применить в 90 дней (0–3), I — сила выигрыша (1–5), D — срок жизни знания (1–3: метод 3, инструмент 1), H — часы на изучение.</p>' +
+      '<div class="prio">' +
+      '<label>P (0–3)<select id="pr_p"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label>' +
+      '<label>I (1–5)<select id="pr_i"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>' +
+      '<label>D (1–3)<select id="pr_d"><option>1</option><option selected>2</option><option>3</option></select></label>' +
+      '<label>H, часов<input id="pr_h" type="number" min="0.5" step="0.5" value="6"></label>' +
+      '</div><div class="row"><button class="btn sm primary" onclick="APP.calcPrio()">Оценить</button></div>' +
+      '<div id="prioOut"></div>' +
+      '<p class="note">Пороги: ≥3 — делать сейчас · 1.2–3 — очередь (≤3 позиций) · меньше 1.2 — отпустить.</p>' +
+      '<p class="small">Правила: <b>1 вопрос → 1 артефакт за 30 дней</b> · два трека: «навсегда» (вероятность, статистика, причинность, письмо) и «по требованию» (тул, API) · WIP: ≤3 вопроса.</p>' +
+      '</div></details>' +
+
+      '<details class="acc"><summary>Как выбирать, за кем следить: роли, правила, флаги</summary><div class="accbody">' +
+      '<h3>Источник идёт за вопросом, а не наоборот</h3><div class="tblwrap"><table class="tbl"><tr><th>Роль</th><th>Зачем</th><th>Пример</th></tr>' +
+      DATA.roles.map(function (r) { return '<tr><td><b>' + esc(r.role) + '</b></td><td>' + esc(r.why) + '</td><td>' + esc(r.ex) + '</td></tr>'; }).join('') +
+      '</table></div>' +
+      '<p class="small" style="margin-top:8px">Правило 1/5 — минимум 20% внимания скептикам. Правило пяти — на один вопрос 4–6 источников по ролям. Снежный ком (Wohlin, 2014): 3–5 ключевых работ → ссылки назад и цитирующие вперёд.</p>' +
+      '<div class="grid c2" style="margin-top:10px">' +
+      '<div class="card" style="box-shadow:none"><b class="good">Зелёные флаги</b><ul class="ulist small">' + DATA.flags.green.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="card" style="box-shadow:none"><b class="bad">Красные флаги</b><ul class="ulist small">' + DATA.flags.red.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+      '</div>' +
+      '<p class="small" style="margin-top:8px"><b>Инспекционное чтение (Adler):</b> оглавление → введение → заключение → графики → первая страница ключевых глав. 15 минут — и решаете.</p>' +
+      '<h3>Три прохода по статье (Keshav, 2007)</h3><ol class="ulist">' +
+      DATA.passes.map(function (p) { return '<li><b>' + p.n + ' (' + p.t + '):</b> ' + esc(p.d) + '</li>'; }).join('') + '</ol>' +
+      '</div></details>' +
+
+      '<details class="acc"><summary>Протокол чтения источника (7 шагов)</summary><div class="accbody"><ol class="ulist">' +
+      DATA.readingSteps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div></details>' +
+
+      '<details class="acc"><summary>Как учить: техники по силе доказательств</summary><div class="accbody"><div class="mlist">' +
+      DATA.methods.map(function (m) {
+        return '<div class="mitem"><span>' + esc(m.name) + '<br><span class="small muted">' + esc(m.note) + '</span></span><span class="tag ' + mlevel[m.level][1] + '">' + mlevel[m.level][0] + '</span></div>';
+      }).join('') + '</div></div></details>' +
+
+      '<details class="acc"><summary>Стартовые наборы источников (3 области)</summary><div class="accbody">' +
+      DATA.starters.map(function (s) {
+        return '<div class="card" style="box-shadow:none;margin-bottom:10px"><b>' + esc(s.area) + '</b> <span class="small muted">— ' + esc(s.who) + '</span>' +
+          '<div class="tblwrap" style="margin-top:6px"><table class="tbl">' +
+          s.items.map(function (i) { return '<tr><td style="width:130px"><b>' + esc(i.r) + '</b></td><td>' + esc(i.s) + '</td></tr>'; }).join('') +
+          '</table></div><p class="small muted" style="margin:6px 0 0">Глубина: ' + esc(s.deep) + '</p></div>';
+      }).join('') + '</div></details>' +
+
+      '<details class="acc"><summary>Лимиты внимания и недельный ритм</summary><div class="accbody"><ul class="ulist">' +
+      DATA.limits.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
+      '<div class="tblwrap"><table class="tbl"><tr><th>Что</th><th>Сколько</th><th>Как</th></tr>' +
+      DATA.weekly.map(function (w) { return '<tr><td><b>' + esc(w.what) + '</b></td><td>' + esc(w.time) + '</td><td>' + esc(w.how) + '</td></tr>'; }).join('') +
+      '</table></div></div></details>' +
+
+      '<details class="acc"><summary>Антипаттерны</summary><div class="accbody"><ul class="ulist">' +
+      '<li>FOMO и «уследить за всем» — неверная метрика.</li>' +
+      '<li>Коллекционерство: закладка — не знание.</li>' +
+      '<li>Продуктивная прокрастинация: «поучусь ещё» вместо маленького действия.</li>' +
+      '<li>Бесконечная настройка системы вместо чтения первоисточника.</li>' +
+      '<li>Только подтверждающее — лечится правилом 1/5.</li>' +
+      '<li>Новость как важность: для фундамента правило 5 лет, для LLM — воспроизводимость и дата.</li>' +
+      '<li>Сравнение с чужими таймлайнами: вы видите выживших.</li>' +
+      '</ul></div></details>';
+  }
+
+  var HYPO_STEPS = [
+    ['1', 'Спрос', 'Убедись, что люди уже ищут и платят: Google Trends, Wordstat, Keyword Planner, Serpstat / Ahrefs / SEMrush; 5–10 объявлений конкурентов.', 'Мои 3–5 сигнала спроса (цифры, ссылки)'],
+    ['2', 'Узкая аудитория', 'Кому конкретно: кто, где, какая боль. Формула: «Я помогаю <кому> получить <что> с помощью <чего>».', 'Мой клиент: кому, где, боль'],
+    ['3', 'Бесплатная польза', 'Что дам бесплатно (лид-магнит), что продам следом. Бесплатное — кусок платного.', 'Бесплатно: … / платно: …'],
+    ['4', 'MVP за 1–3 дня', 'Минимальный результат на готовых инструментах, без своего стека: одна функция — один результат.', 'Что сделаю за 1–3 дня'],
+    ['5', 'Первая оплата', 'Где взять 3 клиентов (чаты, Авито, знакомые, холодные письма), цена и скрипт оффера.', 'Цена, 3 канала, текст оффера']
+  ];
+
+  function hypoBlock() {
+    var h = state.hypo || { way: '', a: {}, d: {} };
+    var hd = h.d || {}, ha = h.a || {};
+    var doneCount = Object.keys(hd).filter(function (k) { return hd[k]; }).length;
+    var opts = '<option value="">— выберите способ из атласа —</option>' + DATA.earn.map(function (e) {
+      return '<option' + (h.way === e.name ? ' selected' : '') + '>' + esc(e.name) + '</option>';
+    }).join('');
+    var steps = HYPO_STEPS.map(function (s) {
+      var n = s[0];
+      return '<div class="hstep"><label class="hcheck"><input type="checkbox"' + (hd[n] ? ' checked' : '') + ' onchange="APP.hypoDone(\'' + n + '\',this.checked)"><b>' + n + '. ' + s[1] + '</b></label>' +
+        '<p class="small muted">' + s[2] + '</p>' +
+        '<input class="hinput" placeholder="' + s[3] + '" value="' + esc(ha[n] || '') + '" oninput="APP.hypoInput(\'' + n + '\',this.value)"></div>';
+    }).join('');
+    return '<div class="card">' +
+      '<div class="row"><select id="hypoWay" aria-label="Способ заработка" style="flex:1 1 180px" onchange="APP.setHypoWay(this.value)">' + opts + '</select>' +
+      '<span class="tag ' + (doneCount >= 5 ? 'ok' : 'warn') + '">' + doneCount + '/5</span></div>' +
+      steps +
+      '<div class="row"><button class="btn sm primary" onclick="APP.hypoToDecision()">Взять в Решения →</button><button class="btn sm ghost" onclick="APP.hypoReset()">Сбросить мастер</button></div>' +
+      '<p class="note">Мастер из §2 разбора «Заработок на ИИ»: спрос → аудитория → бесплатная польза → MVP → оплата. Все 5 шагов = гипотеза проверена малой ставкой.</p>' +
+      '</div>';
+  }
+
+  function viewBase() {
+    var cats = ['all'];
+    DATA.earn.forEach(function (e) { if (cats.indexOf(e.cat) === -1) cats.push(e.cat); });
+    var cur = state.earnCat || 'all', sk = state.earnSkill || 'all', sp = state.earnSpeed || 'all', kd = state.earnKind || 'all';
+    function seg(vals, curV, param) {
+      return vals.map(function (v) { return '<button class="segbtn' + (curV === v ? ' on' : '') + '" onclick="APP.setEarnFilter(\'' + param + '\',\'' + v + '\')">' + esc(v === 'all' ? 'Все' : v) + '</button>'; }).join('');
+    }
+    var catBtns = seg(cats, cur, 'earnCat');
+    var list = DATA.earn.filter(function (e) {
+      return (cur === 'all' || e.cat === cur) && (sk === 'all' || (e.skills || []).indexOf(sk) >= 0) && (sp === 'all' || e.speed === sp) && (kd === 'all' || e.kind === kd);
+    });
+    var rows = list.length ? list.map(function (e) {
+      var nm = esc(e.name).replace(/'/g, '&#39;');
+      return '<tr><td><b>' + esc(e.name) + '</b></td><td>' + esc(e.what) + '</td><td>' + esc(e.price) + '</td>' +
+        '<td class="small">' + esc((e.skills || []).join(', ')) + '<br><span class="muted">' + esc(e.kind || '') + ' · ' + esc(e.speed || '') + '</span></td>' +
+        '<td>' + esc(e.src) + '</td>' +
+        '<td><button class="linkbtn" onclick="APP.tryHypo(\'' + nm + '\')">проверить</button></td></tr>';
+    }).join('') : '<tr><td colspan="6" class="muted">Ничего не найдено — снимите фильтры.</td></tr>';
+    return '<h2 style="margin-top:6px">База</h2>' +
+      '<p class="sub">Атлас заработка на ИИ (26 способов), мастер проверки гипотезы, литература, цитаты.</p>' +
+      '<details class="acc" open><summary>Атлас заработка на ИИ — 26 способов</summary><div class="accbody">' +
+      '<p class="small muted">Это каталог гипотез и кейсов, а не доказательства: проверять маленькой ставкой (мастер ниже).</p>' +
+      '<div class="catrow">' + catBtns + '</div>' +
+      '<div class="catrow"><span class="small muted" style="align-self:center;min-width:52px">Навык:</span>' + seg(['all', 'текст', 'визуал', 'видео', 'код', 'общение', 'аналитика'], sk, 'earnSkill') + '</div>' +
+      '<div class="catrow"><span class="small muted" style="align-self:center;min-width:52px">Тип:</span>' + seg(['all', 'услуга', 'продукт', 'контент', 'автоматизация'], kd, 'earnKind') + '</div>' +
+      '<div class="catrow"><span class="small muted" style="align-self:center;min-width:52px">Срок:</span>' + seg(['all', 'дни', 'недели', 'месяцы'], sp, 'earnSpeed') + '</div>' +
+      '<p class="small"><b>' + list.length + '</b> из ' + DATA.earn.length + ' способов</p>' +
+      '<div class="tblwrap"><table class="tbl"><tr><th>Способ</th><th>Что продаём</th><th>Ценник из источника</th><th>Навык · тип · срок</th><th>§</th><th></th></tr>' + rows + '</table></div>' +
+      '</div></details>' +
+
+      '<details class="acc" open><summary>Мастер: проверка гипотезы за 5 шагов</summary><div class="accbody">' + hypoBlock() + '</div></details>' +
+
+      '<details class="acc"><summary>Материалы: 4 разобранных видео</summary><div class="accbody">' +
+      '<p class="small muted">Эфир и ролики, разобранные в «Заработок на ИИ»: 2–3 тезиса, ссылка, файл транскрипта. Полный разбор — в «Заработок на ИИ.md».</p>' +
+      DATA.materials.map(function (m) {
+        return '<div class="mat"><div class="mat-top"><span class="tag' + (m.kind === 'Эфир' ? ' warn' : '') + '">' + esc(m.kind) + '</span><b>' + esc(m.title) + '</b></div>' +
+          '<div class="small muted">' + esc(m.author) + ' · ' + esc(m.date) + ' · ' + esc(m.dur) + ' · транскрипт ' + esc(m.chars) + ' знаков · ' + esc(m.sec) + '</div>' +
+          '<ul class="ulist small">' + m.theses.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
+          '<div class="small">' + esc(m.task) + '</div>' +
+          '<div class="mat-acts"><a class="linkbtn" href="' + esc(m.url) + '" target="_blank" rel="noopener">смотреть ↗</a>' +
+          '<span class="muted small">' + esc(m.file) + '</span></div></div>';
+      }).join('') +
+      '</div></details>' +
+
+      '<details class="acc"><summary>Литература (ядро)</summary><div class="accbody">' +
+      DATA.refs.map(function (g) { return '<h3>' + esc(g.g) + '</h3><ul class="ulist small">' + g.items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; }).join('') +
+      '</div></details>' +
+
+      '<details class="acc"><summary>Цитаты-якоря</summary><div class="accbody">' +
+      DATA.quotes.map(function (q) { return '<div class="quote">' + esc(q) + '</div>'; }).join('') + '</div></details>' +
+
+      '<details class="acc"><summary>Материалы на диске</summary><div class="accbody">' +
+      '<p class="small">Полный документ «Заработок на ИИ» — <code>Documents\\Obsidian Vault\\Заработок на ИИ\\Заработок на ИИ.md</code> (и HTML рядом). Транскрипты — в <code>Заработок на ИИ\\Транскрипты\\</code>.</p>' +
+      '</div></details>';
+  }
+
+  var VIEWS = { overview: viewOverview, anketa: viewAnketa, decisions: viewDecisions, stream: viewStream, levers: viewLevers, audit: viewAudit, plan: viewPlan, knowledge: viewKnowledge, base: viewBase };
+
+  function render(keepScroll) {
+    var tabsEl = $('tabs');
+    tabsEl.innerHTML = TABS.map(function (t) {
+      return '<button class="tab' + (state.tab === t[0] ? ' on' : '') + '" onclick="APP.go(\'' + t[0] + '\')">' + t[1] + '</button>';
+    }).join('');
+    var app = $('app');
+    app.innerHTML = (VIEWS[state.tab] || VIEWS.overview)();
+    if (state.tab === 'audit') updateAuditUI();
+    if (state.tab === 'levers') applyLeverFilter();
+    if (!keepScroll) window.scrollTo(0, 0);
+  }
+
+  var triTimer = null;
+
+  var APP = {
+    go: function (tab) {
+      state.tab = tab;
+      if (tab === 'anketa' && !state.answers && !state.wiz) { state.wiz = {}; state.wizStep = 0; }
+      var m = $('modal'); if (m && !m.hidden) { m.hidden = true; document.body.style.overflow = ''; }
+      save(); render();
+    },
+    toggleTheme: function () {
+      var d = document.documentElement;
+      var cur = d.dataset.theme === 'dark' ? 'light' : 'dark';
+      d.dataset.theme = cur; state.theme = cur; save();
+    },
+    openLever: function (id) {
+      var L = DATA.levers[id]; if (!L) return;
+      var dots = Array(L.ev + 1).join('●') + Array(3 - L.ev + 1).join('○');
+      var evnote = { 3: 'сильная эмпирика', 2: 'сходящиеся данные/теория', 1: 'эвристика/практика' }[L.ev] || '';
+      $('modalbox').innerHTML = '<button class="mx" onclick="APP.closeModal()" aria-label="Закрыть">✕</button>' +
+        '<div class="kicker">' + L.tier + ' · ' + CONTOUR_LABEL[L.contour] + '</div>' +
+        '<h2>' + esc(L.icon || '') + ' ' + esc(L.name) + '</h2>' +
+        '<p class="sub">' + esc(L.one) + '</p>' +
+        '<ul class="why">' + L.why.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' +
+        '<div class="minstep"><b>Минимальный шаг</b>' + esc(L.minStep) + '</div>' +
+        '<div class="evline"><span class="dots">' + dots + '</span><span>' + evnote + '</span>' + (L.rhythm ? '<span class="chip">ритм: ' + esc(L.rhythm) + '</span>' : '') + '</div>' +
+        '<div class="evline">Источники: ' + L.refs.map(function (r) { return '<span class="chip">' + esc(r) + '</span>'; }).join(' ') + '</div>' +
+        '<div class="row"><button class="btn sm" onclick="APP.go(\'audit\')">Оценить в аудите →</button></div>';
+      $('modal').hidden = false;
+      document.body.style.overflow = 'hidden';
+    },
+    closeModal: function () {
+      var m = $('modal'); if (m) m.hidden = true;
+      document.body.style.overflow = '';
+    },
+    startWizard: function (fromAnswers) {
+      state.wiz = (fromAnswers && state.answers) ? JSON.parse(JSON.stringify(state.answers)) : {};
+      state.wizStep = 0; save(); render();
+    },
+    wizPick: function (qid, oid) {
+      var w = state.wiz || (state.wiz = {});
+      var q = DATA.questions.filter(function (x) { return x.id === qid; })[0];
+      if (!q) return;
+      if (q.multi) {
+        var arr = Array.isArray(w[qid]) ? w[qid] : [];
+        var k = arr.indexOf(oid);
+        if (k === -1) arr.push(oid); else arr.splice(k, 1);
+        w[qid] = arr;
+        save(); render(true);
+        return;
+      }
+      w[qid] = oid;
+      state.wizStep = (state.wizStep || 0) + 1;
+      save(); render(true);
+    },
+    wizNext: function () { state.wizStep = (state.wizStep || 0) + 1; save(); render(true); },
+    wizBack: function () { state.wizStep = Math.max(0, (state.wizStep || 0) - 1); save(); render(true); },
+    wizSkip: function () {
+      var w = state.wiz || (state.wiz = {});
+      var vis = visibleQuestions(w);
+      var idx = Math.min(state.wizStep || 0, vis.length);
+      if (idx < vis.length) { var q = vis[idx]; w[q.id] = q.multi ? [] : ''; }
+      state.wizStep = idx + 1; save(); render(true);
+    },
+    finishWizard: function () {
+      var w = state.wiz || {};
+      var ta = $('wiz_free');
+      var ans = {};
+      visibleQuestions(w).forEach(function (q) {
+        if (Object.prototype.hasOwnProperty.call(w, q.id)) {
+          var v = w[q.id];
+          if (q.multi ? (Array.isArray(v) && v.length) : (v !== '' && v !== undefined && v !== null)) ans[q.id] = v;
+        }
+      });
+      state.answers = ans;
+      state.free = ta ? ta.value.trim() : (state.free || '');
+      state.wiz = null; state.wizStep = 0;
+      save(); render();
+    },
+    clearAnketa: function () {
+      state.answers = null; state.free = '';
+      state.wiz = {}; state.wizStep = 0;
+      save(); render();
+    },
+    filterLevers: function (f, el) {
+      state.lvFilter = f; save();
+      var seg = $('lvSeg');
+      if (seg) seg.querySelectorAll('.segbtn').forEach(function (b) { b.classList.toggle('on', b.dataset.f === f); });
+      applyLeverFilter();
+    },
+    searchLevers: function (v) { state.lvSearch = v; applyLeverFilter(); },
+    setAudit: function (id, v) {
+      state.audit[id] = +v; save();
+      var lab = $('al_' + id); if (lab) lab.textContent = AUDIT_LABS[+v];
+      updateAuditUI();
+    },
+    togglePlan: function (id, on) {
+      state.plan[id] = !!on; save();
+      var total = planTotal(), done = planDone();
+      var bar = $('planBar'); if (bar) bar.style.width = (total ? Math.round(100 * done / total) : 0) + '%';
+      var cnt = $('planCount'); if (cnt) cnt.textContent = done + ' / ' + total;
+      var s = document.querySelector('.stat b'); if (s) { /* обновим при следующем рендере */ }
+    },
+    addForecast: function () {
+      var tEl = $('fc_title'), pEl = $('fc_prob'), dEl = $('fc_date');
+      if (!tEl) return;
+      var title = tEl.value.trim();
+      if (!title) { tEl.focus(); return; }
+      var p = parseInt(pEl.value, 10); if (!(p >= 1 && p <= 99)) p = 50;
+      state.forecasts.push({ id: Date.now(), title: title, p: p, date: dEl.value, done: null, created: new Date().toISOString().slice(0, 10) });
+      save(); render(true);
+    },
+    resolveFc: function (id, ok) {
+      var f = (state.forecasts || []).filter(function (x) { return x.id === id; })[0];
+      if (!f) return; f.done = ok ? 1 : 0; f.resolvedAt = new Date().toISOString().slice(0, 10);
+      save(); render(true);
+    },
+    delFc: function (id) { state.forecasts = (state.forecasts || []).filter(function (x) { return x.id !== id; }); save(); render(true); },
+    calcPrio: function () {
+      var p = +$('pr_p').value, i = +$('pr_i').value, d = +$('pr_d').value;
+      var h = Math.max(0.5, +$('pr_h').value || 0.5);
+      var sc = (p * i * d) / h;
+      var cls = 'no', txt = 'Отпустить';
+      if (sc >= 3) { cls = 'ok'; txt = 'Делать сейчас'; }
+      else if (sc >= 1.2) { cls = 'warn'; txt = 'В очередь (≤3 позиций)'; }
+      $('prioOut').innerHTML = '<div class="verdict ' + cls + '">' + txt + ' · оценка ' + sc.toFixed(2) + '</div>';
+    },
+    startTriage: function () {
+      clearInterval(triTimer);
+      var t = 90; var el = $('triTime'), msg = $('triMsg');
+      if (!el) return;
+      function upd() { el.textContent = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
+      upd(); if (msg) msg.textContent = 'Идёт таймер: решайте по каждому входящему пункту.';
+      triTimer = setInterval(function () {
+        t--;
+        if (t <= 0) { clearInterval(triTimer); triTimer = null; el.textContent = '00:00'; if (msg) msg.textContent = 'Время! Не решил — значит «пропустить».'; return; }
+        upd();
+      }, 1000);
+    },
+    resetTriage: function () {
+      clearInterval(triTimer); triTimer = null;
+      var el = $('triTime'); if (el) el.textContent = '01:30';
+      var m = $('triMsg'); if (m) m.textContent = 'Таймер: 90 секунд на выпуск; не решил — по умолчанию «пропустить».';
+    },
+    setEarnCat: function (c) { state.earnCat = c; save(); render(true); },
+    setEarnFilter: function (k, v) {
+      if (k === 'earnCat' || k === 'earnSkill' || k === 'earnSpeed' || k === 'earnKind') { state[k] = v; save(); render(true); }
+    },
+    tryHypo: function (name) { state.hypo.way = name; save(); render(true); },
+    setHypoWay: function (name) { state.hypo.way = name; save(); render(true); },
+    hypoInput: function (n, v) { state.hypo.a[n] = v; save(); },
+    hypoDone: function (n, on) { if (on) state.hypo.d[n] = true; else delete state.hypo.d[n]; save(); render(true); },
+    hypoReset: function () { state.hypo = { way: '', a: {}, d: {} }; save(); render(true); },
+    hypoToDecision: function () {
+      var h = state.hypo || {};
+      if (!h.way) { alert('Сначала выберите способ в списке мастера.'); return; }
+      var open = (state.decisions || []).filter(function (d) { return d.status === 'open'; }).length;
+      if (open >= 3) { alert('Лимит 3 активных решения — закройте одно в «Решениях».'); return; }
+      state.decisions.push({ id: 'd' + Date.now(), title: 'Проверить: ' + h.way, question: (h.a || {})['1'] || '', artifact: (h.a || {})['5'] || 'первая оплата или отказ', due: isoPlusDays(30), status: 'open' });
+      save(); APP.go('decisions');
+    },
+    feedKind: function (k) { state.feedKind = k; save(); render(true); },
+    feedToNote: function (id) {
+      var F = window.FEED; if (!F || !Array.isArray(F.items)) return;
+      var it = F.items.filter(function (x) { return x.id === id; })[0]; if (!it) return;
+      var text = (it.src ? it.src + ': ' : '') + it.text + (it.url ? ' ' + it.url : '');
+      state.notes.push({ id: 'n' + Date.now(), text: text, dId: '', ts: Date.now(), done: false });
+      state.feedHidden[id] = true; save(); render(true);
+    },
+    feedHide: function (id) { state.feedHidden[id] = true; save(); render(true); },
+    addNote: function () {
+      var t = $('nt_text'), d = $('nt_dec'); if (!t) return;
+      var text = t.value.trim(); if (!text) { t.focus(); return; }
+      state.notes.push({ id: 'n' + Date.now(), text: text, dId: d ? d.value : '', ts: Date.now(), done: false });
+      save(); render(true);
+    },
+    toggleNote: function (id) {
+      var n = (state.notes || []).filter(function (x) { return x.id === id; })[0];
+      if (!n) return; n.done = !n.done; save(); render(true);
+    },
+    delNote: function (id) { state.notes = (state.notes || []).filter(function (x) { return x.id !== id; }); save(); render(true); },
+    setSourceScore: function (id, v) {
+      var m = state.sources[id] || (state.sources[id] = {});
+      if (v === '') delete m.score; else m.score = +v;
+      save(); render(true);
+    },
+    archiveSource: function (id) {
+      var m = state.sources[id] || (state.sources[id] = {});
+      m.archived = !m.archived; save(); render(true);
+    },
+    addSource: function () {
+      var n = $('src_name'), k = $('src_kind'); if (!n) return;
+      var name = n.value.trim(); if (!name) { n.focus(); return; }
+      state.extraSources.push({ id: 'x' + Date.now(), name: name, kind: k ? k.value : 'Другое' });
+      save(); render(true);
+    },
+    filterSources: function (f) { state.srcFilter = f; save(); render(true); },
+    reviewDone: function () { state.sourceReview = new Date().toISOString().slice(0, 10); save(); render(true); },
+    addDecision: function () {
+      var t = $('dc_title'), q = $('dc_question'), a = $('dc_artifact'), d = $('dc_due');
+      if (!t) return;
+      var title = t.value.trim(); if (!title) { t.focus(); return; }
+      if (openDecisions() >= 3) return;
+      state.decisions.push({ id: 'd' + Date.now(), title: title, question: q.value.trim(), artifact: a.value.trim(), due: d.value, status: 'open' });
+      save(); render(true);
+    },
+    setDecision: function (id, st) {
+      var d = (state.decisions || []).filter(function (x) { return x.id === id; })[0];
+      if (!d) return; d.status = st; save(); render(true);
+    },
+    delDecision: function (id) { state.decisions = (state.decisions || []).filter(function (x) { return x.id !== id; }); save(); render(true); },
+    planMd: function () { return buildPlanMd(); },
+    reviewMd: function () { return buildReviewMd(); },
+    monthReview: function () {
+      var snap = reviewSnapshot();
+      state.reviews = state.reviews || [];
+      state.reviews.push(snap);
+      if (state.reviews.length > 24) state.reviews.shift();
+      save();
+      downloadText('revizia-' + snap.date.slice(0, 7) + '.md', buildReviewMd());
+      render(true);
+    },
+    exportPlan: function () {
+      downloadText('sistema-rychagov-plan-' + new Date().toISOString().slice(0, 10) + '.md', buildPlanMd());
+    },
+    importAll: function (input) {
+      var f = input && input.files && input.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        try {
+          var d = JSON.parse(rd.result);
+          if (!d || typeof d !== 'object') throw new Error('это не JSON-копия');
+          Object.keys(d).forEach(function (k) { if (k in state) state[k] = d[k]; });
+          if (!Array.isArray(state.decisions)) state.decisions = [];
+          if (!Array.isArray(state.forecasts)) state.forecasts = [];
+          save(); render();
+        } catch (e) { alert('Не удалось прочитать файл: ' + e.message); }
+      };
+      rd.readAsText(f);
+      input.value = '';
+    },
+    resetAll: function () {
+      if (!confirm('Удалить все ответы, аудит, план, решения и прогнозы?')) return;
+      state.answers = null; state.free = ''; state.audit = {}; state.plan = {}; state.forecasts = []; state.decisions = [];
+      state.notes = []; state.sources = {}; state.extraSources = []; state.sourceReview = ''; state.feedHidden = {};
+      state.hypo = { way: '', a: {}, d: {} }; state.earnSkill = 'all'; state.earnKind = 'all'; state.earnSpeed = 'all'; state.earnCat = 'all';
+      state.reviews = []; state.wiz = null; state.wizStep = 0;
+      save(); render();
+    },
+    exportAll: function () {
+      try {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = 'sistema-rychagov-backup.json';
+        document.body.appendChild(a); a.click(); a.remove();
+      } catch (e) {}
+    }
+  };
+
+  window.APP = APP;
+
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') APP.closeModal(); });
+
+  if (!VIEWS[state.tab]) state.tab = 'overview';
+  render();
+
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} });
+  }
+})();
+</script>
+</body>
+</html>
