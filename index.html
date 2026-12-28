@@ -1416,9 +1416,10 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
           '<p class="small muted">Чтобы построить вердикт, выберите ситуацию на первом шаге — от неё зависит ветка вопросов. Остальное можно пропустить.</p>' +
           '<div class="row"><button class="btn primary" onclick="APP.wizBack()">← На шаг 1</button></div></div>';
       }
-      return head + '<div class="card wiz"><div class="qtitle"><b>Главный вопрос сейчас</b> <small>необязательно; одной строкой — что хотите решить?</small></div>' +
-        '<textarea id="wiz_free" rows="2" class="wint" aria-label="Главный вопрос сейчас" placeholder="Напр. «Проверить нишу AI-резюме за 30 дней»">' + esc(state.free || '') + '</textarea>' +
-        '<div class="row"><button class="btn ghost" onclick="APP.wizBack()">← Назад</button><button class="btn primary" onclick="APP.finishWizard()">Рассчитать фокус →</button></div>' +
+      return head + '<div class="card wiz"><div class="qtitle"><b>Какой вопрос проверить первым?</b> <small>необязательно — одной строкой</small></div>' +
+        '<p class="qhelp">Напишите вопрос, на который хотите получить ответ за 30 дней: кто клиент и что вы предлагаете — или что именно проверить в проекте. Он попадёт в вердикт, план и экспорт. Если пока не сформулировали — оставьте поле пустым, вопрос соберётся из ваших ответов.</p>' +
+        '<textarea id="wiz_free" rows="2" class="wint" aria-label="Какой вопрос проверить первым?" placeholder="Напр. «Есть ли спрос на AI-разбор резюме за 30 дней?» или «Что проверить первым в проекте?»">' + esc(state.free || '') + '</textarea>' +
+        '<div class="row"><button class="btn ghost" onclick="APP.wizBack()">← Назад</button><button class="btn primary" onclick="APP.finishWizard()">Собрать вердикт и план →</button></div>' +
         '<p class="note">Ответы сохраняются только у вас в браузере.</p></div>';
     }
     var q = vis[idx];
