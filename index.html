@@ -5,7 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0e7a65">
-<title>Система рычагов — личная база</title>
+<title>Система рычагов — разбор «чем заняться» и план на 90 дней</title>
+<meta name="description" content="База-тренажёр: разбор «чем заняться» из трёх исследований, три ставки, план на 90 дней, библиотека рычагов и 26 способов заработка. Без регистрации — данные только в вашем браузере.">
+<link rel="canonical" href="https://dogvanpi.github.io/sistema-rychagov/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Система рычагов">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Система рычагов — разбор «чем заниматься» и план на 90 дней">
+<meta property="og:description" content="Разбор из трёх исследований: вердикт и три ставки на 90 дней. Рычаги, атлас заработка, методы, прогнозы. Данные — только в браузере.">
+<meta property="og:url" content="https://dogvanpi.github.io/sistema-rychagov/">
+<meta property="og:image" content="https://dogvanpi.github.io/sistema-rychagov/icon-512.png">
+<meta name="twitter:card" content="summary">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -47,7 +57,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system
 .sectitle{margin:2px 0 2px;font-size:30px;letter-spacing:-.02em}
 .seclead{color:var(--muted);font-size:14.5px;margin:0}
 .subtabs{display:flex;gap:6px;flex-wrap:wrap;padding:2px 0 6px;margin:2px 0 12px}
-.subtab{border:1px solid var(--line);background:var(--panel);color:var(--muted);font:inherit;font-size:13.5px;padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;flex:none}
+.subtab{border:1px solid var(--line);background:var(--panel);color:var(--muted);font:inherit;font-size:13.5px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;cursor:pointer;white-space:nowrap;flex:none}
 .subtab:hover{border-color:var(--accent);color:var(--ink)}
 .subtab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 /* Сегодня */
@@ -74,9 +84,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system
   .top .tabs{display:none}
   .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);border-top:1px solid var(--line);
     padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));gap:2px;justify-content:space-between}
-  .bnavbtn{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;line-height:1.15;padding:8px 2px;border-radius:10px;cursor:pointer;text-align:center}
+  .bnavbtn{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;line-height:1.15;padding:4px 2px;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:10px;cursor:pointer;text-align:center}
   .bnavbtn.on{color:var(--ink);font-weight:700;background:var(--panel2)}
-  body{padding-bottom:68px}
+  body{padding-bottom:78px}
   .foot{margin-top:12px}
 }
 .wrap{max-width:1120px;margin:0 auto;padding:24px 20px 56px}
@@ -103,7 +113,7 @@ p{margin:8px 0}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.primary:hover{background:var(--accent2);color:#fff}
 .btn.ghost{background:transparent}
-.btn.sm{font-size:13px;padding:5px 10px;border-radius:8px}
+.btn.sm{font-size:13px;padding:7px 12px;min-height:36px;border-radius:8px}
 .grid{display:grid;gap:14px}
 .c2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .c3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -338,7 +348,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   <div class="topin">
     <div class="brand" onclick="APP.go('today')" title="На главную">
       <span class="logo">◎</span>
-      <div class="brandtxt"><b>Система рычагов</b><small>личная база: рычаги · выбор · план</small></div>
+      <div class="brandtxt"><b>Система рычагов</b><small>разбор · рычаги · план на 90 дней</small></div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Разделы"></nav>
     <button class="iconbtn" id="aboutBtn" onclick="APP.openAbout()" title="О проекте" aria-label="О проекте">?</button>
@@ -432,7 +442,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       why: [
         'Технологии автоматизируют задачи, а не профессии (Autor, Levy & Murnane, 2003); ИИ — новый исполнитель (Felten, Raj & Seamans, 2021).',
         'Предельная стоимость копии кода/агента — ноль → возрастающая отдача.',
-        'У вас уже есть ядро: Hermes, скрипты yt_/tg_, кроны.'
+        'Если уже есть агенты, скрипты или кроны — следующий шаг: превратить их из «советчика» в исполнителя.'
       ],
       minStep: 'Одну рутину — до конца: не «помогает», а делает сама (с логом и проверкой).',
       rhythm: '1–2 ч/нед', ev: 3,
@@ -632,7 +642,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 
   starters: [
     {
-      area: 'AI для науки (Liminal)',
+      area: 'AI для науки',
       who: 'ваши вопросы про агентов, гипотезы, воспроизводимость, оценки',
       items: [
         { r: 'Первичка', s: 'arXiv cs.AI / cs.CL / cs.LG / q-bio; bioRxiv; GitHub; HF Daily Papers' },
@@ -647,7 +657,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       area: 'Заработок на AI',
       who: 'проверка гипотез дохода: услуги, пет-проекты, контент',
       items: [
-        { r: 'Гипотезы', s: 'каталог «База → Способы заработка» (26 позиций из §1–§4)' },
+        { r: 'Гипотезы', s: 'каталог «Библиотека → Атлас заработка» (26 позиций)' },
         { r: 'Проверка спроса', s: 'Google Trends, Яндекс Wordstat, Serpstat/Ahrefs, выдача, Kwork/Авито' },
         { r: 'Кейсы (со скидкой на survivorship)', s: 'Indie Hackers, MicroConf, Starter Story — самоотчёты, не статистика' },
         { r: 'Первичка', s: 'магазины приложений, вакансии, объявления, реестры' }
@@ -700,7 +710,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         'Под каждый — один неотвеченный вопрос',
         'Собрать стартовый набор: ≤5 источников по ролям на вопрос',
         'Поставить бюджет внимания в календарь: 15 мин/день · 90 мин глубина · 60 мин эксперимент · 30 мин ревизия/мес',
-        'Выучить 4 вопроса триажа (раздел «Знания»)'
+        'Выучить 4 вопроса триажа («Библиотека → Методы»)'
       ]
     },
     {
@@ -826,7 +836,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   questions: [
     { id: 'situation', title: 'С чего начнём разбор?', hint: 'от ответа зависит, какие вопросы будут дальше', basis: 'Три разбора («Что изучать…», «С чего начать…», «Рычаги») — каждый начинается с вашей задачи, а не с общего списка', options: [
       { id: 'clarity', label: 'Не знаю, чем заняться — нужен выбор направления', wlab: 'выбор направления', w: { A2: 2, S4: 1 } },
-      { id: 'project', label: 'Есть проект (Liminal) — неясно, куда вкладывать время', wlab: 'проект Liminal', w: { A2: 1, S5: 1, S7: 1 } },
+      { id: 'project', label: 'Есть проект — неясно, куда вкладывать время', wlab: 'есть проект', w: { A2: 1, S5: 1, S7: 1 } },
       { id: 'income', label: 'Нужен доход с ИИ — какую гипотезу проверить', wlab: 'доход с ИИ', w: { A4: 2, S7: 1, S5: 1 } },
       { id: 'learn', label: 'Читаю и учусь, но в действиях результата нет', wlab: 'учёба без результата', w: { S3: 2, S2: 1 } },
       { id: 'energy', label: 'Сон и энергия просели — на остальное не тянет', wlab: 'сон и энергия', w: { S1: 3, S2: 1 } }
@@ -854,8 +864,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       { id: 'общение', label: 'Общение: продажи, консультации, выступления', wlab: 'общение', w: { A4: 1 } }
     ]},
 
-    { id: 'field', title: 'В каком поле готовы играть?', hint: 'выбор поля важнее выбора усилия', basis: 'Разбор «Рычаги» A2 и §6: Liminal уже на суперлинейной траектории — не распыляться на «ещё бы где заработать»', options: [
-      { id: 'aiscience', label: 'AI для науки: Liminal, агенты, графы знаний', wlab: 'AI для науки', w: { A2: 2, S5: 1, A3: 1 } },
+    { id: 'field', title: 'В каком поле готовы играть?', hint: 'выбор поля важнее выбора усилия', basis: 'Разбор «Рычаги» A2 и §6: в поле с возрастающей отдачей выбор поля важнее усилия — не распыляться на «ещё бы где заработать»', options: [
+      { id: 'aiscience', label: 'AI для науки: агенты, графы знаний, авто-исследования', wlab: 'AI для науки', w: { A2: 2, S5: 1, A3: 1 } },
       { id: 'aiproduct', label: 'Прикладные AI-продукты и услуги для людей и бизнеса', wlab: 'прикладные AI-продукты', w: { S7: 2, A4: 2 } },
       { id: 'sciencepub', label: 'Наука и медицина: тексты, разборы, контент', wlab: 'наука и медицина: контент', w: { S6: 2, A3: 1 } },
       { id: 'nofield', label: 'Пока не знаю — хочу сравнить варианты', wlab: 'поле не выбрано', w: { S4: 2, A1: 1 } }
@@ -939,7 +949,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     ]},
 
     { id: 'decision_link', title: 'Под какое решение вы это учите?', basis: 'Разбор «Что изучать» §0: информация имеет цену только через решение (Howard, 1966; Simon, 1971)', options: [
-      { id: 'project', label: 'Под проект Liminal', wlab: 'под Liminal', w: { A2: 1 } },
+      { id: 'project', label: 'Под свой проект', wlab: 'под свой проект', w: { A2: 1 } },
       { id: 'income', label: 'Под заработок', wlab: 'под заработок', w: { A4: 1 } },
       { id: 'self', label: 'Ни под какое — просто интересно', wlab: 'просто интересно', w: { S4: 2 }, warn: 'Учение без решения — продуктивная прокрастинация: цена информации без решения нулевая (разбор «Что изучать» §0).' }
     ]},
@@ -994,14 +1004,14 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 
   materials: [
     { id: 'ktjKjh0IhQg', kind: 'Эфир', title: 'ЭФИР РОСТ В ДОХОДЕ НА НЕЙРОСЕТЯХ', author: 'Cg_Stas | Нейросети с Головой', date: '10.05.2024', dur: '1:32:45',
-      url: 'https://www.youtube.com/watch?v=ktjKjh0IhQg', file: 'Заработок на ИИ\\Транскрипты\\ktjKjh0IhQg.txt', chars: '76 750', sec: '§1',
+      url: 'https://www.youtube.com/watch?v=ktjKjh0IhQg', file: '', chars: '76 750', sec: '§1',
       theses: [
         'Система: продукт → трафик → продажи. Нейросети — инструмент; деньги приносят трафик и продажи, «кнопки бабло не будет».',
         'МВП, а не Камаз: «сделай на двойку». Первые клиенты — из записной книжки и соцсетей (отклик 10–20%); один продукт, одна ЦА, один канал.'
       ],
       task: 'Задание из эфира: 10 пунктов ожиданий + цифра дохода; 10 «готов / не готов»; 3 гипотезы-ниши → одна ЦА → один канал → тест.' },
     { id: 'bd__NVPGlBo', kind: 'Видео', title: 'Как зарабатывать с помощью ИИ: 5 шагов от идеи до первого сервиса', author: 'Web3nity', date: '05.07.2026', dur: '32:22',
-      url: 'https://youtu.be/bd__NVPGlBo', file: 'Заработок на ИИ\\Транскрипты\\bd__NVPGlBo.txt', chars: '33 981', sec: '§2',
+      url: 'https://youtu.be/bd__NVPGlBo', file: '', chars: '33 981', sec: '§2',
       theses: [
         'Начинать не с идеи, а со спроса: одна маленькая функция, которую уже гуглят. Формулы Excel — $23 000/мес при $7/мес; Yarn Pal ~$200 000/мес; AI-портреты в TG-боте — $280 000 за 6 мес.',
         'Проверка спроса: Google Trends, Wordstat, Keyword Planner, Serpstat / Ahrefs / SEMrush — конкретные запросы, затем узкая аудитория и «бесплатно → платное продолжение».',
@@ -1009,7 +1019,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       ],
       task: 'Мастер «Проверка гипотезы за 5 шагов» в этой же вкладке повторяет путь из видео.' },
     { id: 'Uk7HHfF9n2Q', kind: 'Видео', title: 'Как зарабатывать на ИИ: 7 конкретных способов, которые можно повторить', author: 'Web3nity', date: '21.08.2026', dur: '22:27',
-      url: 'https://youtu.be/Uk7HHfF9n2Q', file: 'Заработок на ИИ\\Транскрипты\\Uk7HHfF9n2Q.txt', chars: '26 065', sec: '§3',
+      url: 'https://youtu.be/Uk7HHfF9n2Q', file: '', chars: '26 065', sec: '§3',
       theses: [
         '7 способов: фото товаров/меню, пакеты коротких роликов, переупаковка длинного контента, лендинги локальному бизнесу ($1 200 в США), калькуляторы/квизы, FAQ-боты, мониторинг по подписке.',
         'Продавать не AI, а результат (решение боли); начинать со своего города — локальные бизнесы часто не знают про AI и им некогда.',
@@ -1017,7 +1027,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       ],
       task: 'Выбрать 1 способ в атласе → «проверить» → сделать 3–5 попыток в своём городе.' },
     { id: 'YrnhobV0R4E', kind: 'Видео', title: 'Клиенты, конкуренты, тренды: как собрать систему аналитики с ИИ', author: 'Web3nity', date: '20.09.2026', dur: '21:44',
-      url: 'https://youtu.be/YrnhobV0R4E', file: 'Заработок на ИИ\\Транскрипты\\YrnhobV0R4E.txt', chars: '23 431', sec: '§4',
+      url: 'https://youtu.be/YrnhobV0R4E', file: '', chars: '23 431', sec: '§4',
       theses: [
         'Внедрение AI начинать с аналитики, а не с автоматизации рутины: петля «источники → смыслы → решение → материалы → публикация → аналитика → обратная связь».',
         'Дашборд собирается вайб-кодингом (Codex) без программистов: Hacker News API, Google Trends, RSS, комментарии, семантический поиск Exa (~$5 при регистрации).',
@@ -1078,7 +1088,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   var KEY = 'leverage_base_v1';
   var ANKETA_VER = 2;
   var state = {
-    tab: 'overview', subs: {}, demo: false, theme: 'light', answers: null, free: '', wiz: null, wizStep: 0,
+    tab: 'overview', subs: {}, demo: false, theme: 'light', tplSourcesHidden: false, answers: null, free: '', wiz: null, wizStep: 0,
     audit: {}, plan: {}, forecasts: [], decisions: [], notes: [], sources: {}, extraSources: [], srcFilter: 'all', sourceReview: '', feedHidden: {}, feedKind: 'all', earnCat: 'all', earnSkill: 'all', earnKind: 'all', earnSpeed: 'all', hypo: { way: '', a: {}, d: {} }, reviews: [], lvFilter: 'all', lvSearch: ''
   };
   try {
@@ -1110,7 +1120,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     state.wiz = null; state.wizStep = 0;
     state.anketaVer = ANKETA_VER;
   }
-  if (state.theme === 'dark') document.documentElement.dataset.theme = 'dark';
+  applyTheme();
 
   var NAV = [
     { id: 'today', name: 'Сегодня', lead: 'Что сделать сейчас' },
@@ -1136,6 +1146,25 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function $(id) { return document.getElementById(id); }
+  function applyThemeMeta() { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', state.theme === 'dark' ? '#0f1419' : '#0e7a65'); }
+  function applyTheme() { document.documentElement.dataset.theme = state.theme === 'dark' ? 'dark' : 'light'; applyThemeMeta(); }
+  var lastFocusEl = null;
+  function focusablesIn(root) { return Array.prototype.slice.call(root.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(function (el) { return !el.disabled; }); }
+  function showModal(html) {
+    lastFocusEl = document.activeElement;
+    var box = $('modalbox');
+    box.innerHTML = html;
+    $('modal').hidden = false;
+    document.body.style.overflow = 'hidden';
+    box.setAttribute('tabindex', '-1');
+    try { box.focus({ preventScroll: true }); } catch (e) { try { box.focus(); } catch (e2) {} }
+  }
+  function hideModal() {
+    var m = $('modal'); if (!m || m.hidden) return;
+    m.hidden = true; document.body.style.overflow = '';
+    if (lastFocusEl && typeof lastFocusEl.focus === 'function') { try { lastFocusEl.focus(); } catch (e) {} }
+    lastFocusEl = null;
+  }
 
   /* ---------- план: id пунктов ---------- */
   function planItems() {
@@ -1232,19 +1261,6 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   }
 
   /* ---------- VIEWS ---------- */
-  function statChips() {
-    var aud = Object.keys(state.audit || {}).filter(function (k) { return +state.audit[k] > 0; }).length;
-    var done = planDone();
-    var openD = (state.decisions || []).filter(function (d) { return d.status === 'open'; }).length;
-    return '<span class="stat">Анкета: <b>' + (state.answers ? 'пройдена' : 'нет') + '</b></span>' +
-      '<span class="stat">Решения: <b>' + openD + '/3</b></span>' +
-      '<span class="stat">Копилка: <b>' + noteCount() + '</b></span>' +
-      '<span class="stat">Радар: <b>' + feedCount() + '</b></span>' +
-      '<span class="stat">Аудит: <b>' + aud + '/15</b></span>' +
-      '<span class="stat">План: <b>' + done + '/' + planTotal() + '</b></span>' +
-      '<span class="stat">Прогнозы: <b>' + (state.forecasts || []).length + '</b></span>';
-  }
-
   function mapBlock() {
     return '<div class="map">' + DATA.contours.map(function (c) {
       return '<div class="contour"><div class="chead"><b>' + c.name + '</b><small>' + c.sub + '</small></div><div class="chips">' +
@@ -1255,8 +1271,9 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     }).join('') + '</div>';
   }
 
+  function hasAnswers() { return !!(state.answers && typeof state.answers === 'object' && Object.keys(state.answers).length); }
   function isFreshUser() {
-    return !state.answers && !(state.decisions || []).length && !(state.forecasts || []).length &&
+    return !hasAnswers() && !(state.decisions || []).length && !(state.forecasts || []).length &&
       planDone() === 0 && !(state.notes || []).length && !Object.keys(state.audit || {}).some(function (k) { return +state.audit[k] > 0; });
   }
 
@@ -1269,7 +1286,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var fc = state.forecasts || [];
     var decDone = ds.filter(function (d) { return d.status !== 'drop'; }).length;
     return [
-      { done: !!state.answers, title: 'Пройти разбор', hint: '3 минуты: ситуация → вердикт и три ставки', btn: 'razbor', btnTxt: state.answers ? 'Открыть' : 'Пройти' },
+      { done: hasAnswers(), title: 'Пройти разбор', hint: '3 минуты: ситуация → вердикт и три ставки', btn: 'razbor', btnTxt: hasAnswers() ? 'Открыть' : 'Пройти' },
       { done: decDone >= 1, title: 'Записать решения на 90 дней' + (decDone ? ' (' + Math.min(decDone, 3) + '/3)' : ''), hint: 'решение → вопрос → артефакт → срок', btn: 'decisions', btnTxt: decDone ? 'Открыть' : 'Записать' },
       { done: (planDone() > 0 && fc.length > 0), title: 'Первый шаг и прогноз', hint: 'отметить шаг в чек-листе и записать прогноз', btn: 'checklist', btnTxt: 'К плану' }
     ];
@@ -1302,7 +1319,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         '</div></div></details>';
     }
     var fcard;
-    if (state.answers) {
+    if (hasAnswers()) {
       var res = computeProfile(state.answers);
       var v = anketaVerdict(state.answers, res);
       fcard = '<div class="card tcard"><div class="tlab">Ваш фокус</div>' +
@@ -1386,8 +1403,13 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       '<div class="wizbar"><div class="progress"><i style="width:' + Math.round(100 * idx / (total + 1)) + '%"></i></div>' +
       '<span class="small muted">' + (idx < total ? 'Шаг ' + (idx + 1) + (draft.situation ? ' из ' + (total + 1) : '') : 'Финиш') + '</span></div>';
     if (idx >= total) {
+      if (!draft.situation) {
+        return head + '<div class="card wiz"><div class="qtitle"><b>Разбор не заполнен</b></div>' +
+          '<p class="small muted">Чтобы построить вердикт, выберите ситуацию на первом шаге — от неё зависит ветка вопросов. Остальное можно пропустить.</p>' +
+          '<div class="row"><button class="btn primary" onclick="APP.wizBack()">← На шаг 1</button></div></div>';
+      }
       return head + '<div class="card wiz"><div class="qtitle"><b>Главный вопрос сейчас</b> <small>необязательно; одной строкой — что хотите решить?</small></div>' +
-        '<textarea id="wiz_free" rows="2" class="wint" placeholder="Напр. «Проверить нишу AI-резюме за 30 дней»">' + esc(state.free || '') + '</textarea>' +
+        '<textarea id="wiz_free" rows="2" class="wint" aria-label="Главный вопрос сейчас" placeholder="Напр. «Проверить нишу AI-резюме за 30 дней»">' + esc(state.free || '') + '</textarea>' +
         '<div class="row"><button class="btn ghost" onclick="APP.wizBack()">← Назад</button><button class="btn primary" onclick="APP.finishWizard()">Рассчитать фокус →</button></div>' +
         '<p class="note">Ответы сохраняются только у вас в браузере.</p></div>';
     }
@@ -1405,7 +1427,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       '<div class="row">' +
       '<button class="btn ghost" onclick="APP.wizBack()"' + (idx === 0 ? ' disabled' : '') + '>← Назад</button>' +
       (q.multi ? '<button class="btn primary" onclick="APP.wizNext()">Далее →</button>' : '') +
-      '<button class="linkbtn" onclick="APP.wizSkip()">Пропустить</button>' +
+      (q.id === 'situation' ? '' : '<button class="linkbtn" onclick="APP.wizSkip()">Пропустить</button>') +
       '<button class="linkbtn" onclick="APP.clearAnketa()">Начать заново</button>' +
       '</div></div>';
   }
@@ -1464,8 +1486,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     if (s === 'clarity') {
       var f = ans.field || '';
       if (f === 'aiscience') {
-        out.title = 'Ставка: Liminal — AI для науки';
-        out.main = 'Ваше поле уже выбрано и лежит там же, где активы: Liminal — проект в поле с возрастающей отдачей. В таком поле выбор поля важнее выбора усилия — не распыляйтесь на «ещё бы где заработать».';
+        out.title = 'Ставка: AI для науки';
+        out.main = 'Ваше поле — AI для науки: оно на суперлинейной траектории (автономные агенты, графы знаний, генерация гипотез), и активы лежат там же. В таком поле выбор поля важнее выбора усилия — не распыляйтесь на «ещё бы где заработать».';
         out.bullets.push('Квартальное правило: один новый рычаг, замер отдачи раз в месяц.');
         if (stack) out.bullets.push(stack);
         out.bullets.push('Материал уже лежит в заметках — один публичный разбор в месяц по своему вопросу даёт ×10–×100 к той же работе.');
@@ -1556,7 +1578,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   }
 
   function viewAnketa() {
-    var ans = state.answers;
+    var ans = hasAnswers() ? state.answers : null;
     if (!ans) {
       if (!state.wiz) state.wiz = {};
       return renderWizard(state.wiz);
@@ -1603,7 +1625,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     if (state.free) h += '<p class="note">Ваш вопрос: «' + esc(state.free) + '» — держите его в «Библиотека → Методы → Триаж».</p>';
     h += '<div class="row">' +
       '<button class="btn sm" onclick="APP.go(\'decisions\')">К решениям →</button>' +
-      '<button class="btn sm" onclick="APP.go(\'plan\')">К плану 90 дней →</button>' +
+      '<button class="btn sm" onclick="APP.go(\'plan\')">К плану →</button>' +
       '<button class="btn sm ghost" onclick="APP.startWizard(true)">Изменить ответы по шагам</button>' +
       '<button class="btn sm ghost" onclick="APP.clearAnketa()">Пройти заново</button></div></div>';
     return h;
@@ -1637,10 +1659,10 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     } else {
       form = '<div class="card" style="margin-top:14px"><h3 style="margin-top:2px">Новое решение</h3>' +
         '<div class="dcform">' +
-        '<input id="dc_title" placeholder="Решение: что должно быть сделано (напр. «Выбрать нишу для пет-проекта»)">' +
-        '<input id="dc_question" placeholder="Вопрос: что сейчас мешает решить?">' +
-        '<input id="dc_artifact" placeholder="Артефакт за 30 дней: что появится (лендинг, тест, черновик, замер)">' +
-        '<input id="dc_due" type="date" value="' + isoPlusDays(30) + '">' +
+        '<input id="dc_title" aria-label="Решение" placeholder="Решение: что должно быть сделано (напр. «Выбрать нишу для пет-проекта»)">' +
+        '<input id="dc_question" aria-label="Вопрос: что мешает" placeholder="Вопрос: что сейчас мешает решить?">' +
+        '<input id="dc_artifact" aria-label="Артефакт за 30 дней" placeholder="Артефакт за 30 дней: что появится (лендинг, тест, черновик, замер)">' +
+        '<input id="dc_due" type="date" aria-label="Срок" value="' + isoPlusDays(30) + '">' +
         '<button class="btn primary" onclick="APP.addDecision()">Добавить решение</button></div>' +
         '<p class="note">Правило: 1 вопрос → 1 артефакт за 30 дней. «Готово» — когда артефакт есть; «Отпустить» — сознательно закрыть.</p></div>';
     }
@@ -1712,7 +1734,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 
   /* ---------- поток: копилка и журнал источников ---------- */
   function allSources() {
-    var base = (DATA.sources || []).map(function (s) { return { id: s.id, kind: s.kind, name: s.name, grp: s.grp || '', own: false }; });
+    var base = (state.tplSourcesHidden ? [] : (DATA.sources || [])).map(function (s) { return { id: s.id, kind: s.kind, name: s.name, grp: s.grp || '', own: false }; });
     var ex = (state.extraSources || []).map(function (s) { return { id: s.id, kind: s.kind, name: s.name, grp: '', own: true }; });
     return base.concat(ex);
   }
@@ -1760,7 +1782,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       return '<div class="card"><p class="muted" style="margin:0">Лента пока пуста: она собирается из дайджестов (файл <code>feed.js</code>). Входящее можно складывать в копилку.</p>' +
         '<div class="row"><button class="btn sm" onclick="APP.openSub(\'potok\',\'notes\')">Открыть копилку</button></div></div>';
     }
-    return fb;
+    return '<p class="small muted">Лента собирается из дайджестов (<code>feed.js</code>); свои находки складывайте в копилку.</p>' + fb;
   }
 
   function viewNotes() {
@@ -1778,7 +1800,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         '<button class="linkbtn" onclick="APP.delNote(\'' + n.id + '\')">удалить</button></span></div></div>';
     }).join('') : '<p class="muted">Пусто. Сюда — всё, что зацепило в дайджесте или видео: одна строка, не сортируя.</p>';
     return '<p class="sub">Входящее не должно копиться: записал → привязал к решению → разобрал. Всё, что не относится к трём вопросам, — пропускается.</p>' +
-      '<div class="card"><textarea id="nt_text" rows="2" placeholder="Что зацепило? 1–2 фразы + ссылка, если есть"></textarea>' +
+      '<div class="card"><textarea id="nt_text" rows="2" aria-label="Новая заметка в копилку" placeholder="Что зацепило? 1–2 фразы + ссылка, если есть"></textarea>' +
       '<div class="row"><select id="nt_dec" aria-label="К какому решению">' + decOpts + '</select>' +
       '<button class="btn sm primary" onclick="APP.addNote()">В копилку</button></div></div>' +
       '<div class="card" style="padding-top:6px;padding-bottom:6px">' + notesHtml + '</div>';
@@ -1815,13 +1837,17 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       }).join('');
     }).join('') || '<p class="muted">Нет источников под этот фильтр.</p>';
     var review = state.sourceReview || '';
-    return '<p class="sub">Оценка: 0–1 — шум / в архив; 2 — наблюдать; 3–4 — полезно; 5 — дал решение. Ревизия раз в месяц: ' +
+    return '<p class="small muted">' + (state.tplSourcesHidden
+        ? 'Стартовый набор скрыт — в списке только ваши источники.'
+        : 'В списке — стартовый набор-пример (' + (DATA.sources || []).filter(function (x) { return x.kind === 'YouTube'; }).length + ' YouTube + ' + (DATA.sources || []).filter(function (x) { return x.kind !== 'YouTube'; }).length + ' Telegram). Оценивайте как есть или очистите и добавьте свои.') +
+      ' <button class="linkbtn" onclick="APP.toggleTemplateSources()">' + (state.tplSourcesHidden ? 'Вернуть шаблон' : 'Скрыть шаблон') + '</button></p>' +
+      '<p class="sub">Оценка: 0–1 — шум / в архив; 2 — наблюдать; 3–4 — полезно; 5 — дал решение. Ревизия раз в месяц: ' +
       '<b>' + (review ? 'последняя ' + esc(review) : 'ещё не было') + '</b> ' +
       '<button class="linkbtn" onclick="APP.reviewDone()">ревизия проведена ✓</button></p>' +
       '<p class="small">Оценено: <b>' + scored.length + '</b> из ' + list.length + ' · полезных (≥3): <b>' + nGood + '</b> · на вылет (0–1): <b>' + nBad + '</b> · в архиве: <b>' + nArch + '</b></p>' +
       '<div class="seg">' + seg + '</div>' +
       '<div class="card" style="padding-top:6px;padding-bottom:6px">' + rows + '</div>' +
-      '<div class="row"><input id="src_name" placeholder="Свой источник: название" style="flex:1 1 160px">' +
+      '<div class="row"><input id="src_name" aria-label="Название своего источника" placeholder="Свой источник: название" style="flex:1 1 160px">' +
       '<select id="src_kind" aria-label="Тип источника"><option>YouTube</option><option>Telegram</option><option>Сайт</option><option>Подкаст</option><option>Книга</option></select>' +
       '<button class="btn sm" onclick="APP.addSource()">Добавить источник</button></div>';
   }
@@ -1846,7 +1872,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     return '<p class="sub">15 рычагов и 6 анти-рычагов. ★★★ сильная эмпирика · ★★ сходящиеся данные/теория · ★ эвристика/практика.</p>' +
       '<details class="acc"><summary>Карта: 4 контура и 15 рычагов</summary><div class="accbody"><p class="small muted">Клик по узлу — суть, научная опора и минимальный шаг.</p>' + mapBlock() + '</div></details>' +
       '<div class="seg" id="lvSeg">' + seg + '</div>' +
-      '<input id="lvSearch" class="search" placeholder="Поиск по рычагам…" value="' + esc(state.lvSearch || '') + '" oninput="APP.searchLevers(this.value)">' +
+      '<input id="lvSearch" class="search" aria-label="Поиск по рычагам" placeholder="Поиск по рычагам…" value="' + esc(state.lvSearch || '') + '" oninput="APP.searchLevers(this.value)">' +
       '<div class="lgrid" id="lgrid">' + cards + anti + '</div>' +
       '<div id="lvEmpty" class="muted small" style="display:none;margin-top:12px">Ничего не найдено — измените запрос или фильтр.</div>';
   }
@@ -1983,11 +2009,6 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       table;
   }
 
-  function viewPlan() {
-    /* совместимость: старый вызов — это чек-лист */
-    return viewChecklist();
-  }
-
   function viewChecklist() {
     var items = planItems();
     var total = items.length;
@@ -2024,9 +2045,9 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     if (!fclist) fclist = '<p class="muted small">Пока пусто. Запишите 3 прогноза на эту неделю.</p>';
     return '<p class="sub">Записывайте вероятность (%) и дату — и сверяйте. Brier-скор считается по разрешённым.</p>' +
       '<div class="fcform">' +
-      '<input id="fc_title" placeholder="Утверждение: что проверить">' +
-      '<input id="fc_prob" type="number" min="1" max="99" placeholder="%">' +
-      '<input id="fc_date" type="date" value="' + isoPlusDays(30) + '">' +
+      '<input id="fc_title" aria-label="Утверждение прогноза" placeholder="Утверждение: что проверить">' +
+      '<input id="fc_prob" type="number" min="1" max="99" aria-label="Вероятность, %" placeholder="%">' +
+      '<input id="fc_date" type="date" aria-label="Дата проверки прогноза" value="' + isoPlusDays(30) + '">' +
       '<button class="btn primary" onclick="APP.addForecast()">Записать</button></div>' +
       (brier !== null ? '<div class="brier"><span>Brier-скор:</span><b>' + brier.toFixed(3) + '</b><span class="muted small">чем меньше, тем лучше · оценено: ' + resolved.length + ' · 0.1 отлично, 0.2 уже есть над чем работать</span></div>' : '') +
       fclist;
@@ -2043,7 +2064,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 
   function viewKnowledge() {
     var mlevel = { high: ['высокая', 'good'], mid: ['средняя', 'mid'], low: ['низкая', 'bad'], myth: ['миф', 'myth'] };
-    return '<h2 style="margin-top:6px">Знания: правила и протоколы</h2>' +
+    return '<h2 style="margin-top:6px">Методы: правила и протоколы</h2>' +
       '<p class="sub">Всё, что нужно, чтобы фильтровать, выбирать и учиться. Раскройте нужный блок.</p>' +
 
       '<details class="acc" open><summary>Триаж: 4 вопроса за 90 секунд</summary><div class="accbody"><div class="tri">' +
@@ -2148,14 +2169,14 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       var n = s[0];
       return '<div class="hstep"><label class="hcheck"><input type="checkbox"' + (hd[n] ? ' checked' : '') + ' onchange="APP.hypoDone(\'' + n + '\',this.checked)"><b>' + n + '. ' + s[1] + '</b></label>' +
         '<p class="small muted">' + s[2] + '</p>' +
-        '<input class="hinput" placeholder="' + s[3] + '" value="' + esc(ha[n] || '') + '" oninput="APP.hypoInput(\'' + n + '\',this.value)"></div>';
+        '<input class="hinput" aria-label="' + esc(s[3]) + '" placeholder="' + s[3] + '" value="' + esc(ha[n] || '') + '" oninput="APP.hypoInput(\'' + n + '\',this.value)"></div>';
     }).join('');
     return '<div class="card">' +
       '<div class="row"><select id="hypoWay" aria-label="Способ заработка" style="flex:1 1 180px" onchange="APP.setHypoWay(this.value)">' + opts + '</select>' +
       '<span class="tag ' + (doneCount >= 5 ? 'ok' : 'warn') + '">' + doneCount + '/5</span></div>' +
       steps +
       '<div class="row"><button class="btn sm primary" onclick="APP.hypoToDecision()">Взять в Решения →</button><button class="btn sm ghost" onclick="APP.hypoReset()">Сбросить мастер</button></div>' +
-      '<p class="note">Мастер из §2 разбора «Заработок на ИИ»: спрос → аудитория → бесплатная польза → MVP → оплата. Все 5 шагов = гипотеза проверена малой ставкой.</p>' +
+      '<p class="note">Мастер проверки гипотезы (по разборам видео из «Материалов»): спрос → аудитория → бесплатная польза → MVP → оплата. Все 5 шагов = гипотеза проверена малой ставкой.</p>' +
       '</div>';
   }
 
@@ -2192,16 +2213,16 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   }
 
   function viewMaterials() {
-    return '<p class="sub">Разобранные видео, литература, цитаты и материалы на диске.</p>' +
+    return '<p class="sub">Разобранные видео, литература и цитаты — что смотреть и что читать по теме.</p>' +
       '<details class="acc"><summary>Материалы: 4 разобранных видео</summary><div class="accbody">' +
-      '<p class="small muted">Эфир и ролики, разобранные в «Заработок на ИИ»: 2–3 тезиса, ссылка, файл транскрипта. Полный разбор — в «Заработок на ИИ.md».</p>' +
+      '<p class="small muted">Эфир и ролики по теме: 2–3 тезиса, ссылка на оригинал и задание.</p>' +
       DATA.materials.map(function (m) {
         return '<div class="mat"><div class="mat-top"><span class="tag' + (m.kind === 'Эфир' ? ' warn' : '') + '">' + esc(m.kind) + '</span><b>' + esc(m.title) + '</b></div>' +
           '<div class="small muted">' + esc(m.author) + ' · ' + esc(m.date) + ' · ' + esc(m.dur) + ' · транскрипт ' + esc(m.chars) + ' знаков · ' + esc(m.sec) + '</div>' +
           '<ul class="ulist small">' + m.theses.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' +
           '<div class="small">' + esc(m.task) + '</div>' +
           '<div class="mat-acts"><a class="linkbtn" href="' + esc(m.url) + '" target="_blank" rel="noopener">смотреть ↗</a>' +
-          '<span class="muted small">' + esc(m.file) + '</span></div></div>';
+          '</div></div>';
       }).join('') +
       '</div></details>' +
 
@@ -2210,11 +2231,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       '</div></details>' +
 
       '<details class="acc"><summary>Цитаты-якоря</summary><div class="accbody">' +
-      DATA.quotes.map(function (q) { return '<div class="quote">' + esc(q) + '</div>'; }).join('') + '</div></details>' +
-
-      '<details class="acc"><summary>Материалы на диске</summary><div class="accbody">' +
-      '<p class="small">Полный документ «Заработок на ИИ» — <code>Documents\\Obsidian Vault\\Заработок на ИИ\\Заработок на ИИ.md</code> (и HTML рядом). Транскрипты — в <code>Заработок на ИИ\\Транскрипты\\</code>.</p>' +
-      '</div></details>';
+      DATA.quotes.map(function (q) { return '<div class="quote">' + esc(q) + '</div>'; }).join('') + '</div></details>';
   }
 
   var SUBVIEWS = {
@@ -2240,7 +2257,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     if (subs.length > 1) {
       h += '<div class="subtabs" role="tablist" aria-label="Подразделы">' + subs.map(function (s) {
         var on = s[0] === sub;
-        return '<button class="subtab' + (on ? ' on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" onclick="APP.openSub(\'' + sec.id + '\',\'' + s[0] + '\')">' + esc(s[1]) + '</button>';
+        return '<button class="subtab' + (on ? ' on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" aria-controls="app" onclick="APP.openSub(\'' + sec.id + '\',\'' + s[0] + '\')">' + esc(s[1]) + '</button>';
       }).join('') + '</div>';
     }
     return h;
@@ -2297,17 +2314,51 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   }
   function afterNav() {
     var sec = navSec(state.tab);
-    if (sec.subs && curSub(sec) === 'anketa' && !state.answers && !state.wiz) { state.wiz = {}; state.wizStep = 0; }
+    if (sec.subs && curSub(sec) === 'anketa' && !hasAnswers() && !state.wiz) { state.wiz = {}; state.wizStep = 0; }
     var m = $('modal'); if (m && !m.hidden) { m.hidden = true; document.body.style.overflow = ''; }
     save();
     try { var h = navHash(); if (h && location.hash !== h) location.hash = h; } catch (e) {}
     render();
+    try { $('app').focus({ preventScroll: true }); } catch (e) {}
   }
   function resetData() {
     state.answers = null; state.free = ''; state.audit = {}; state.plan = {}; state.forecasts = []; state.decisions = [];
     state.notes = []; state.sources = {}; state.extraSources = []; state.sourceReview = ''; state.feedHidden = {};
     state.hypo = { way: '', a: {}, d: {} }; state.earnSkill = 'all'; state.earnKind = 'all'; state.earnSpeed = 'all'; state.earnCat = 'all';
     state.reviews = []; state.wiz = null; state.wizStep = 0; state.demo = false; state.subs = {}; state.tab = 'today';
+    state.tplSourcesHidden = false;
+  }
+
+  function sanitizeImport(d) {
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return { ok: false, error: 'это не JSON-копия базы' };
+    var notes = [];
+    var out = {};
+    function list(k) {
+      if (d[k] === undefined) return undefined;
+      if (!Array.isArray(d[k])) { notes.push('«' + k + '» пропущено: ожидался список'); return undefined; }
+      var arr = d[k].filter(function (x) { return x && typeof x === 'object' && !Array.isArray(x); });
+      if (arr.length !== d[k].length) notes.push('«' + k + '»: отброшены повреждённые записи (' + (d[k].length - arr.length) + ')');
+      return arr;
+    }
+    ['decisions', 'forecasts', 'notes', 'reviews'].forEach(function (k) { var a = list(k); if (a) out[k] = a; });
+    var ex = list('extraSources'); if (ex) out.extraSources = ex;
+    ['audit', 'plan', 'sources', 'subs', 'feedHidden'].forEach(function (k) {
+      if (d[k] === undefined) return;
+      if (d[k] && typeof d[k] === 'object' && !Array.isArray(d[k])) out[k] = d[k];
+      else notes.push('«' + k + '» пропущено: ожидался объект');
+    });
+    ['free', 'sourceReview'].forEach(function (k) { if (typeof d[k] === 'string') out[k] = d[k]; });
+    if (d.theme === 'light' || d.theme === 'dark') out.theme = d.theme;
+    if (typeof d.tplSourcesHidden === 'boolean') out.tplSourcesHidden = d.tplSourcesHidden;
+    if (d.hypo && typeof d.hypo === 'object' && !Array.isArray(d.hypo)) {
+      out.hypo = { way: typeof d.hypo.way === 'string' ? d.hypo.way : '', a: (d.hypo.a && typeof d.hypo.a === 'object' && !Array.isArray(d.hypo.a)) ? d.hypo.a : {}, d: (d.hypo.d && typeof d.hypo.d === 'object' && !Array.isArray(d.hypo.d)) ? d.hypo.d : {} };
+    }
+    if (d.answers !== undefined) {
+      var okAns = d.anketaVer === ANKETA_VER && d.answers && typeof d.answers === 'object' && !Array.isArray(d.answers) && typeof d.answers.situation === 'string';
+      if (okAns) out.answers = d.answers;
+      else notes.push('Ответы анкеты из копии не подошли по версии — разбор нужно пройти заново');
+    }
+    return { ok: true, data: out, notes: notes };
   }
 
   var APP = {
@@ -2332,7 +2383,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       afterNav();
     },
     openAbout: function () {
-      $('modalbox').innerHTML = '<button class="mx" onclick="APP.closeModal()" aria-label="Закрыть">✕</button>' +
+      showModal('<button class="mx" onclick="APP.closeModal()" aria-label="Закрыть">✕</button>' +
         '<div class="kicker">О проекте</div><h2>Система рычагов</h2>' +
         '<p class="sub">Личная база, которая помогает выбрать, чем заниматься, и превратить это в план на 90 дней.</p>' +
         '<ul class="why">' +
@@ -2342,16 +2393,14 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         '<li><b>Библиотека</b> — 15 рычагов и 6 анти-рычагов, 26 способов заработка с мастером проверки гипотезы, методы чтения и обучения, разобранные материалы.</li>' +
         '</ul>' +
         '<p class="note">Без регистрации и сервера: ответы, план и прогнозы хранятся только в этом браузере (localStorage). Копию можно скачать и загрузить в подвале страницы.</p>' +
-        '<div class="row"><button class="btn sm primary" onclick="APP.closeModal();APP.go(\'razbor\')">Пройти разбор →</button></div>';
-      $('modal').hidden = false;
-      document.body.style.overflow = 'hidden';
+        '<div class="row"><button class="btn sm primary" onclick="APP.closeModal();APP.go(\'razbor\')">Пройти разбор →</button></div>');
     },
     loadDemo: function () {
       function dPlus(n) { return new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); }
       resetData();
       state.answers = { situation: 'clarity', assets: ['code', 'domain', 'notes', 'english'], talent: ['текст', 'аналитика', 'код'], field: 'aiscience', horizon: 'half', sleep: '7to8', hours: '7to15', time_audit: 'half', dislikes: [] };
       state.anketaVer = ANKETA_VER;
-      state.free = 'Выбрать один milestone для Liminal на квартал';
+      state.free = 'Выбрать один milestone для проекта на квартал';
       state.decisions = [
         { id: 'demo1', title: 'Закрыть milestone: черновик статьи о рычагах', question: 'Какие метрики предсказывают надёжность агентов?', artifact: 'Черновик статьи + 3 графика', due: dPlus(45), status: 'open' },
         { id: 'demo2', title: 'Проверить одну гипотезу заработка', question: 'Есть ли спрос на AI-резюме у соискателей?', artifact: 'Лендинг + 10 сообщений', due: dPlus(30), status: 'open' },
@@ -2375,13 +2424,16 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     toggleTheme: function () {
       var d = document.documentElement;
       var cur = d.dataset.theme === 'dark' ? 'light' : 'dark';
-      d.dataset.theme = cur; state.theme = cur; save();
+      d.dataset.theme = cur; state.theme = cur; applyThemeMeta(); save();
+    },
+    toggleTemplateSources: function () {
+      state.tplSourcesHidden = !state.tplSourcesHidden; save(); render(true);
     },
     openLever: function (id) {
       var L = DATA.levers[id]; if (!L) return;
       var dots = Array(L.ev + 1).join('●') + Array(3 - L.ev + 1).join('○');
       var evnote = { 3: 'сильная эмпирика', 2: 'сходящиеся данные/теория', 1: 'эвристика/практика' }[L.ev] || '';
-      $('modalbox').innerHTML = '<button class="mx" onclick="APP.closeModal()" aria-label="Закрыть">✕</button>' +
+      showModal('<button class="mx" onclick="APP.closeModal()" aria-label="Закрыть">✕</button>' +
         '<div class="kicker">' + L.tier + ' · ' + CONTOUR_LABEL[L.contour] + '</div>' +
         '<h2>' + esc(L.icon || '') + ' ' + esc(L.name) + '</h2>' +
         '<p class="sub">' + esc(L.one) + '</p>' +
@@ -2389,14 +2441,9 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         '<div class="minstep"><b>Минимальный шаг</b>' + esc(L.minStep) + '</div>' +
         '<div class="evline"><span class="dots">' + dots + '</span><span>' + evnote + '</span>' + (L.rhythm ? '<span class="chip">ритм: ' + esc(L.rhythm) + '</span>' : '') + '</div>' +
         '<div class="evline">Источники: ' + L.refs.map(function (r) { return '<span class="chip">' + esc(r) + '</span>'; }).join(' ') + '</div>' +
-        '<div class="row"><button class="btn sm" onclick="APP.go(\'audit\')">Оценить в аудите →</button></div>';
-      $('modal').hidden = false;
-      document.body.style.overflow = 'hidden';
+        '<div class="row"><button class="btn sm" onclick="APP.go(\'audit\')">Оценить в аудите →</button></div>');
     },
-    closeModal: function () {
-      var m = $('modal'); if (m) m.hidden = true;
-      document.body.style.overflow = '';
-    },
+    closeModal: function () { hideModal(); },
     startWizard: function (fromAnswers) {
       state.wiz = (fromAnswers && state.answers) ? JSON.parse(JSON.stringify(state.answers)) : {};
       state.wizStep = 0; save(); render();
@@ -2423,12 +2470,17 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       var w = state.wiz || (state.wiz = {});
       var vis = visibleQuestions(w);
       var idx = Math.min(state.wizStep || 0, vis.length);
-      if (idx < vis.length) { var q = vis[idx]; w[q.id] = q.multi ? [] : ''; }
+      if (idx < vis.length) {
+        var q = vis[idx];
+        if (q.id === 'situation') { save(); render(true); return; }
+        w[q.id] = q.multi ? [] : '';
+      }
       state.wizStep = idx + 1; save(); render(true);
     },
     finishWizard: function () {
       var w = state.wiz || {};
       var ta = $('wiz_free');
+      if (!w.situation) { state.wizStep = 0; save(); render(true); return; }
       var ans = {};
       visibleQuestions(w).forEach(function (q) {
         if (Object.prototype.hasOwnProperty.call(w, q.id)) {
@@ -2436,6 +2488,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
           if (q.multi ? (Array.isArray(v) && v.length) : (v !== '' && v !== undefined && v !== null)) ans[q.id] = v;
         }
       });
+      if (!Object.keys(ans).length) { state.wizStep = 0; save(); render(true); return; }
       state.answers = ans;
       state.anketaVer = ANKETA_VER;
       state.free = ta ? ta.value.trim() : (state.free || '');
@@ -2588,21 +2641,32 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     exportPlan: function () {
       downloadText('sistema-rychagov-plan-' + new Date().toISOString().slice(0, 10) + '.md', buildPlanMd());
     },
+    importData: function (d) {
+      var r = sanitizeImport(d);
+      if (!r.ok) return r;
+      resetData();
+      var dd = r.data;
+      Object.keys(dd).forEach(function (k) { state[k] = dd[k]; });
+      state.anketaVer = ANKETA_VER;
+      state.demo = false;
+      state.tab = 'today';
+      save();
+      applyTheme();
+      afterNav();
+      return { ok: true, notes: r.notes };
+    },
     importAll: function (input) {
       var f = input && input.files && input.files[0]; if (!f) return;
       var rd = new FileReader();
       rd.onload = function () {
-        try {
-          var d = JSON.parse(rd.result);
-          if (!d || typeof d !== 'object') throw new Error('это не JSON-копия');
-          Object.keys(d).forEach(function (k) { if (k in state) state[k] = d[k]; });
-          if (!Array.isArray(state.decisions)) state.decisions = [];
-          if (!Array.isArray(state.forecasts)) state.forecasts = [];
-          save(); render();
-        } catch (e) { alert('Не удалось прочитать файл: ' + e.message); }
+        var d;
+        try { d = JSON.parse(rd.result); } catch (e) { alert('Не удалось прочитать файл: ' + e.message); input.value = ''; return; }
+        var res = APP.importData(d);
+        if (!res.ok) alert('Не удалось загрузить копию: ' + (res.error || 'неизвестная ошибка'));
+        else if (res.notes && res.notes.length) alert('Копия загружена с замечаниями:\n· ' + res.notes.join('\n· '));
+        input.value = '';
       };
       rd.readAsText(f);
-      input.value = '';
     },
     resetAll: function () {
       if (!confirm('Удалить все ответы, аудит, план, решения и прогнозы?')) return;
@@ -2621,7 +2685,16 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 
   window.APP = APP;
 
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') APP.closeModal(); });
+  document.addEventListener('keydown', function (e) {
+    var m = $('modal'); if (!m || m.hidden) return;
+    if (e.key === 'Escape') { hideModal(); return; }
+    if (e.key !== 'Tab') return;
+    var box = $('modalbox'); var f = focusablesIn(box);
+    if (!f.length) { e.preventDefault(); return; }
+    var first = f[0], last = f[f.length - 1], a = document.activeElement;
+    if (e.shiftKey && (a === first || a === box)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+  });
 
   if (state.tab && OLD_TABS[state.tab]) {
     var _o = OLD_TABS[state.tab];
@@ -2633,7 +2706,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   window.addEventListener('hashchange', function () {
     if (!applyHash()) return;
     var _sec = navSec(state.tab);
-    if (_sec.subs && curSub(_sec) === 'anketa' && !state.answers && !state.wiz) { state.wiz = {}; state.wizStep = 0; }
+    if (_sec.subs && curSub(_sec) === 'anketa' && !hasAnswers() && !state.wiz) { state.wiz = {}; state.wizStep = 0; }
     render();
   });
   render();
