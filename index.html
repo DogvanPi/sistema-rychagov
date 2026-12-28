@@ -270,6 +270,17 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 .wiz{padding:18px 16px}
 .qtitle{font-size:16px;margin-bottom:10px}
 .qtitle small{color:var(--muted);font-weight:400;font-size:12.5px}
+.qbasis{font-size:12.5px;color:var(--muted);margin:-4px 0 12px;line-height:1.4}
+.vtitle{margin:4px 0 6px;font-size:18px}
+.vmain{margin:0 0 10px}
+.vlist{margin:8px 0;padding-left:20px}
+.vlist li{margin:6px 0}
+.earnrecs{margin:8px 0;padding-left:20px}
+.earnrecs li{margin:6px 0}
+.basissrc{margin-top:12px;font-size:13.5px}
+.basissrc summary{cursor:pointer;color:var(--muted)}
+.basissrc ul{margin:8px 0 0;padding-left:20px}
+.basissrc li{margin:8px 0}
 .wopts{display:flex;flex-direction:column;gap:7px}
 .wopt{display:flex;gap:10px;align-items:center;text-align:left;width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14.5px;padding:10px 12px;border-radius:11px;cursor:pointer}
 .wopt:hover{border-color:var(--accent)}
@@ -773,111 +784,171 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   ],
 
   questions: [
-    { id: 'goal', n: 1, title: 'Главная цель на 90 дней', hint: 'выберите одну', options: [
-      { id: 'liminal', label: 'Довести Liminal до результата (milestone, статья, релиз)', w: { S5: 3, S4: 3, S6: 2, A2: 2, A8: 2, S2: 1 } },
-      { id: 'income', label: 'Найти дополнительный доход с ИИ', w: { S7: 3, A4: 3, S5: 2, S6: 2, A3: 2 } },
-      { id: 'learn', label: 'Разобраться в теме глубоко (научиться)', w: { S3: 3, S4: 2, S6: 2, A8: 2 } },
-      { id: 'health', label: 'Восстановить энергию, сон, здоровье', w: { S1: 3, S2: 2 } },
-      { id: 'product', label: 'Сделать свой продукт / бизнес', w: { S7: 3, A4: 3, S6: 2, S5: 2, A1: 1 } },
-      { id: 'clarity', label: 'Понять, чем заняться (выбор направления)', w: { S4: 2, A2: 2, S3: 1, A1: 1 } }
+    { id: 'situation', title: 'С чего начнём разбор?', hint: 'от ответа зависит, какие вопросы будут дальше', basis: 'Три разбора («Что изучать…», «С чего начать…», «Рычаги») — каждый начинается с вашей задачи, а не с общего списка', options: [
+      { id: 'clarity', label: 'Не знаю, чем заняться — нужен выбор направления', wlab: 'выбор направления', w: { A2: 2, S4: 1 } },
+      { id: 'project', label: 'Есть проект (Liminal) — неясно, куда вкладывать время', wlab: 'проект Liminal', w: { A2: 1, S5: 1, S7: 1 } },
+      { id: 'income', label: 'Нужен доход с ИИ — какую гипотезу проверить', wlab: 'доход с ИИ', w: { A4: 2, S7: 1, S5: 1 } },
+      { id: 'learn', label: 'Читаю и учусь, но в действиях результата нет', wlab: 'учёба без результата', w: { S3: 2, S2: 1 } },
+      { id: 'energy', label: 'Сон и энергия просели — на остальное не тянет', wlab: 'сон и энергия', w: { S1: 3, S2: 1 } }
     ]},
-    { id: 'hours', n: 2, title: 'Сколько часов в неделю готов вкладывать', options: [
-      { id: 'lt3', label: 'Меньше 3 ч/нед', w: { S1: 2, S2: 2, S4: 1 } },
-      { id: '3to7', label: '3–7 ч/нед', w: { S2: 1, S3: 1 } },
-      { id: '7to15', label: '7–15 ч/нед', w: { S5: 1, S7: 1 } },
-      { id: 'gt15', label: '15+ ч/нед', w: { S5: 2, S7: 2, A4: 1 } }
+
+    { id: 'assets', title: 'Инвентаризация активов: что уже есть?', hint: 'можно несколько — это то, что трудно скопировать другим', multi: true, basis: 'Разбор «Рычаги» §5, шаг 1: «что у меня уже есть, что трудно скопировать другим»', options: [
+      { id: 'code', label: 'Код, скрипты, агенты', wlab: 'код и агенты', w: { S5: 2, A5: 1 } },
+      { id: 'domain', label: 'Предметная экспертиза: наука, AI, медицина', wlab: 'предметная экспертиза', w: { A3: 2, S6: 1 } },
+      { id: 'notes', label: 'Заметки, разборы, документы', wlab: 'заметки и разборы', w: { S6: 2, S7: 1 } },
+      { id: 'public', label: 'Публичные тексты или выступления', wlab: 'публичные тексты', w: { S6: 2 } },
+      { id: 'audience', label: 'Аудитория, подписчики', wlab: 'аудитория', w: { S6: 1, A4: 1 } },
+      { id: 'product', label: 'Работающий продукт или услуга', wlab: 'работающий продукт', w: { S7: 2, A4: 1 } },
+      { id: 'money', label: 'Сбережения, подушка', wlab: 'сбережения', w: { A6: 1 } },
+      { id: 'people', label: 'Люди: знакомые в теме', wlab: 'люди в теме', w: { A1: 2 } },
+      { id: 'english', label: 'Английский и доступ к первоисточникам', wlab: 'английский', w: { A8: 2 } },
+      { id: 'nothing', label: 'Пока ничего из этого', wlab: 'пока ничего', w: { S3: 2, S4: 1 } }
     ]},
-    { id: 'assets', n: 3, title: 'Что уже есть', hint: 'можно несколько', multi: true, options: [
-      { id: 'code', label: 'Код, скрипты, агенты', w: { S5: 2, A5: 1 } },
-      { id: 'domain', label: 'Глубокая предметная экспертиза', w: { A3: 2, S6: 1 } },
-      { id: 'notes', label: 'Заметки, тексты, документы', w: { S6: 2 } },
-      { id: 'audience', label: 'Аудитория / подписчики', w: { S6: 1, A4: 1 } },
-      { id: 'product', label: 'Работающий продукт', w: { S7: 2, A4: 1 } },
-      { id: 'team', label: 'Команда / партнёры', w: { A5: 2 } },
-      { id: 'capital', label: 'Сбережения / капитал', w: { A6: 1 } },
-      { id: 'nothing', label: 'Пока ничего из этого', w: { S3: 2, S1: 1 } }
+
+    { id: 'talent', title: 'Что умеете руками и что трудно скопировать?', hint: 'можно несколько', multi: true, basis: 'Разбор «Рычаги» A3: уникальная комбинация (talent stack) — «предметка × методы × коммуникация»', options: [
+      { id: 'текст', label: 'Текст: писать, объяснять, упаковывать', wlab: 'текст', w: { S6: 1 } },
+      { id: 'аналитика', label: 'Анализ: исследования, данные, проверка утверждений', wlab: 'анализ', w: { S4: 1, A3: 1 } },
+      { id: 'код', label: 'Код: скрипты, агенты, вайб-кодинг', wlab: 'код', w: { S5: 1 } },
+      { id: 'визуал', label: 'Визуал: дизайн, картинки, презентации', wlab: 'визуал', w: { S6: 1 } },
+      { id: 'видео', label: 'Видео: ролики, монтаж, аватары', wlab: 'видео' },
+      { id: 'общение', label: 'Общение: продажи, консультации, выступления', wlab: 'общение', w: { A4: 1 } }
     ]},
-    { id: 'bottleneck', n: 4, title: 'Что сейчас сильнее всего мешает', options: [
-      { id: 'time', label: 'Время', w: { A5: 2, S2: 2 } },
-      { id: 'attention', label: 'Внимание, расфокус', w: { S2: 3, S1: 1 } },
-      { id: 'money', label: 'Деньги', w: { A4: 2, S7: 2, A6: 1 } },
-      { id: 'knowledge', label: 'Знания / уверенность', w: { S3: 2, S4: 2 } },
-      { id: 'ideas', label: 'Нет идей / направления', w: { S4: 2, A2: 2, A1: 1 } },
-      { id: 'clients', label: 'Нет клиентов / дистрибуции', w: { A4: 3, S6: 2 } },
-      { id: 'energy', label: 'Энергия / здоровье', w: { S1: 3, S2: 1 } }
+
+    { id: 'field', title: 'В каком поле готовы играть?', hint: 'выбор поля важнее выбора усилия', basis: 'Разбор «Рычаги» A2 и §6: Liminal уже на суперлинейной траектории — не распыляться на «ещё бы где заработать»', options: [
+      { id: 'aiscience', label: 'AI для науки: Liminal, агенты, графы знаний', wlab: 'AI для науки', w: { A2: 2, S5: 1, A3: 1 } },
+      { id: 'aiproduct', label: 'Прикладные AI-продукты и услуги для людей и бизнеса', wlab: 'прикладные AI-продукты', w: { S7: 2, A4: 2 } },
+      { id: 'sciencepub', label: 'Наука и медицина: тексты, разборы, контент', wlab: 'наука и медицина: контент', w: { S6: 2, A3: 1 } },
+      { id: 'nofield', label: 'Пока не знаю — хочу сравнить варианты', wlab: 'поле не выбрано', w: { S4: 2, A1: 1 } }
     ]},
-    { id: 'clients_where', title: 'Где проще всего найти первых клиентов?', options: [
-      { id: 'nobody', label: 'Не знаю, где их искать', w: { A1: 2, A3: 2, S4: 1 } },
-      { id: 'friends', label: 'Знакомые / бывшие коллеги', w: { A2: 1, A4: 1 } },
-      { id: 'soc', label: 'Соцсети, свои подписчики', w: { S6: 2, A4: 1 } },
-      { id: 'chats', label: 'Чаты, сообщества, Авито', w: { A2: 2, A4: 1 } },
-      { id: 'cold', label: 'Холодные письма, обзвон', w: { A4: 2, S5: 1 } }
+
+    { id: 'horizon', title: 'На какой срок можно вкладываться без быстрых денег?', basis: 'Разбор «Рычаги» §5: компаундинг требует 1–2 лет; «начато и брошено» — худший вариант', options: [
+      { id: 'weeks', label: 'Недели: нужен быстрый результат', wlab: 'быстрый результат', w: { A4: 1 } },
+      { id: 'months', label: '2–3 месяца: можно строить', wlab: '2–3 месяца', w: { S7: 1 } },
+      { id: 'half', label: 'Полгода и больше: готов строить актив', wlab: 'полгода на актив', w: { S7: 2, S6: 1, S3: 1 } }
     ]},
-    { id: 'stage', n: 5, title: 'На какой вы стадии', options: [
-      { id: 'idea', label: 'Идея', w: { S4: 2, S3: 1 } },
-      { id: 'draft', label: 'Есть набросок / прототип', w: { S7: 2, S5: 1 } },
-      { id: 'product_nosales', label: 'Продукт есть, продаж нет', w: { A4: 3, S6: 2 } },
-      { id: 'sales', label: 'Есть продажи', w: { A5: 2, A4: 2, S7: 1 } }
+
+    { id: 'bottleneck', title: 'Где узкое место — что тормозит всё остальное?', basis: 'Разбор «С чего начать», правило 1 и §2.1: темы берутся из «трёх трещин», первая — узкое место проекта (Голдратт)', options: [
+      { id: 'core', label: 'Ядро: гипотезы, качество, «что дальше»', wlab: 'ядро и гипотезы', w: { S4: 2, A3: 1 } },
+      { id: 'bench', label: 'Измерение: бенчмарки и проверка качества', wlab: 'измерение качества', w: { S4: 2, S3: 1 } },
+      { id: 'dist', label: 'Дистрибуция: о проекте не знают', wlab: 'дистрибуция', w: { S6: 2, A4: 2 } },
+      { id: 'infra', label: 'Инфраструктура: много ручной работы', wlab: 'инфраструктура', w: { S5: 2, A5: 2 } },
+      { id: 'goal', label: 'Нет сформулированного milestone на 90 дней', wlab: 'нет milestone', w: { S4: 2, S2: 1 } }
     ]},
-    { id: 'proof', title: 'Есть ли уже подтверждение спроса?', hint: 'честно: что уже проверено', options: [
-      { id: 'none', label: 'Пока нет — идея на бумаге', w: { S4: 2, A3: 2, A2: 1 } },
-      { id: 'asked', label: 'Спрашивал знакомых / в чатах — «интересно»', w: { A2: 2, A4: 1, S4: 1 } },
-      { id: 'paid', label: 'Кто-то уже платил или просил сделать', w: { A4: 3, S7: 2 } },
-      { id: 'freelance', label: 'Были заказы на фрилансе по теме', w: { A4: 2, A3: 1, S7: 1 } }
+
+    { id: 'milestone', title: 'Что должно быть на выходе через 90 дней?', basis: 'Разбор «С чего начать», правила 1 и 3: 3 решения на 90 дней; один вопрос → один артефакт', options: [
+      { id: 'release', label: 'Релиз или демо', wlab: 'релиз', w: { S5: 1, S7: 1 } },
+      { id: 'article', label: 'Статья или публичный разбор', wlab: 'статья', w: { S6: 2 } },
+      { id: 'money', label: 'Первые деньги', wlab: 'первые деньги', w: { A4: 2 } },
+      { id: 'users', label: 'Первые пользователи', wlab: 'пользователи', w: { A4: 1, S6: 1 } },
+      { id: 'none', label: 'Не знаю — milestone не сформулирован', wlab: 'milestone не сформулирован', w: { S4: 2, S2: 1 } }
     ]},
-    { id: 'learnstyle', n: 6, title: 'Как вы обычно учитесь', options: [
-      { id: 'read', label: 'Читаю / смотрю', w: { S3: 2 } },
-      { id: 'hands', label: 'Делаю руками', w: { S3: 1, S5: 1 } },
-      { id: 'teach', label: 'Учу других / пишу', w: { S6: 2, S3: 1 } },
-      { id: 'course', label: 'Курсы, тьютор', w: { S3: 2 } }
+
+    { id: 'artifact30', title: 'Можете назвать артефакт на 30 дней?', hint: 'то, что появится: текст, прототип, оффер, замер', basis: 'Разбор «С чего начать», правило 3: «один вопрос → один артефакт за 30 дней»; иначе знание «про запас»', options: [
+      { id: 'yes', label: 'Да: знаю, что появится', wlab: 'артефакт есть', w: { S4: 1 } },
+      { id: 'no', label: 'Нет: пока не могу сформулировать', wlab: 'артефакта нет', w: { S2: 2, S4: 2 }, warn: 'Нет артефакта на 30 дней → это знание «про запас». Правило: один вопрос → один артефакт за 30 дней.' }
     ]},
-    { id: 'public', n: 7, title: 'Публичность', options: [
-      { id: 'write', label: 'Пишу публично', w: { S6: 2 } },
-      { id: 'ready', label: 'Готов начать', w: { S6: 1 } },
-      { id: 'notready', label: 'Пока не готов' }
+
+    { id: 'public', title: 'Пишете ли публично по своему вопросу?', basis: 'Разбор «Рычаги» S6: письмо и публичность — non-rival, учит вас и дистрибутирует; материал уже лежит в заметках', options: [
+      { id: 'write', label: 'Пишу регулярно', wlab: 'пишу публично', w: { S6: 2 } },
+      { id: 'ready', label: 'Готов начать', wlab: 'готов начать писать', w: { S6: 1 } },
+      { id: 'notready', label: 'Пока не готов', wlab: 'пока не готов писать' }
     ]},
-    { id: 'health_what', title: 'Что проседает сильнее всего?', options: [
-      { id: 'sleep', label: 'Сон / не высыпаюсь', w: { S1: 2 } },
-      { id: 'focus', label: 'Внимание, расфокус', w: { S2: 2 } },
-      { id: 'mood', label: 'Настроение, тревога', w: { S1: 1, S2: 1 } },
-      { id: 'energy', label: 'Нет сил, энергия', w: { S1: 2, S2: 1 } }
+
+    { id: 'agents', title: 'Что делают ваши ИИ-агенты и скрипты?', basis: 'Разбор «Рычаги» §6: кроны — пока «радар»; следующий шаг — чтобы агент делал, а не только присылал', options: [
+      { id: 'none', label: 'Почти не пользуюсь', wlab: 'ИИ почти не использую', w: { S5: 1, S3: 1 } },
+      { id: 'chat', label: 'Чат-боты для разовых задач', wlab: 'чат-боты', w: { S5: 1 } },
+      { id: 'radar', label: 'Присылают подборки, напоминают', wlab: 'агенты-радар', w: { A5: 2 } },
+      { id: 'do', label: 'Делают работу до конца — с логом и проверкой', wlab: 'агенты делают', w: { S5: 2, A5: 2 } }
     ]},
-    { id: 'sleep', n: 8, title: 'Сколько спите', options: [
-      { id: 'lt6', label: 'Меньше 6 часов', w: { S1: 3 }, warn: 'Сон < 6 ч обнуляет половину рычагов. Начните с S1, даже если анкета зовёт в другое место.' },
-      { id: '6to7', label: '6–7 часов', w: { S1: 1 } },
-      { id: '7to8', label: '7–8 часов' },
-      { id: 'gt8', label: '8+ часов' }
+
+    { id: 'proof', title: 'Есть ли подтверждение спроса?', hint: 'честно: что уже проверено', basis: 'Разбор «С чего начать» §6: кейсы из видео — референс-класс с выжившими; проверяется только вашим экспериментом', options: [
+      { id: 'none', label: 'Нет: идея на бумаге', wlab: 'спрос не проверен', w: { S4: 2, A4: 2 } },
+      { id: 'asked', label: 'Спрашивал знакомых — говорят «интересно»', wlab: 'спрашивал: «интересно»', w: { S4: 1, A4: 1 } },
+      { id: 'paid', label: 'Кто-то уже платил или просил сделать', wlab: 'уже платили', w: { S7: 2, A4: 1 } },
+      { id: 'freelance', label: 'Были заказы на фрилансе по теме', wlab: 'были заказы', w: { S7: 1, A4: 1 } }
     ]},
-    { id: 'move', n: 9, title: 'Движение', options: [
-      { id: 'none', label: 'Почти не двигаюсь', w: { S1: 2 } },
-      { id: 'one', label: '1–2 раза в неделю', w: { S1: 1 } },
-      { id: 'three', label: '3+ раза в неделю' }
+
+    { id: 'skills', title: 'Какие навыки уже есть?', hint: 'можно несколько — подберём способы из атласа', multi: true, basis: 'Атлас заработка: 26 способов с тегами навыков; разбор «Рычаги» A3 — комбинация навыков', options: [
+      { id: 'текст', label: 'Текст: статьи, описания, сценарии', wlab: 'текст', w: { S6: 1 } },
+      { id: 'визуал', label: 'Визуал: картинки, дизайн, презентации', wlab: 'визуал', w: { S6: 1 } },
+      { id: 'видео', label: 'Видео: ролики, монтаж, аватары', wlab: 'видео' },
+      { id: 'код', label: 'Код: боты, скрипты, вайб-кодинг', wlab: 'код', w: { S5: 1 } },
+      { id: 'общение', label: 'Общение: продажи, консультации, переговоры', wlab: 'общение', w: { A4: 1 } },
+      { id: 'аналитика', label: 'Аналитика: данные, дашборды, мониторинг', wlab: 'аналитика', w: { S4: 1 } }
     ]},
-    { id: 'ai', n: 10, title: 'Как пользуетесь ИИ', options: [
-      { id: 'none', label: 'Почти не пользуюсь', w: { S5: 1, S3: 1 } },
-      { id: 'chat', label: 'Чат-боты для задач', w: { S5: 1 } },
-      { id: 'agents', label: 'Настраиваю агентов / скрипты', w: { S5: 2, A5: 1 } },
-      { id: 'auto', label: 'Автоматизирую процессы', w: { S5: 2, A5: 2 } }
+
+    { id: 'clients', title: 'Где проще всего найти первых клиентов?', basis: 'Материал эфира (§1): первые клиенты — из записной книжки и соцсетей; «деньги = количество попыток» (§3)', options: [
+      { id: 'nobody', label: 'Не знаю, где их искать', wlab: 'не знаю, где искать клиентов', w: { A1: 2, A3: 1 } },
+      { id: 'friends', label: 'Знакомые и бывшие коллеги', wlab: 'знакомые', w: { A2: 1, A4: 1 } },
+      { id: 'soc', label: 'Соцсети, свои подписчики', wlab: 'соцсети', w: { S6: 2, A4: 1 } },
+      { id: 'chats', label: 'Чаты, сообщества, Авито', wlab: 'чаты и Авито', w: { A2: 2, A4: 1 } },
+      { id: 'cold', label: 'Холодные письма, обзвон', wlab: 'холодные контакты', w: { A4: 2 } }
     ]},
-    { id: 'network', n: 11, title: 'Новые люди', options: [
-      { id: 'none', label: 'Почти не общаюсь с новыми людьми', w: { A1: 2 } },
-      { id: 'some', label: 'Иногда', w: { A1: 1 } },
-      { id: 'many', label: 'Регулярно' }
+
+    { id: 'pay', title: 'Когда нужны первые деньги?', basis: 'Атлас заработка: срок первых денег (дни / недели / месяцы) — фильтр способа', options: [
+      { id: 'days', label: 'В ближайшие дни–недели', wlab: 'деньги скоро', w: { A4: 1 } },
+      { id: 'month', label: 'В течение месяца', wlab: 'деньги через месяц' },
+      { id: 'later', label: 'Через 3+ месяца — важнее продукт', wlab: 'продукт важнее быстрых денег', w: { S7: 2 } }
     ]},
-    { id: 'dislikes', n: 12, title: 'Чего точно не готов делать', hint: 'можно несколько — это снимет часть рекомендаций', multi: true, options: [
-      { id: 'noclient', label: 'Общаться с клиентами / продавать', w: { A4: -2 } },
-      { id: 'nowrite', label: 'Писать публично', w: { S6: -3 } },
-      { id: 'nocode', label: 'Разбираться в технике', w: { S5: -2, A5: -1 } },
+
+    { id: 'whatlearn', title: 'Что делаете сейчас?', basis: 'Разбор «Что изучать» §3.3: перечитывание и просмотр — низкая польза; retrieval, интервалы и обратная связь — высокая', options: [
+      { id: 'read', label: 'Читаю статьи и книги', wlab: 'читаю', w: { S3: 1 } },
+      { id: 'watch', label: 'Смотрю видео и лекции', wlab: 'смотрю', w: { S3: 1 } },
+      { id: 'collect', label: 'Собираю заметки и закладки', wlab: 'коллекционирую', w: { S2: 1 } },
+      { id: 'study', label: 'Учусь системно: курс или программа', wlab: 'учусь системно', w: { S3: 1 } }
+    ]},
+
+    { id: 'decision_link', title: 'Под какое решение вы это учите?', basis: 'Разбор «Что изучать» §0: информация имеет цену только через решение (Howard, 1966; Simon, 1971)', options: [
+      { id: 'project', label: 'Под проект Liminal', wlab: 'под Liminal', w: { A2: 1 } },
+      { id: 'income', label: 'Под заработок', wlab: 'под заработок', w: { A4: 1 } },
+      { id: 'self', label: 'Ни под какое — просто интересно', wlab: 'просто интересно', w: { S4: 2 }, warn: 'Учение без решения — продуктивная прокрастинация: цена информации без решения нулевая (разбор «Что изучать» §0).' }
+    ]},
+
+    { id: 'read_ratio', title: 'Сколько прочитанного за месяц дошло до действия?', basis: 'Разбор «Что изучать» §3.3: знание закрепляется применением и обратной связью; прочитанное без применения — нет', options: [
+      { id: 'nothing', label: 'Почти ничего', wlab: 'почти ничего', w: { S2: 2, S4: 1 } },
+      { id: 'some', label: '1–2 раза', wlab: '1–2 раза', w: { S4: 1 } },
+      { id: 'often', label: 'Регулярно', wlab: 'регулярно' }
+    ]},
+
+    { id: 'health_what', title: 'Что проседает сильнее всего?', basis: 'Разбор «Рычаги» S1–S2: сон и внимание — множители, которые дисконтируют всё остальное', options: [
+      { id: 'sleep', label: 'Сон: не высыпаюсь', wlab: 'сон', w: { S1: 2 } },
+      { id: 'focus', label: 'Внимание: расфокус', wlab: 'внимание', w: { S2: 2 } },
+      { id: 'mood', label: 'Настроение, тревога', wlab: 'настроение', w: { S1: 1, S2: 1 } },
+      { id: 'energy', label: 'Нет сил, энергия на нуле', wlab: 'нет сил', w: { S1: 2, S2: 1 } }
+    ]},
+
+    { id: 'sleep', title: 'Сколько спите?', basis: 'Разбор «Рычаги» S1: 7–8 часов — базовый множитель; при недосыпе остальные рычаги дисконтируются (Lim & Dinges, 2010)', options: [
+      { id: 'lt6', label: 'Меньше 6 часов', wlab: 'сон < 6 ч', w: { S1: 3 }, warn: 'Сон < 6 ч обнуляет половину рычагов. Начните с S1, даже если разбор зовёт в другое место.' },
+      { id: '6to7', label: '6–7 часов', wlab: 'сон 6–7 ч', w: { S1: 1 } },
+      { id: '7to8', label: '7–8 часов', wlab: 'сон 7–8 ч' },
+      { id: 'gt8', label: '8+ часов', wlab: 'сон 8+ ч' }
+    ]},
+
+    { id: 'move', title: 'Движение за неделю', basis: 'Разбор «Рычаги» S1: сон и движение — база всех множителей; минимальный шаг — 2–3 тренировки или прогулки', options: [
+      { id: 'none', label: 'Почти не двигаюсь', wlab: 'почти не двигаюсь', w: { S1: 2 } },
+      { id: 'one', label: '1–2 раза в неделю', wlab: 'движение 1–2 раза', w: { S1: 1 } },
+      { id: 'three', label: '3+ раза в неделю', wlab: 'движение 3+ раза' }
+    ]},
+
+    { id: 'hours', title: 'Сколько часов в неделю готов вкладывать?', basis: 'Разбор «С чего начать», правило 2: бюджет внимания — 15 мин/день радар, 2–4 ч/нед глубина, 1–2 ч/нед эксперимент', options: [
+      { id: 'lt3', label: 'Меньше 3 ч/нед', wlab: '< 3 ч/нед', w: { S1: 2, S2: 2, S4: 1 } },
+      { id: '3to7', label: '3–7 ч/нед', wlab: '3–7 ч/нед', w: { S2: 1, S3: 1 } },
+      { id: '7to15', label: '7–15 ч/нед', wlab: '7–15 ч/нед', w: { S5: 1, S7: 1 } },
+      { id: 'gt15', label: '15+ ч/нед', wlab: '15+ ч/нед', w: { S5: 2, S7: 2, A4: 1 } }
+    ]},
+
+    { id: 'time_audit', title: 'Аудит дня: сколько времени уходит на дела «1×»?', hint: 'почта, чаты, встречи, лента; «рычажные» — код, письмо, продукт, обучение', basis: 'Разбор «Рычаги» §6: если 80% часов в 1×-категориях — вы не «мало работаете», вы работаете без рычага (код 5–10×, письмо 10–100×)', options: [
+      { id: 'most', label: 'Почти всё — текучка 1×', wlab: 'почти всё — текучка 1×', w: { S2: 2, S5: 1 }, warn: 'Аудит дня: 80% часов в 1×-делах (почта, чаты, встречи) — это работа без рычага (разбор «Рычаги» §6).' },
+      { id: 'half', label: 'Примерно половина', wlab: 'половина — текучка 1×', w: { S2: 1 } },
+      { id: 'lever', label: 'Большая часть — рычажные дела: код, письмо, продукт', wlab: 'рычажные дела' }
+    ]},
+
+    { id: 'dislikes', title: 'Чего точно не готов делать?', hint: 'можно несколько — это снимет часть рекомендаций', multi: true, basis: 'Разбор «Рычаги» §5: честный отбор — не берите рычаг, который не готовы тянуть 1–2 года', options: [
+      { id: 'noclient', label: 'Общаться с клиентами, продавать', wlab: 'не готов продавать', w: { A4: -2 } },
+      { id: 'nowrite', label: 'Писать публично', wlab: 'не готов писать публично', w: { S6: -3 } },
+      { id: 'nocode', label: 'Разбираться в технике', wlab: 'не готов разбираться в технике', w: { S5: -2, A5: -1 } },
       { id: 'nocamera', label: 'Говорить на камеру' },
       { id: 'noroutine', label: 'Долгая рутина' }
-    ]},
-    { id: 'interests', n: 13, title: 'Что интересует', hint: 'можно несколько', multi: true, options: [
-      { id: 'scia', label: 'AI для науки / Liminal', w: { S5: 2, S4: 1, A2: 1, S6: 1 } },
-      { id: 'med', label: 'Медицина / биология', w: { A8: 1, S3: 1 } },
-      { id: 'content', label: 'Контент, образование', w: { S6: 2 } },
-      { id: 'local', label: 'Локальный бизнес, услуги', w: { A4: 1 } },
-      { id: 'saas', label: 'Пет-проекты, микро-SaaS', w: { S5: 2, S7: 2 } },
-      { id: 'invest', label: 'Инвестиции / финансы', w: { A6: 2 } }
     ]}
   ],
 
@@ -965,6 +1036,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   'use strict';
 
   var KEY = 'leverage_base_v1';
+  var ANKETA_VER = 2;
   var state = {
     tab: 'overview', theme: 'light', answers: null, free: '', wiz: null, wizStep: 0,
     audit: {}, plan: {}, forecasts: [], decisions: [], notes: [], sources: {}, extraSources: [], srcFilter: 'all', sourceReview: '', feedHidden: {}, feedKind: 'all', earnCat: 'all', earnSkill: 'all', earnKind: 'all', earnSpeed: 'all', hypo: { way: '', a: {}, d: {} }, reviews: [], lvFilter: 'all', lvSearch: ''
@@ -990,6 +1062,12 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   if (!Array.isArray(state.reviews)) state.reviews = [];
   if (!(state.wiz && typeof state.wiz === 'object')) state.wiz = null;
   if (typeof state.wizStep !== 'number') state.wizStep = 0;
+  /* Анкета v2 (разбор «чем заниматься»): старые ответы несовместимы — сбрасываем один раз. */
+  if (state.anketaVer !== ANKETA_VER) {
+    if (state.answers) { state.answers = null; state.free = ''; }
+    state.wiz = null; state.wizStep = 0;
+    state.anketaVer = ANKETA_VER;
+  }
   if (state.theme === 'dark') document.documentElement.dataset.theme = 'dark';
 
   var TABS = [
@@ -1032,7 +1110,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         if (o.w) Object.keys(o.w).forEach(function (k) {
           var d = o.w[k];
           score[k] = (score[k] || 0) + d;
-          if (d > 0) { (reasons[k] = reasons[k] || []).push(o.label); }
+          if (d > 0) { (reasons[k] = reasons[k] || []).push(o.wlab || o.label); }
         });
         if (o.warn) warns.push(o.warn);
       });
@@ -1161,17 +1239,27 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 
   /* ---------- анкета: адаптивные правила видимости ---------- */
   var WIZ_RULES = {
-    assets: function (a) { return a.goal !== 'health'; },
-    stage: function (a) { return a.goal === 'income' || a.goal === 'product' || a.goal === 'liminal'; },
-    proof: function (a) { return a.goal === 'income' || a.goal === 'product'; },
-    clients_where: function (a) { return a.bottleneck === 'clients'; },
-    health_what: function (a) { return a.goal === 'health'; },
-    learnstyle: function (a) { return a.goal !== 'health'; },
-    public: function (a) { return a.goal !== 'health'; },
-    ai: function (a) { return a.goal !== 'health'; },
-    network: function (a) { return a.goal !== 'health'; },
-    dislikes: function (a) { return a.goal !== 'health'; },
-    interests: function (a) { return a.goal !== 'health'; }
+    assets: function (a) { return a.situation === 'clarity' || a.situation === 'project'; },
+    talent: function (a) { return a.situation === 'clarity'; },
+    field: function (a) { return a.situation === 'clarity'; },
+    horizon: function (a) { return a.situation === 'clarity'; },
+    bottleneck: function (a) { return a.situation === 'project'; },
+    milestone: function (a) { return a.situation === 'project'; },
+    artifact30: function (a) { return a.situation === 'project' || a.situation === 'learn'; },
+    public: function (a) { return a.situation === 'project'; },
+    agents: function (a) { return a.situation === 'project'; },
+    proof: function (a) { return a.situation === 'income'; },
+    skills: function (a) { return a.situation === 'income'; },
+    clients: function (a) { return a.situation === 'income'; },
+    pay: function (a) { return a.situation === 'income'; },
+    whatlearn: function (a) { return a.situation === 'learn'; },
+    decision_link: function (a) { return a.situation === 'learn'; },
+    read_ratio: function (a) { return a.situation === 'learn'; },
+    health_what: function (a) { return a.situation === 'energy'; },
+    move: function (a) { return a.situation === 'energy'; },
+    hours: function (a) { return a.situation !== 'energy'; },
+    time_audit: function (a) { return a.situation !== 'energy'; },
+    dislikes: function (a) { return a.situation !== 'energy'; }
   };
   function qVisible(q, a) {
     var r = WIZ_RULES[q.id];
@@ -1186,10 +1274,10 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var vis = visibleQuestions(draft);
     var total = vis.length;
     var idx = Math.max(0, Math.min(state.wizStep || 0, total));
-    var head = '<h2 style="margin-top:6px">Анкета</h2>' +
-      '<p class="sub">По шагам: анкета подстраивается под ответы — часть вопросов пропускается, нужные появляются (обычно 7–14 шагов).</p>' +
+    var head = '<h2 style="margin-top:6px">Анкета · разбор «чем заниматься»</h2>' +
+      '<p class="sub">Вопросы собраны из трёх разборов («Что изучать», «С чего начать», «Рычаги») и подстраиваются под ваш ответ: ветка своя — от 4 до 11 шагов. Под вопросом — основание.</p>' +
       '<div class="wizbar"><div class="progress"><i style="width:' + Math.round(100 * idx / (total + 1)) + '%"></i></div>' +
-      '<span class="small muted">' + (idx < total ? 'Шаг ' + (idx + 1) + ' из ' + (total + 1) : 'Финиш') + '</span></div>';
+      '<span class="small muted">' + (idx < total ? 'Шаг ' + (idx + 1) + (draft.situation ? ' из ' + (total + 1) : '') : 'Финиш') + '</span></div>';
     if (idx >= total) {
       return head + '<div class="card wiz"><div class="qtitle"><b>Главный вопрос сейчас</b> <small>необязательно; одной строкой — что хотите решить?</small></div>' +
         '<textarea id="wiz_free" rows="2" class="wint" placeholder="Напр. «Проверить нишу AI-резюме за 30 дней»">' + esc(state.free || '') + '</textarea>' +
@@ -1205,6 +1293,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     }).join('');
     return head + '<div class="card wiz" data-qid="' + q.id + '">' +
       '<div class="qtitle"><span class="qnum">' + (idx + 1) + '</span> <b>' + esc(q.title) + '</b>' + (q.hint ? ' <small>' + esc(q.hint) + '</small>' : '') + '</div>' +
+      (q.basis ? '<p class="qbasis">Основание: ' + esc(q.basis) + '</p>' : '') +
       '<div class="opts wopts">' + opts + '</div>' +
       '<div class="row">' +
       '<button class="btn ghost" onclick="APP.wizBack()"' + (idx === 0 ? ' disabled' : '') + '>← Назад</button>' +
@@ -1214,6 +1303,151 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       '</div></div>';
   }
 
+  /* ---------- анкета: вердикт «чем заниматься» ---------- */
+  function optLabel(qid, oid) {
+    var q = DATA.questions.filter(function (x) { return x.id === qid; })[0];
+    if (!q) return '';
+    var o = q.options.filter(function (x) { return x.id === oid; })[0];
+    return o ? o.label : '';
+  }
+  function talentLabels(ans) {
+    var tal = Array.isArray(ans.talent) ? ans.talent : [];
+    return tal.map(function (t) { return String(optLabel('talent', t) || t).split(':')[0].trim(); });
+  }
+  function earnSkillsOf(ans) {
+    if (Array.isArray(ans.skills) && ans.skills.length) return ans.skills;
+    if (Array.isArray(ans.talent) && ans.talent.length) return ans.talent;
+    return [];
+  }
+  function earnRecs(ans) {
+    var sk = earnSkillsOf(ans);
+    var when = ans.pay || '';
+    var list = DATA.earn.filter(function (e) {
+      if (sk.length && !e.skills.some(function (s) { return sk.indexOf(s) !== -1; })) return false;
+      if (when === 'days' && e.speed !== 'дни') return false;
+      if (when === 'month' && e.speed === 'месяцы') return false;
+      if (when === 'later' && e.speed === 'дни') return false;
+      return true;
+    });
+    var order = { 'дни': 0, 'недели': 1, 'месяцы': 2 };
+    function matchCount(e) { return e.skills.filter(function (s) { return sk.indexOf(s) !== -1; }).length; }
+    function skillKey(e) {
+      var m = e.skills.filter(function (s) { return sk.indexOf(s) !== -1; });
+      return m[0] || e.skills[0] || e.cat;
+    }
+    list.sort(function (a, b) {
+      if (matchCount(b) !== matchCount(a)) return matchCount(b) - matchCount(a);
+      return (order[a.speed] || 9) - (order[b.speed] || 9);
+    });
+    /* до 3 кандидатов, по возможности из разных навыков — не три подряд «текста» */
+    var picked = [], used = {};
+    list.forEach(function (e) {
+      if (picked.length >= 3) return;
+      var k = skillKey(e);
+      if (!used[k]) { used[k] = 1; picked.push(e); }
+    });
+    list.forEach(function (e) { if (picked.length < 3 && picked.indexOf(e) === -1) picked.push(e); });
+    return picked;
+  }
+  function anketaVerdict(ans, res) {
+    var s = ans.situation || '';
+    var out = { title: '', main: '', bullets: [], earn: [] };
+    var tal = talentLabels(ans);
+    var stack = tal.length ? 'Ваша комбинация: ' + tal.join(' × ') + ' — это talent stack (A3), осознанно его комплектуйте.' : '';
+    if (s === 'clarity') {
+      var f = ans.field || '';
+      if (f === 'aiscience') {
+        out.title = 'Ставка: Liminal — AI для науки';
+        out.main = 'Ваше поле уже выбрано и лежит там же, где активы: Liminal — проект в поле с возрастающей отдачей. В таком поле выбор поля важнее выбора усилия — не распыляйтесь на «ещё бы где заработать».';
+        out.bullets.push('Квартальное правило: один новый рычаг, замер отдачи раз в месяц.');
+        if (stack) out.bullets.push(stack);
+        out.bullets.push('Материал уже лежит в заметках — один публичный разбор в месяц по своему вопросу даёт ×10–×100 к той же работе.');
+      } else if (f === 'aiproduct') {
+        out.title = 'Ставка: прикладные AI-продукты и услуги';
+        out.main = 'Здесь решает не «что изучить», а «какую одну гипотезу проверить деньгами»: каталог способов — набор гипотез, а не статистика; чужие кейсы — это выжившие.';
+        out.bullets.push('Правило месяца: вопрос «есть ли спрос на X у Y по цене Z?» → один оффер → 10 попыток → один замер.');
+        if (stack) out.bullets.push(stack);
+        out.earn = earnRecs(ans);
+      } else if (f === 'sciencepub') {
+        out.title = 'Ставка: наука и медицина — тексты и разборы';
+        out.main = 'У вас уже есть материал (заметки, разборы, источники). Публикация — рычаг S6: она учит вас и дистрибутирует вас, а знание неконкурентно.';
+        out.bullets.push('Минимальный шаг: один публичный текст в месяц по своему вопросу (разбор, конспект, эксперимент).');
+        if (stack) out.bullets.push(stack);
+      } else {
+        out.title = 'Поле пока не выбрано — вот алгоритм выбора';
+        out.main = 'Направление выбирают не по «что нравится», а по формуле из разбора «Рычаги» §5: безразрешительность × компаундинг × потолок × совпадение с активами × скорость обратной связи × долговечность ÷ стоимость входа.';
+        out.bullets.push('Возьмите 2–3 кандидата и оцените каждый 0–3 по шести критериям; берите то, у чего ≥ 5/6 сильных баллов.');
+        out.bullets.push('Портфель: 70% — эксплуатация, 20% — широкие рычаги, 10% — эксперименты; не более 2 новых рычагов одновременно.');
+        if (stack) out.bullets.push(stack);
+        out.bullets.push('Сомневаетесь — берите то, что совпадает с активами: код, предметная экспертиза, заметки.');
+      }
+    } else if (s === 'project') {
+      var bn = {
+        core: ['Узкое место — ядро и гипотезы', 'По теории ограничений (Голдратт) изучение не-бутылочного звена почти ничего не даёт: фокус — на гипотезах и качестве ядра.',
+          ['Один вопрос → один артефакт за 30 дней: сформулируйте вопрос, на который не можете ответить сейчас.',
+           'Три прогноза в неделю с процентом и датой проверки: калибровка — единственный настоящий апдейт картины.']],
+        bench: ['Узкое место — измерение качества', 'Без метрики и журнала прогнозов нельзя отличить улучшение от движения по кругу: сделайте качество измеримым.',
+          ['Три измеримых прогноза или метрики на месяц и журнал: что должно измениться и когда это будет видно.',
+           'Один первоисточник в неделю целиком, конспект по памяти — и сверка с тем, что показывает замер.']],
+        dist: ['Узкое место — дистрибуция', 'Продукт без дистрибуции — хобби: один час на дистрибуцию может стоить десяти на «доделать фичу» (A4).',
+          ['S6: один публичный текст в месяц по своему вопросу — разбор, конспект или эксперимент.',
+           'A4: один канал и 10 попыток контакта (оффер, сообщение, лендинг) с замером отклика.']],
+        infra: ['Узкое место — инфраструктура', 'Рутина съедает часы: правило «удалить → делегировать → автоматизировать» (A5/S5) — агент делает сам, а не присылает список.',
+          ['Одну рутину — до конца: делает сама, с логом и проверкой.',
+           'Список рутины на 30 минут: пометить «удалить / шаблон / агент» — и одна рутина уходит за неделю.']],
+        goal: ['Нет milestone — это и есть узкое место', 'Пока нет сформулированного результата на 90 дней, любое чтение и код — фон (правило 1 разбора «С чего начать»).',
+          ['Выпишите 3 решения на 90 дней и по одному неотвеченному вопросу под каждое.',
+           'Правило 3: один вопрос → один артефакт за 30 дней. Назовите артефакт — остальное подстроится.']]
+      }[ans.bottleneck || ''];
+      if (bn) { out.title = bn[0]; out.main = bn[1]; out.bullets = bn[2].slice(); }
+      else { out.title = 'Назовите узкое место — и вывод появится'; out.main = 'Узкое место задаёт всё остальное (Голдратт): без него любые рекомендации — шум.'; }
+      if (ans.milestone === 'article') out.bullets.push('На выходе — статья: это S6; план публикации важнее идеального черновика.');
+      else if (ans.milestone === 'money') out.bullets.push('На выходе — первые деньги: один оффер, 10 попыток контакта, замер (A4).');
+      else if (ans.milestone === 'users') out.bullets.push('На выходе — пользователи: один канал и 10 попыток контакта; считайте только реальные действия.');
+      if (ans.public === 'notready') out.bullets.push('Публичность пока не готова: начните с одного закрытого разбора в месяц — но помните, что S6 один из самых сильных рычагов.');
+    } else if (s === 'income') {
+      if (ans.proof === 'none') {
+        out.title = 'Сначала проверка спроса, а не обучение';
+        out.main = 'Каталог заработка — каталог гипотез, а не статистика: чужие кейсы — выжившие. Доказательством может быть только ваш мини-эксперимент.';
+        out.bullets.push('Правило месяца: «есть ли спрос на X у Y по цене Z?» → один артефакт (оффер, лендинг, 10 сообщений) → один замер.');
+      } else if (ans.proof === 'asked') {
+        out.title = '«Интересно» — ещё не спрос';
+        out.main = 'Слова — не деньги: следующий шаг — предложить цену и попросить оплату или предзаказ.';
+        out.bullets.push('10 попыток контакта с ценой; «да» считается только оплата или предоплата.');
+      } else if (ans.proof === 'paid') {
+        out.title = 'Спрос подтверждён — масштабируйте';
+        out.main = 'Первая продажа — сигнал: теперь фокус на повторяемость (упаковка, канал, чек).';
+        out.bullets.push('Как прошла одна продажа — сделайте ещё 10 и опишите, что именно сработало.');
+      } else if (ans.proof === 'freelance') {
+        out.title = 'Заказы были — переводите в продукт или актив';
+        out.main = 'Фриланс линеен (время за деньги), актив (продукт, аудитория) компаундится (S7).';
+        out.bullets.push('Один заказ, повторяющийся у разных клиентов, — кандидат в продукт.');
+      } else { out.title = 'Ответьте про спрос — и вывод появится'; out.main = 'Какая гипотеза заработка уже проверяется деньгами?'; }
+      if (ans.pay === 'days') out.bullets.push('Нужны деньги скоро — берите способы с тегом «первые деньги: дни», без длинной сборки.');
+      else if (ans.pay === 'later') out.bullets.push('Деньги не срочно — можно строить продукт (S7), а не гнаться за услугами.');
+      out.earn = earnRecs(ans);
+    } else if (s === 'learn') {
+      if (ans.decision_link === 'self') {
+        out.title = 'Учение без решения — продуктивная прокрастинация';
+        out.main = 'Информация имеет цену только через решение (Howard, 1966; Simon, 1971): нет решения — нет чтения.';
+        out.bullets.push('Сначала выпишите решение или артефакт на 30 дней, затем — не больше 5 источников под него.');
+      } else {
+        out.title = 'Подключите учение к артефакту';
+        out.main = 'Учить — не то же самое, что читать: закрепляют припоминание, интервалы и обратная связь (retrieval practice).';
+        out.bullets.push('Правило 3: один вопрос → один артефакт за 30 дней — конспект, прототип, оффер, замер.');
+        out.bullets.push('После каждого первоисточника: конспект по памяти, 3 вопроса себе — и вывод «что меняю».');
+      }
+      if (ans.whatlearn === 'collect') out.bullets.push('Закладки — не знание: коллекция растёт, поведение нет. Разберите одну заметку до решения.');
+      if (ans.read_ratio === 'nothing') out.bullets.push('Почти ничего не дошло до действия — сузьте чтение до одного вопроса, который меняет решение на этой неделе.');
+    } else if (s === 'energy') {
+      out.title = 'Сначала S1: сон и движение';
+      out.main = 'Сон и движение — базовый множитель: при недосыпе остальные рычаги дисконтируются. Две недели — только база, остальное подождёт.';
+      out.bullets.push('7–8 часов сна и фиксированный подъём; 2–3 тренировки или прогулки в неделю.');
+      out.bullets.push('Когда силы вернутся — один глубокий блок 60–90 минут в день без телефона (S2).');
+    }
+    return out;
+  }
+
   function viewAnketa() {
     var ans = state.answers;
     if (!ans) {
@@ -1221,10 +1455,21 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       return renderWizard(state.wiz);
     }
     var res = computeProfile(ans);
+    var v = anketaVerdict(ans, res);
     var max = res.top.length ? res.top[0].score : 1;
-    var h = '<div class="card result" style="margin-bottom:18px"><h2 style="margin-top:0">Ваш фокус</h2>';
+    var h = '<div class="card result verdict" style="margin-bottom:18px"><h2 style="margin-top:0">Ваш разбор: чем заниматься</h2>' +
+      '<p class="vtitle"><b>' + esc(v.title) + '</b></p>' +
+      '<p class="vmain">' + esc(v.main) + '</p>' +
+      (v.bullets.length ? '<ul class="vlist">' + v.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' : '');
+    if (v.earn.length) {
+      h += '<h3>Кандидаты из атласа заработка</h3><ul class="earnrecs">' + v.earn.map(function (e) {
+        return '<li><b>' + esc(e.name) + '</b> — ' + esc(e.what) + ' <span class="muted small">(' + esc(e.kind) + ', первые деньги: ' + esc(e.speed) + ')</span></li>';
+      }).join('') + '</ul>';
+    }
+    h += '</div>';
+    h += '<div class="card result" style="margin-bottom:18px"><h2 style="margin-top:0">Три ставки на 90 дней</h2>';
     if (res.top.length) {
-      h += '<ol class="toplist">' + res.top.map(function (t) {
+      h += '<ol class="toplist">' + res.top.slice(0, 3).map(function (t) {
         var L = DATA.levers[t.id];
         return '<li><div class="tl-head"><span class="badge ' + L.tier + '">' + L.tier + '</span><b>' + esc(L.name) + '</b>' +
           '<span class="scorebar"><i style="width:' + Math.max(8, Math.round(100 * t.score / max)) + '%"></i></span>' +
@@ -1233,13 +1478,21 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
           '<p class="tl-reason">почему: ' + (t.reasons.length ? t.reasons.map(esc).join(' · ') : '—') + '</p></li>';
       }).join('') + '</ol>';
     } else {
-      h += '<p class="muted">Недостаточно ответов, чтобы построить фокус.</p>';
+      h += '<p class="muted">Недостаточно ответов, чтобы построить ставки.</p>';
     }
     if (res.warns.length) h += '<div class="warnbox">' + res.warns.map(esc).join('<br>') + '</div>';
     h += '<h3>Шаги на 7 дней</h3><ul class="steps">' + res.top.slice(0, 3).map(function (t) {
       var L = DATA.levers[t.id];
       return '<li><b>' + esc(L.name) + ':</b> ' + esc(L.minStep) + '</li>';
     }).join('') + '</ul>';
+    var answered = DATA.questions.filter(function (q) { return qVisible(q, ans) && ans[q.id] !== undefined && ans[q.id] !== '' && q.basis; });
+    if (answered.length) {
+      h += '<details class="basissrc"><summary>На чём основаны вопросы (' + answered.length + ')</summary><ul>' + answered.map(function (q) {
+        var vv = ans[q.id];
+        var chosen = q.multi ? (Array.isArray(vv) ? vv : []).map(function (o) { return optLabel(q.id, o); }).join('; ') : optLabel(q.id, vv);
+        return '<li><b>' + esc(q.title) + '</b> → ' + esc(chosen || '—') + '<br><span class="muted small">' + esc(q.basis) + '</span></li>';
+      }).join('') + '</ul></details>';
+    }
     if (state.free) h += '<p class="note">Ваш вопрос: «' + esc(state.free) + '» — держите его в разделе «Знания → Триаж».</p>';
     h += '<div class="row">' +
       '<button class="btn sm" onclick="APP.go(\'decisions\')">К решениям →</button>' +
@@ -1933,6 +2186,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         }
       });
       state.answers = ans;
+      state.anketaVer = ANKETA_VER;
       state.free = ta ? ta.value.trim() : (state.free || '');
       state.wiz = null; state.wizStep = 0;
       save(); render();
