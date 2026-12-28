@@ -319,6 +319,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 .qtitle{font-size:16px;margin-bottom:10px}
 .qtitle small{color:var(--muted);font-weight:400;font-size:12.5px}
 .qbasis{font-size:12.5px;color:var(--muted);margin:-4px 0 12px;line-height:1.4}
+.howto{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 0 10px;line-height:1.45}
+.qhelp{font-size:13px;line-height:1.45;background:var(--panel2);border-left:3px solid var(--accent);padding:8px 10px;border-radius:8px;margin:0 0 12px}
 .vtitle{margin:4px 0 6px;font-size:18px}
 .vmain{margin:0 0 10px}
 .vlist{margin:8px 0;padding-left:20px}
@@ -330,7 +332,12 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 .basissrc ul{margin:8px 0 0;padding-left:20px}
 .basissrc li{margin:8px 0}
 .wopts{display:flex;flex-direction:column;gap:7px}
-.wopt{display:flex;gap:10px;align-items:center;text-align:left;width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14.5px;padding:10px 12px;border-radius:11px;cursor:pointer}
+.wopt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14.5px;padding:10px 12px;border-radius:11px;cursor:pointer}
+.wbox{margin-top:2px}
+.wopt-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wopt-label{line-height:1.35}
+.wopt-sub{font-weight:400;font-size:12.5px;color:var(--muted);line-height:1.35}
+.wopt.on .wopt-sub{color:var(--accent2);opacity:.85}
 .wopt:hover{border-color:var(--accent)}
 .wopt.on{border-color:var(--accent);background:var(--accentbg);color:var(--accent2);font-weight:600}
 .wbox{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--accent2)}
@@ -855,13 +862,13 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       { id: 'nothing', label: 'Пока ничего из этого', wlab: 'пока ничего', w: { S3: 2, S4: 1 } }
     ]},
 
-    { id: 'talent', title: 'Что умеете руками и что трудно скопировать?', hint: 'можно несколько', multi: true, basis: 'Разбор «Рычаги» A3: уникальная комбинация (talent stack) — «предметка × методы × коммуникация»', options: [
-      { id: 'текст', label: 'Текст: писать, объяснять, упаковывать', wlab: 'текст', w: { S6: 1 } },
-      { id: 'аналитика', label: 'Анализ: исследования, данные, проверка утверждений', wlab: 'анализ', w: { S4: 1, A3: 1 } },
-      { id: 'код', label: 'Код: скрипты, агенты, вайб-кодинг', wlab: 'код', w: { S5: 1 } },
-      { id: 'визуал', label: 'Визуал: дизайн, картинки, презентации', wlab: 'визуал', w: { S6: 1 } },
-      { id: 'видео', label: 'Видео: ролики, монтаж, аватары', wlab: 'видео' },
-      { id: 'общение', label: 'Общение: продажи, консультации, выступления', wlab: 'общение', w: { A4: 1 } }
+    { id: 'talent', title: 'Что вы понимаете и доводите до результата сами?', hint: 'можно несколько; выбирайте то, что остаётся за вами, а не то, что делает ИИ', multi: true, basis: 'Разбор «Рычаги» A3: уникальная комбинация (talent stack) — «предметка × методы × коммуникация»', help: 'ИИ может написать черновик текста или кода, но не берёт на себя понимание, проверку, выбор и ответственность. Отмечайте то, что вы сами можете объяснить, проверить и довести до результата — хотя бы с ИИ как усилителем. Не выбирайте навык только потому, что «ИИ это закрывает».', options: [
+      { id: 'текст', label: 'Текст и смысл: объяснить, отредактировать, упаковать', sub: 'ИИ даёт черновик — вы отвечаете за смысл, факты и итоговую формулировку', wlab: 'текст', w: { S6: 1 } },
+      { id: 'аналитика', label: 'Анализ и проверка: данные, факты, гипотезы', sub: 'проверить утверждение, найти противоречие, отделить факт от предположения', wlab: 'анализ', w: { S4: 1, A3: 1 } },
+      { id: 'код', label: 'Код и автоматизация: скрипты, агенты, вайб-кодинг', sub: 'собрать работающий скрипт или агента и убедиться, что он делает задуманное', wlab: 'код', w: { S5: 1 } },
+      { id: 'визуал', label: 'Визуал: дизайн, картинки, презентации', sub: 'сформулировать задачу и довести картинку или схему до понятного результата', wlab: 'визуал', w: { S6: 1 } },
+      { id: 'видео', label: 'Видео: ролики, монтаж, аватары', sub: 'сценарий, сборка и публикация ролика', wlab: 'видео' },
+      { id: 'общение', label: 'Люди и продажи: переговоры, продажи, консультации, выступления', sub: 'вести живой диалог и брать ответственность за сделку; ИИ готовит аргументы, но говорит и отвечает человек', wlab: 'общение', w: { A4: 1 } }
     ]},
 
     { id: 'field', title: 'В каком поле готовы играть?', hint: 'выбор поля важнее выбора усилия', basis: 'Разбор «Рычаги» A2 и §6: в поле с возрастающей отдачей выбор поля важнее усилия — не распыляться на «ещё бы где заработать»', options: [
@@ -918,13 +925,13 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       { id: 'freelance', label: 'Были заказы на фрилансе по теме', wlab: 'были заказы', w: { S7: 1, A4: 1 } }
     ]},
 
-    { id: 'skills', title: 'Какие навыки уже есть?', hint: 'можно несколько — подберём способы из атласа', multi: true, basis: 'Атлас заработка: 26 способов с тегами навыков; разбор «Рычаги» A3 — комбинация навыков', options: [
-      { id: 'текст', label: 'Текст: статьи, описания, сценарии', wlab: 'текст', w: { S6: 1 } },
-      { id: 'визуал', label: 'Визуал: картинки, дизайн, презентации', wlab: 'визуал', w: { S6: 1 } },
-      { id: 'видео', label: 'Видео: ролики, монтаж, аватары', wlab: 'видео' },
-      { id: 'код', label: 'Код: боты, скрипты, вайб-кодинг', wlab: 'код', w: { S5: 1 } },
-      { id: 'общение', label: 'Общение: продажи, консультации, переговоры', wlab: 'общение', w: { A4: 1 } },
-      { id: 'аналитика', label: 'Аналитика: данные, дашборды, мониторинг', wlab: 'аналитика', w: { S4: 1 } }
+    { id: 'skills', title: 'Какие навыки вы можете применить уже сейчас?', hint: 'можно несколько — подберём способы из атласа; выбирайте то, что можете проверить и сдать, а не только «умею через ИИ»', multi: true, basis: 'Атлас заработка: 26 способов с тегами навыков; разбор «Рычаги» A3 — комбинация навыков', help: 'Отмечайте то, что реально можете применить и проверить сами: ИИ — усилитель, а не замена. Если ИИ делает это за вас, берите роль, где остаётся ваша проверка, решение или контакт с человеком.', options: [
+      { id: 'текст', label: 'Текст: статьи, описания, сценарии', sub: 'смысл, факты и редактура — на вас; ИИ ускоряет черновик', wlab: 'текст', w: { S6: 1 } },
+      { id: 'визуал', label: 'Визуал: картинки, дизайн, презентации', sub: 'поставить задачу и выбрать результат', wlab: 'визуал', w: { S6: 1 } },
+      { id: 'видео', label: 'Видео: ролики, монтаж, аватары', sub: 'собрать ролик и довести до публикации', wlab: 'видео' },
+      { id: 'код', label: 'Код: боты, скрипты, вайб-кодинг', sub: 'проверить, что скрипт работает, а не только сгенерирован', wlab: 'код', w: { S5: 1 } },
+      { id: 'общение', label: 'Люди и продажи: продажи, консультации, переговоры', sub: 'контакт с человеком: продать, объяснить, договориться', wlab: 'общение', w: { A4: 1 } },
+      { id: 'аналитика', label: 'Аналитика: данные, дашборды, мониторинг', sub: 'собрать данные и проверить выводы', wlab: 'аналитика', w: { S4: 1 } }
     ]},
 
     { id: 'clients', title: 'Где проще всего найти первых клиентов?', basis: 'Материал эфира (§1): первые клиенты — из записной книжки и соцсетей; «деньги = количество попыток» (§3)', options: [
@@ -1400,6 +1407,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var total = vis.length;
     var idx = Math.max(0, Math.min(state.wizStep || 0, total));
     var head = '<p class="sub" style="margin-top:0">Анкета собрана из трёх разборов («Что изучать», «С чего начать», «Рычаги») и подстраивается под ваш ответ: ветка своя — от 4 до 11 шагов. Под вопросом — основание.</p>' +
+      '<p class="sub howto"><b>Как выбирать:</b> отмечайте то, что остаётся за вами — понимание, проверка, ответственность; ИИ здесь усилитель, а не замена. Сомневаетесь — выбирайте то, что даёт обратную связь от людей или результат, который можно проверить.</p>' +
       '<div class="wizbar"><div class="progress"><i style="width:' + Math.round(100 * idx / (total + 1)) + '%"></i></div>' +
       '<span class="small muted">' + (idx < total ? 'Шаг ' + (idx + 1) + (draft.situation ? ' из ' + (total + 1) : '') : 'Финиш') + '</span></div>';
     if (idx >= total) {
@@ -1418,11 +1426,14 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var opts = q.options.map(function (o) {
       var on = q.multi ? (Array.isArray(cur) && cur.indexOf(o.id) !== -1) : cur === o.id;
       return '<button type="button" class="wopt' + (on ? ' on' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '" onclick="APP.wizPick(\'' + q.id + '\',\'' + o.id + '\')">' +
-        '<span class="wbox">' + (on ? (q.multi ? '✓' : '●') : '') + '</span><span>' + esc(o.label) + '</span></button>';
+        '<span class="wbox">' + (on ? (q.multi ? '✓' : '●') : '') + '</span>' +
+        '<span class="wopt-body"><span class="wopt-label">' + esc(o.label) + '</span>' +
+        (o.sub ? '<span class="wopt-sub">' + esc(o.sub) + '</span>' : '') + '</span></button>';
     }).join('');
     return head + '<div class="card wiz" data-qid="' + q.id + '">' +
       '<div class="qtitle"><span class="qnum">' + (idx + 1) + '</span> <b>' + esc(q.title) + '</b>' + (q.hint ? ' <small>' + esc(q.hint) + '</small>' : '') + '</div>' +
       (q.basis ? '<p class="qbasis">Основание: ' + esc(q.basis) + '</p>' : '') +
+      (q.help ? '<p class="qhelp">' + esc(q.help) + '</p>' : '') +
       '<div class="opts wopts">' + opts + '</div>' +
       '<div class="row">' +
       '<button class="btn ghost" onclick="APP.wizBack()"' + (idx === 0 ? ' disabled' : '') + '>← Назад</button>' +
