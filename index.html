@@ -319,6 +319,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 .qtitle{font-size:16px;margin-bottom:10px}
 .qtitle small{color:var(--muted);font-weight:400;font-size:12.5px}
 .qbasis{font-size:12.5px;color:var(--muted);margin:-4px 0 12px;line-height:1.4}
+.nextstep{background:var(--accentbg);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;margin:12px 0;line-height:1.45}
 .howto{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:0 0 10px;line-height:1.45}
 .qhelp{font-size:13px;line-height:1.45;background:var(--panel2);border-left:3px solid var(--accent);padding:8px 10px;border-radius:8px;margin:0 0 12px}
 .vtitle{margin:4px 0 6px;font-size:18px}
@@ -1304,7 +1305,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       return demoBar() + '<section class="hero todayhero">' +
         '<div class="kicker">Система рычагов</div>' +
         '<h1>Найдите, чем заняться —<br>и доведите до результата</h1>' +
-        '<p class="lead">Разбор из трёх исследований о рычагах и решениях: 4–11 вопросов про вашу ситуацию — и вердикт, чем заняться, три ставки на 90 дней, план и журнал прогнозов.</p>' +
+        '<p class="lead">Разбор из трёх исследований о рычагах и решениях: 4–11 вопросов про вашу ситуацию — и понятный ответ, с чего начать, что делать на этой неделе и как проверить результат.</p>' +
         '<div class="herobtns">' +
         '<button class="btn primary" onclick="APP.go(\'razbor\')">Пройти разбор →</button>' +
         '<button class="btn" onclick="APP.loadDemo()">Посмотреть пример</button>' +
@@ -1312,7 +1313,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         '</div>' +
         '<div class="tsteps">' +
         '<div><b>1 · Разбор</b><span>вопросы про вашу ситуацию → вердикт, чем заниматься</span></div>' +
-        '<div><b>2 · Три ставки</b><span>рычаги, шаги на 7 дней и кандидаты заработка</span></div>' +
+        '<div><b>2 · Приоритеты</b><span>что делать на этой неделе и кандидаты заработка</span></div>' +
         '<div><b>3 · План</b><span>решения на 90 дней, чек-лист и прогнозы с проверкой</span></div>' +
         '</div>' +
         '<p class="note">Без регистрации: ответы и прогресс хранятся только в вашем браузере. Работает офлайн.</p>' +
@@ -1494,33 +1495,33 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var s = ans.situation || '';
     var out = { title: '', main: '', bullets: [], earn: [] };
     var tal = talentLabels(ans);
-    var stack = tal.length ? 'Ваша комбинация: ' + tal.join(' × ') + ' — это talent stack (A3), осознанно его комплектуйте.' : '';
+    var stack = tal.length ? 'Ваши сильные стороны: ' + tal.join(', ') + '. Их можно комбинировать — не нужно выбирать что-то одно.' : '';
     if (s === 'clarity') {
       var f = ans.field || '';
       if (f === 'aiscience') {
-        out.title = 'Ставка: AI для науки';
-        out.main = 'Ваше поле — AI для науки: оно на суперлинейной траектории (автономные агенты, графы знаний, генерация гипотез), и активы лежат там же. В таком поле выбор поля важнее выбора усилия — не распыляйтесь на «ещё бы где заработать».';
-        out.bullets.push('Квартальное правило: один новый рычаг, замер отдачи раз в месяц.');
+        out.title = 'Ваш фокус: AI для науки';
+        out.main = 'Вам интересно применять ИИ к науке: агенты, графы знаний, автоматизация исследований. Здесь важно не распыляться — выберите один вопрос и один публичный результат в месяц.';
+        out.bullets.push('Возьмите один вопрос на ближайшее время и один результат, который можно показать: разбор, прототип или эксперимент.');
         if (stack) out.bullets.push(stack);
         out.bullets.push('Материал уже лежит в заметках — один публичный разбор в месяц по своему вопросу даёт ×10–×100 к той же работе.');
       } else if (f === 'aiproduct') {
-        out.title = 'Ставка: прикладные AI-продукты и услуги';
-        out.main = 'Здесь решает не «что изучить», а «какую одну гипотезу проверить деньгами»: каталог способов — набор гипотез, а не статистика; чужие кейсы — это выжившие.';
-        out.bullets.push('Правило месяца: вопрос «есть ли спрос на X у Y по цене Z?» → один оффер → 10 попыток → один замер.');
+        out.title = 'Ваш фокус: прикладные AI-продукты и услуги';
+        out.main = 'Здесь решает не «что изучить», а «какую одну гипотезу проверить делом»: выберите одного клиента и одно предложение, сделайте 10 попыток контакта и посмотрите на реакцию.';
+        out.bullets.push('Один вопрос «есть ли спрос на X у Y по цене Z?» → одно предложение → 10 попыток → один замер.');
         if (stack) out.bullets.push(stack);
         out.earn = earnRecs(ans);
       } else if (f === 'sciencepub') {
-        out.title = 'Ставка: наука и медицина — тексты и разборы';
-        out.main = 'У вас уже есть материал (заметки, разборы, источники). Публикация — рычаг S6: она учит вас и дистрибутирует вас, а знание неконкурентно.';
-        out.bullets.push('Минимальный шаг: один публичный текст в месяц по своему вопросу (разбор, конспект, эксперимент).');
+        out.title = 'Ваш фокус: наука и медицина — тексты и разборы';
+        out.main = 'У вас уже есть материал: заметки, разборы, источники. Один публичный текст в месяц по вашему вопросу помогает и разобраться, и найти людей.';
+        out.bullets.push('Минимальный шаг: один публичный текст в месяц — разбор, конспект или эксперимент.');
         if (stack) out.bullets.push(stack);
       } else {
-        out.title = 'Поле пока не выбрано — вот алгоритм выбора';
-        out.main = 'Направление выбирают не по «что нравится», а по формуле из разбора «Рычаги» §5: безразрешительность × компаундинг × потолок × совпадение с активами × скорость обратной связи × долговечность ÷ стоимость входа.';
-        out.bullets.push('Возьмите 2–3 кандидата и оцените каждый 0–3 по шести критериям; берите то, у чего ≥ 5/6 сильных баллов.');
-        out.bullets.push('Портфель: 70% — эксплуатация, 20% — широкие рычаги, 10% — эксперименты; не более 2 новых рычагов одновременно.');
+        out.title = 'Поле пока не выбрано — это нормально';
+        out.main = 'Не нужно сразу выбирать профессию или нишу. Начните с одного маленького эксперимента: выберите вопрос, на который хотите получить ответ в ближайшее время, и проверьте его на практике. Направление станет понятнее по обратной связи.';
+        out.bullets.push('Сравните 2–3 варианта, которые вам интересны, по простым критериям: что уже умеете, что можно попробовать за неделю, где есть люди, которые дадут обратную связь.');
+        out.bullets.push('Не пытайтесь делать всё сразу: один вопрос → один небольшой результат → вывод.');
         if (stack) out.bullets.push(stack);
-        out.bullets.push('Сомневаетесь — берите то, что совпадает с активами: код, предметная экспертиза, заметки.');
+        out.bullets.push('Если сомневаетесь — начните с того, что совпадает с вашими активами: код, предметная экспертиза, заметки.');
       }
     } else if (s === 'project') {
       var bn = {
@@ -1597,35 +1598,37 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     }
     var res = computeProfile(ans);
     var v = anketaVerdict(ans, res);
-    var max = res.top.length ? res.top[0].score : 1;
-    var h = '<div class="card result verdict" style="margin-bottom:18px"><h2 style="margin-top:0">Ваш разбор: чем заниматься</h2>' +
+    var top = res.top || [];
+    var first = top.length ? DATA.levers[top[0].id] : null;
+    var h = '<div class="card result verdict" style="margin-bottom:18px"><h2 style="margin-top:0">Коротко: что делать дальше</h2>' +
       '<p class="vtitle"><b>' + esc(v.title) + '</b></p>' +
-      '<p class="vmain">' + esc(v.main) + '</p>' +
-      (v.bullets.length ? '<ul class="vlist">' + v.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' : '');
+      '<p class="vmain">' + esc(v.main) + '</p>';
+    if (first) {
+      h += '<div class="nextstep"><div class="small muted">Первый шаг на этой неделе</div>' +
+        '<b>' + esc(first.name) + '</b><p style="margin:4px 0 0">' + esc(first.minStep) + '</p></div>';
+    }
+    if (v.bullets.length) {
+      h += '<ul class="vlist">' + v.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>';
+    }
     if (v.earn.length) {
       h += '<h3>Кандидаты из атласа заработка</h3><ul class="earnrecs">' + v.earn.map(function (e) {
         return '<li><b>' + esc(e.name) + '</b> — ' + esc(e.what) + ' <span class="muted small">(' + esc(e.kind) + ', первые деньги: ' + esc(e.speed) + ')</span></li>';
       }).join('') + '</ul>';
     }
     h += '</div>';
-    h += '<div class="card result" style="margin-bottom:18px"><h2 style="margin-top:0">Три ставки на 90 дней</h2>';
-    if (res.top.length) {
-      h += '<ol class="toplist">' + res.top.slice(0, 3).map(function (t) {
+    h += '<div class="card result" style="margin-bottom:18px"><h2 style="margin-top:0">На что смотреть в первую очередь</h2>' +
+      '<p class="sub" style="margin-top:0">Это не обязательные цели, а три направления, которые лучше всего совпали с вашими ответами. Достаточно начать с первого.</p>';
+    if (top.length) {
+      h += '<ol class="toplist">' + top.slice(0, 3).map(function (t) {
         var L = DATA.levers[t.id];
-        return '<li><div class="tl-head"><span class="badge ' + L.tier + '">' + L.tier + '</span><b>' + esc(L.name) + '</b>' +
-          '<span class="scorebar"><i style="width:' + Math.max(8, Math.round(100 * t.score / max)) + '%"></i></span>' +
-          '<span class="pts">' + t.score + '</span></div>' +
+        return '<li><b>' + esc(L.name) + '</b>' +
           '<p class="tl-one">' + esc(L.one) + '</p>' +
-          '<p class="tl-reason">почему: ' + (t.reasons.length ? t.reasons.map(esc).join(' · ') : '—') + '</p></li>';
+          '<p class="tl-reason">Почему: лучше всего совпадает с вашими ответами и сильными сторонами.</p></li>';
       }).join('') + '</ol>';
     } else {
-      h += '<p class="muted">Недостаточно ответов, чтобы построить ставки.</p>';
+      h += '<p class="muted">Недостаточно ответов, чтобы подобрать направления.</p>';
     }
     if (res.warns.length) h += '<div class="warnbox">' + res.warns.map(esc).join('<br>') + '</div>';
-    h += '<h3>Шаги на 7 дней</h3><ul class="steps">' + res.top.slice(0, 3).map(function (t) {
-      var L = DATA.levers[t.id];
-      return '<li><b>' + esc(L.name) + ':</b> ' + esc(L.minStep) + '</li>';
-    }).join('') + '</ul>';
     var answered = DATA.questions.filter(function (q) { return qVisible(q, ans) && ans[q.id] !== undefined && ans[q.id] !== '' && q.basis; });
     if (answered.length) {
       h += '<details class="basissrc"><summary>На чём основаны вопросы (' + answered.length + ')</summary><ul>' + answered.map(function (q) {
@@ -1636,9 +1639,9 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     }
     if (state.free) h += '<p class="note">Ваш вопрос: «' + esc(state.free) + '» — держите его в «Библиотека → Методы → Триаж».</p>';
     h += '<div class="row">' +
-      '<button class="btn sm" onclick="APP.go(\'decisions\')">К решениям →</button>' +
-      '<button class="btn sm" onclick="APP.go(\'plan\')">К плану →</button>' +
-      '<button class="btn sm ghost" onclick="APP.startWizard(true)">Изменить ответы по шагам</button>' +
+      '<button class="btn sm" onclick="APP.go(\'decisions\')">Записать первый шаг →</button>' +
+      '<button class="btn sm" onclick="APP.go(\'plan\')">Открыть план →</button>' +
+      '<button class="btn sm ghost" onclick="APP.startWizard(true)">Изменить ответы</button>' +
       '<button class="btn sm ghost" onclick="APP.clearAnketa()">Пройти заново</button></div></div>';
     return h;
   }
