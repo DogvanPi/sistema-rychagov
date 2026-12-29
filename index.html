@@ -368,6 +368,14 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 .selfrow>b{font-size:14px}
 .selfseg{display:flex;flex-wrap:wrap;gap:4px}
 .selfseg .segbtn{flex:1 1 auto;min-height:36px}
+
+/* тест 3.3: карточки-варианты старта */
+.pickcard{display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink);margin-bottom:8px}
+.pickcard:hover{border-color:var(--accent)}
+.pickcard b{font-size:15.5px;line-height:1.3}
+.pc-why{font-size:12.5px;color:var(--muted);line-height:1.35}
+.pickcard.on{border-color:var(--accent);background:var(--accentbg)}
+.pickcard.on .pc-why{color:var(--accent2)}
 </style>
 </head>
 <body>
@@ -1301,6 +1309,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   if (typeof state.wizStep !== 'number') state.wizStep = 0;
   if (!state.subs || typeof state.subs !== 'object') state.subs = {};
   if (typeof state.demo !== 'boolean') state.demo = false;
+  if (typeof state.pick !== 'string') state.pick = '';
   if (typeof state.onboardDone !== 'boolean') state.onboardDone = false;
   /* Анкета v2 (разбор «чем заниматься»): старые ответы несовместимы — сбрасываем один раз. */
   if (state.anketaVer !== ANKETA_VER) {
@@ -1711,7 +1720,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         ? 'Уточнение: ещё несколько вопросов — ответы уточнят вердикт и черновик решения. Всё можно пропустить.'
         : 'Тест подстраивается под вашу ситуацию: 4 коротких вопроса и мини-чек «что уже работает». В конце — вердикт, три рычага и черновик первого решения.') + '</p>' +
       '<p class="sub howto"><b>Как выбирать:</b> отмечайте то, что остаётся за вами — понимание, проверка, ответственность; ИИ здесь усилитель, а не автор решений. Под вопросом — основание.</p>' +
-      '<details class="qbasis"><summary>Как устроен тест</summary><span>5–7 коротких вопросов (включая «чего не хватает прямо сейчас») → мини-чек 7 рычагов Tier S → ответ: один первый шаг, план «неделя → месяц → квартал» и черновик решения с проверкой. У каждого варианта ответа есть вес к рычагам из разбора «На что стоит тратить время»; мини-чек поднимает слабые рычаги.</span></details>' +
+      '<details class="qbasis"><summary>Как устроен тест</summary><span>5–7 коротких вопросов → мини-чек 7 рычагов → расклад по вашим ответам и несколько вариантов старта: вы выбираете один и получаете шаг на неделю, черновик решения с проверкой и «чего не делать». Варианты собраны из ваших ответов по разбору «На что стоит тратить время»; мини-чек поднимает слабые рычаги.</span></details>' +
       '<div class="wizbar"><div class="progress"><i style="width:' + Math.round(100 * idx / (total + 1)) + '%"></i></div>' +
       '<span class="small muted">' + (idx < total ? (deep ? 'Уточнение · шаг ' : 'Шаг ') + (idx + 1) + (draft.situation ? ' из ' + (total + 1) : '') : 'Финиш') + '</span></div>';
     if (idx >= total) {
@@ -1845,152 +1854,124 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var arr = Array.isArray(v) ? v : (v ? [v] : []);
     return arr.filter(function (x) { return SPHERE_INFO[x]; });
   }
-  function testDecisionDraft(ans, res, v) {
-    var d = { title: '', question: '', artifact: '' };
-    var s = ans.situation || '';
-    var dfc = ans.deficit || '';
-    var sp = ansSpheres(ans)[0] || '';
-    var spn = sp ? ' — сфера «' + SPHERE_INFO[sp].name + '»' : '';
-    if (s === 'income') {
-      if (ans.proof === 'paid') { d.title = 'Повторить продажу ещё трём клиентам'; d.question = 'Повторится ли оплата и по какой цене?'; d.artifact = '3 разговора → ≥2 оплаты по той же цене'; }
-      else if (ans.proof === 'freelance') { d.title = 'Упаковать услугу в продукт'; d.question = 'Продастся ли продукт без моего времени хотя бы один раз за месяц?'; d.artifact = 'Оффер или шаблон + 1 продажа'; }
-      else if (ans.proof === 'asked') { d.title = 'Предложить цену и попросить оплату'; d.question = 'Заплатят ли по названной цене хотя бы 1 из 5?'; d.artifact = 'Оффер с ценой + 10 сообщений → ≥1 оплата или предзаказ'; }
-      else { d.title = 'Проверить спрос: оффер + 10 сообщений'; d.question = 'Заплатят ли 1–2 человека из 10 по цене X?'; d.artifact = 'Оффер + 10 сообщений → ≥1 оплата или 2 «да с ценой»'; }
-    } else if (s === 'energy' || dfc === 'energy') {
-      d.title = 'Две недели только база: сон 7–8 часов и движение';
-      d.question = 'Прибавится ли энергии за 14 дней, если держать сон 7–8 часов?';
-      d.artifact = 'Дневник сна 14 дней + 3 прогулки или тренировки в неделю';
-    } else if (dfc === 'money') {
-      d.title = 'Проверить, за что платят' + spn;
-      d.question = 'Заплатят ли 1–2 человека из 10 по цене X?';
-      d.artifact = 'Оффер + 10 сообщений → ≥1 оплата или 2 «да с ценой»';
-    } else if (dfc === 'knowledge') {
-      d.title = 'Учиться с проверкой' + spn;
-      d.question = 'Смогу ли применить изученное в деле за 30 дней?';
-      d.artifact = '4 конспекта по памяти + 1 применённый шаг';
-    } else if (dfc === 'time') {
-      d.title = 'Автоматизировать одну рутину' + spn;
-      d.question = 'Освободит ли это хотя бы 3 часа в неделю?';
-      d.artifact = 'Работающий скрипт или шаблон + замер: ≥3 ч в неделю';
-    } else if (dfc === 'people') {
-      d.title = 'Выйти к людям: 5 разговоров' + spn;
-      d.question = 'Ответят ли 3 из 5 и дадут ли полезный ответ или заявку?';
-      d.artifact = '5 разговоров → 3 ответа и 1 предложение';
-    } else if (dfc === 'clarity') {
-      d.title = 'Сформулировать вопрос, результат и срок' + spn;
-      d.question = 'Смогу ли через 30 дней показать результат, который отвечает на вопрос?';
-      d.artifact = 'Одна запись: вопрос, результат, срок проверки';
-    } else if (dfc === 'attention') {
-      d.title = 'Один глубокий блок 60–90 минут в день' + spn;
-      d.question = 'Сколько блоков получится за 30 дней и что будет сделано?';
-      d.artifact = '20 блоков без телефона + 1 результат';
-    } else if (s === 'learn') {
-      d.title = 'Связать учёбу с одним решением'; d.question = 'Какое моё решение изменится от того, что я учу?'; d.artifact = 'Заметка-вывод + один применённый шаг';
-    } else {
-      d.title = 'Проверить одно направление экспериментом' + spn;
-      d.question = 'Что должно получиться за 30 дней, чтобы я продолжил?';
-      d.artifact = 'Один артефакт: прототип, разбор или заметка-вывод';
-    }
-    return d;
+  function optShort(qid, oid) {
+    var q = DATA.questions.filter(function (x) { return x.id === qid; })[0];
+    if (!q) return '';
+    var o = q.options.filter(function (x) { return x.id === oid; })[0];
+    return o ? (o.wlab || o.label) : '';
   }
-  function testNoList(ans) {
-    var s = ans.situation || '';
+  function weakBaseOf(ans) {
+    return ['S1', 'S2'].filter(function (id) { var sv = ans.self && typeof ans.self[id] === 'number' ? ans.self[id] : null; return sv !== null && sv <= 1; });
+  }
+  var DEF_OPT = {
+    money: { title: 'Проверить, за что платят', why: 'вы отметили: не хватает денег — спрос проверяется оплатой, а не догадками' },
+    knowledge: { title: 'Обучение с проверкой', why: 'вы отметили: не хватает знаний и навыка — чтение без применения почти ничего не даёт' },
+    time: { title: 'Освободить часы от рутины', why: 'вы отметили: не хватает времени — новым усилиям некуда вложиться, пока всё держится на рутине' },
+    energy: { title: 'Вернуть сон и энергию', why: 'вы отметили: не хватает сил — при недосыпе остальные рычаги работают хуже' },
+    people: { title: 'Завести полезные контакты', why: 'вы отметили: не хватает людей и связей — возможности приходят через людей' },
+    clarity: { title: 'Назвать вопрос, результат и срок', why: 'вы отметили: не хватает ясности — без одной цели усилия уходят в сторону' },
+    attention: { title: 'Работать одним блоком', why: 'вы отметили: не хватает внимания — один блок без телефона даёт больше, чем день «всё сразу»' }
+  };
+  var DEF_DRAFT = {
+    money: ['Проверка спроса: оффер + 10 сообщений', 'Заплатят ли 1–2 человека из 10 по цене X?', 'Оффер + 10 сообщений → ≥1 оплата или 2 «да с ценой»'],
+    knowledge: ['Учебный цикл: 4 конспекта + 1 применение', 'Смогу ли применить изученное в деле за 30 дней?', '4 конспекта по памяти + 1 применённый шаг'],
+    time: ['Автоматизация одной рутины', 'Освободит ли это хотя бы 3 часа в неделю?', 'Скрипт или шаблон + замер: ≥3 ч в неделю'],
+    energy: ['Две недели базы: сон 7–8 часов', 'Прибавится ли энергии за 14 дней?', 'Дневник сна 14 дней + 3 прогулки или тренировки в неделю'],
+    people: ['Пять разговоров о деле', 'Ответят ли 3 из 5 и дадут ли полезный ответ или заявку?', '5 разговоров → 3 ответа и 1 предложение'],
+    clarity: ['Один вопрос, один результат, срок', 'Смогу ли через 30 дней показать результат, отвечающий на вопрос?', 'Одна запись: вопрос, результат, срок'],
+    attention: ['20 глубоких блоков без телефона', 'Сколько блоков получится за 30 дней и что будет сделано?', '20 блоков без телефона + 1 результат']
+  };
+  function draftOf(t) { return { title: t[0], question: t[1], artifact: t[2] }; }
+  function leverStep(id, title) {
+    var L = DATA.levers[id];
+    if (!L) return null;
+    return { lever: id, title: title || plainLeverName(id, L.name), text: L.minStep };
+  }
+  function startOptions(ans, res) {
+    var top = (res && res.top) || [];
     var dfc = ans.deficit || '';
+    var wb = weakBaseOf(ans);
+    var assets = Array.isArray(ans.assets) ? ans.assets : [];
     var list = [];
-    if (s === 'clarity') list.push('Выбирать «навсегда» и брать все сферы сразу: одна сфера — один эксперимент.');
-    else if (s === 'project') list.push('Начинать новое, пока не снято узкое место.');
-    else if (s === 'income') list.push('Учиться ещё до проверки спроса: сначала оффер и 10 сообщений.');
-    else if (s === 'learn') list.push('Бесконечные курсы и книги вместо действия: учение без решения — продуктивная прокрастинация.');
-    else if (s === 'energy') list.push('Героически работать на недосыпе: остальные рычаги дисконтируются.');
-    if (dfc === 'knowledge' || s === 'learn') list.push('Читать больше, чем применять: один источник — один шаг.');
-    if (dfc === 'money' && s !== 'income') list.push('Учиться до проверки спроса: сначала оффер и 10 сообщений.');
-    if (dfc === 'time') list.push('Браться за новые задачи, не освободив время от рутины.');
-    if (dfc === 'attention') list.push('Добавлять дела: сначала один блок 60–90 минут без телефона.');
-    if (dfc === 'people') list.push('Ждать, что люди появятся сами: связи — это действия.');
-    if (dfc === 'energy' && s !== 'energy') list.push('Добавлять привычки сверх лимита: не больше двух за раз.');
-    if (dfc === 'clarity') list.push('Оптимизировать параметры, не назвав цель.');
+    if (wb.length || ans.situation === 'energy') {
+      var bNames = wb.map(function (id) { return DATA.levers[id].name.toLowerCase(); }).join(' и ');
+      list.push({ id: 'base', title: 'Наладить сон и внимание',
+        why: wb.length ? ('мини-чек: ' + bNames + ' ниже нормы — пока это так, остальное работает хуже') : 'вы выбрали: сон и энергия просели — это база всех остальных рычагов',
+        week: leverStep(wb.length ? wb[0] : 'S1'), draft: draftOf(DEF_DRAFT.energy) });
+    }
+    if (DEF_OPT[dfc] && DEFICIT[dfc] && !(wb.length > 0 && dfc === 'energy')) {
+      list.push({ id: 'deficit', title: DEF_OPT[dfc].title, why: DEF_OPT[dfc].why, week: leverStep(DEFICIT[dfc].lever), draft: draftOf(DEF_DRAFT[dfc]) });
+    }
+    if (assets.indexOf('code') !== -1) {
+      list.push({ id: 'agents', title: 'Сделать это с агентами', why: 'вы отметили актив: ' + optShort('assets', 'code') + ' — это готовый рычаг',
+        week: leverStep('S5'), draft: draftOf(['Задача, которую делает агент', 'Сколько часов это освободит за месяц?', 'Работающий скрипт или агент + замер: ≥3 ч в неделю']) });
+    }
+    if (ans.drive === 'explore') {
+      list.push({ id: 'explore', title: 'Быстрая проба: неделя на вопрос', why: 'вы ответили: «' + optShort('drive', 'explore') + '» — короткие пробы подходят больше долгих проектов',
+        week: { lever: '', title: 'Одна неделя — один вопрос', text: 'Выберите один вопрос, на который можно ответить за неделю: один первоисточник или одна проба → короткий вывод «беру / не беру» и следующий шаг.' },
+        draft: draftOf(['Одна неделя, один вопрос', 'Хватит ли недели, чтобы решить: продолжаю или нет?', 'Запись: вопрос → вывод → следующее решение']) });
+    }
+    if (!list.length) {
+      var tl = top.length ? top[0].id : 'S4';
+      list.push({ id: 'default', title: 'Проверить одно направление', why: 'больше всего совпадений с этим рычагом по вашим ответам', week: leverStep(tl),
+        draft: draftOf(['Проверить одно направление', 'Что должно получиться за 30 дней, чтобы я продолжил?', 'Один артефакт: прототип, разбор или заметка-вывод']) });
+    }
+    return list;
+  }
+  function pickedStart(ans, res) {
+    var opts = startOptions(ans, res);
+    var pick = state.pick || '';
+    for (var i = 0; i < opts.length; i++) if (opts[i].id === pick) return { opt: opts[i], options: opts, picked: true };
+    return { opt: opts[0] || null, options: opts, picked: false };
+  }
+  function noList(ans, chosen) {
+    var id = chosen ? chosen.id : '';
+    var map = {
+      deficit: {
+        money: ['Учиться ещё до проверки спроса: сначала оффер и 10 сообщений.'],
+        knowledge: ['Читать больше, чем применять: один источник — один шаг.'],
+        time: ['Браться за новые задачи, не освободив время от рутины.'],
+        energy: ['Работать на недосыпе: остальные рычаги дисконтируются.'],
+        people: ['Ждать, что люди появятся сами: связи — это действия.'],
+        clarity: ['Оптимизировать параметры, не назвав цель.'],
+        attention: ['Добавлять дела: сначала один блок 60–90 минут без телефона.']
+      }[ans.deficit || ''] || [],
+      base: ['Работать на недосыпе: остальные рычаги дисконтируются.', 'Добавлять привычки сверх лимита: не больше двух за раз.'],
+      agents: ['Строить агента ради агента: только под одну конкретную рутину.'],
+      explore: ['Начинать большой проект до пробы: сначала одна неделя — один вопрос.', 'Копить материалы без вывода: неделя заканчивается решением «беру / не беру».'],
+      default: ['Собирать материалы ради материалов: один вопрос — один результат.']
+    };
+    var list = (map[id] || []).slice(0, 2);
     list.push('Включать больше двух новых рычагов за раз.');
     return list.slice(0, 3);
   }
-  function anketaVerdict(ans, res, top) {
-    var s = ans.situation || '';
-    var dfc = ans.deficit || '';
-    top = top || [];
-    var out = { title: '', main: '', bullets: [], earn: [], spheres: [], week: null, month: '', quarter: '', why: '' };
-    var tal = talentLabels(ans);
+  function quarterLever(chosen, top) {
+    var core = [chosen.week ? chosen.week.lever : '', top[0] ? top[0].id : '', top[1] ? top[1].id : ''];
+    for (var i = 0; i < top.length; i++) if (core.indexOf(top[i].id) === -1) return top[i];
+    return null;
+  }
+  function mirrorRows(ans) {
+    var rows = [];
     var sps = ansSpheres(ans);
-    out.spheres = sps;
-    var weakBase = ['S1', 'S2'].filter(function (id) { var sv = ans.self && typeof ans.self[id] === 'number' ? ans.self[id] : null; return sv !== null && sv <= 1; });
-    var baseFirst = weakBase.length > 0 || s === 'energy' || dfc === 'energy';
-    var D = DEFICIT[dfc] || null;
-    var weekLever = '';
-    if (baseFirst) {
-      weekLever = weakBase.length ? weakBase[0] : 'S1';
-      out.title = DEFICIT.energy.title;
-      out.main = (dfc && dfc !== 'energy' && s !== 'energy' && D ? 'Вы отметили дефицит — ' + D.label + ', но сон и внимание сейчас в дефиците сильнее: пока они не в норме, остальное работает хуже. ' : '') + DEFICIT.energy.main;
-    } else if (D) {
-      weekLever = D.lever;
-      out.title = D.title;
-      var addon = '';
-      if (s === 'project') {
-        addon = {
-          goal: 'В деле сильнее всего тормозит отсутствие цели на месяц: сформулируйте один результат к дате.',
-          result: 'В деле много действий, но не видно результата: заведите один измеримый результат на месяц.',
-          skill: 'В деле не хватает навыка: один первоисточник в неделю и сразу применение.',
-          dist: 'О деле никто не знает: один публичный текст о деле в месяц.',
-          routine: 'Всё держится на вас: одна рутина — долой или в автоматизацию.',
-          money: 'На развитие не хватает денег: один оффер и 10 сообщений важнее десяти часов доделок.',
-          energy: 'В деле не хватает сил: сначала сон и движение.'
-        }[ans.bottleneck || ''] || '';
-      } else if (s === 'income') {
-        addon = { none: 'Спрос ещё не проверен деньгами: сначала оффер и 10 сообщений, а не продукт.',
-          asked: '«Интересно» — ещё не спрос: следующий шаг — назвать цену и попросить оплату.',
-          paid: 'Первая продажа — сигнал: теперь важна повторяемость — упаковка, канал, чек.',
-          freelance: 'Фриланс — время за деньги: доход растёт только с часами, поэтому упаковывайте услугу в продукт.' }[ans.proof || ''] || '';
-      } else if (s === 'learn') {
-        addon = ans.decision_link === 'self'
-          ? 'Учение без конкретного решения — продуктивная прокрастинация: выберите одно решение на месяц, под него и учитесь.'
-          : 'Прочитанное закрепляют проверка по памяти и возвращение к материалу через время — и решение, которое от этого меняется.';
-      }
-      out.main = D.main + (addon ? ' ' + addon : '');
-    } else {
-      weekLever = top.length ? top[0].id : '';
-      var fb = {
-        clarity: ['Что делать дальше', 'Выберите одну сферу и проверьте её экспериментом за 30 дней.'],
-        project: ['Что делать дальше', 'Назовите одно узкое место дела — без этого любые усилия уходят в сторону.'],
-        income: ['Сначала проверка спроса', 'Оффер и 10 сообщений важнее продукта: спрос проверяется деньгами.'],
-        learn: ['Связать учёбу с делом', 'Просто читать мало: знания закрепляют проверка по памяти и применение.'],
-        other: ['Что делать дальше', 'Выберите один вопрос и один результат к сроку.']
-      }[s] || ['Что делать дальше', 'Выберите один вопрос и один результат к сроку.'];
-      out.title = fb[0]; out.main = fb[1];
+    if (sps.length) rows.push(['Сферы', sps.map(function (id) { return SPHERE_INFO[id].name; }).join(' · ')]);
+    var dfc = ans.deficit || '';
+    if (dfc && DEFICIT[dfc]) rows.push(['Дефицит', optShort('deficit', dfc) + ' → рычаг: ' + plainLeverName(DEFICIT[dfc].lever, DATA.levers[DEFICIT[dfc].lever].name).toLowerCase()]);
+    var assets = Array.isArray(ans.assets) ? ans.assets.slice(0, 4) : [];
+    if (assets.length) rows.push(['Опора', assets.map(function (id) { return optShort('assets', id); }).join(' · ')]);
+    var tal = talentLabels(ans);
+    if (tal.length) rows.push(['Сильные сочетания', tal.join(' × ')]);
+    if (ans.drive) rows.push(['Мотивация', optShort('drive', ans.drive)]);
+    if (ans.self) {
+      var wb = weakBaseOf(ans);
+      rows.push(['База (мини-чек)', wb.length ? 'ниже нормы: ' + wb.map(function (id) { return DATA.levers[id].name.toLowerCase(); }).join(', ') : 'сон и внимание в порядке']);
     }
-    var stack = tal.length ? 'Ваша комбинация: ' + tal.join(' × ') + ' — talent stack, осознанно его комплектуйте.' : '';
-    if (stack) out.bullets.push(stack);
-    if (s === 'income' && ans.pay === 'later') out.bullets.push('Горизонт 3+ месяца: можно строить продукт или актив, а не только разовые услуги.');
-    if (s === 'income' && ans.pay === 'days') out.bullets.push('Деньги нужны быстро: первые продажи — через услуги и каналы, где уже есть люди.');
-    if (s === 'project' && ans.milestone === 'public') out.bullets.push('На выходе публикация: срок важнее идеального черновика.');
-    if (s === 'project' && ans.milestone === 'money') out.bullets.push('Цель — первые деньги: главный рычаг — дистрибуция и продажи.');
-
-    var Lw = weekLever ? DATA.levers[weekLever] : null;
-    if (Lw) out.week = { lever: weekLever, title: plainLeverName(weekLever, Lw.name), text: Lw.minStep };
-
-    var core = [weekLever, top[0] ? top[0].id : '', top[1] ? top[1].id : ''];
-    var exp = null;
-    for (var k = 0; k < top.length; k++) { if (core.indexOf(top[k].id) === -1) { exp = top[k]; break; } }
-    out.quarter = exp
-      ? plainLeverName(exp.id, DATA.levers[exp.id].name) + ' — ' + DATA.levers[exp.id].minStep
-      : 'повторять недельный шаг и раз в месяц сверять отдачу: что изменилось в цифрах.';
-
-    var why = [];
-    if (dfc && DEFICIT[dfc]) why.push('Вы отметили: «' + String(optLabel('deficit', dfc)).toLowerCase() + '» → первый рычаг: ' + (Lw ? plainLeverName(weekLever, Lw.name) : weekLever) + '.');
-    if (weakBase.length) why.push('Мини-чек: сон/внимание ниже нормы → сначала база.');
-    if (top.length && top[0].reasons && top[0].reasons.length) why.push('Совпало с ответами: ' + top[0].reasons.slice(0, 3).join('; ') + '.');
-    out.why = why.join(' ');
-
-    out.decision = testDecisionDraft(ans, res, out);
-    out.no = testNoList(ans);
-    out.month = out.decision.artifact || '';
-    return out;
+    return rows;
+  }
+  function anketaVerdict(ans, res) {
+    var ps = pickedStart(ans, res);
+    var o = ps.opt;
+    if (!o) return { title: '', main: '', bullets: [], earn: [], decision: {}, no: [] };
+    return { title: o.title, main: o.why, bullets: [], earn: [], decision: o.draft, no: noList(ans, o), opt: o, options: ps.options, picked: ps.picked };
   }
 
   var PLAIN_LEVER = {
@@ -2029,62 +2010,69 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       return renderWizard(state.wiz);
     }
     var res = computeProfile(ans);
-    var v = anketaVerdict(ans, res, res.top || []);
     var top = res.top || [];
-    var dr = v.decision || {};
-    var sps = v.spheres || [];
+    var opts = startOptions(ans, res);
+    var chosen = null;
+    for (var i = 0; i < opts.length; i++) if (opts[i].id === (state.pick || '')) chosen = opts[i];
+    if (!chosen && state.pick) state.pick = '';
+    var sps = ansSpheres(ans);
     var deepLeft = visibleQuestions(ans, true).filter(function (q) { return ans[q.id] === undefined || ans[q.id] === ''; }).length;
-    var h = '<div class="card result verdict" style="margin-bottom:14px"><h2 style="margin-top:0">Коротко: что делать дальше</h2>' +
-      '<p class="vtitle"><b>' + esc(v.title) + '</b></p>' +
-      '<p class="vmain">' + esc(v.main) + '</p>';
-    if (sps.length) {
-      h += '<p class="small muted"><b>Ваши сферы:</b> ' + esc(sps.map(function (id) { return SPHERE_INFO[id].name; }).join(' · ')) + '</p>';
-    }
-    if (v.bullets.length) {
-      h += '<ul class="vlist">' + v.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>';
-    }
-    h += '<div class="row" style="margin-top:10px">' +
-      (deepLeft ? '<button class="btn sm" onclick="APP.testDeepen()">Уточнить ответы (+' + deepLeft + ')</button>' : '') +
-      '<button class="btn sm ghost" onclick="APP.startWizard(true)">Изменить ответы</button>' +
-      '<button class="btn sm ghost" onclick="APP.clearAnketa()">Пройти заново</button></div></div>';
+    var rows = mirrorRows(ans);
 
-    if (v.week) {
-      h += '<div class="card" style="margin-bottom:14px"><h2 style="margin-top:0">План: неделя → месяц → квартал</h2>' +
-        '<div class="nextstep"><div class="small muted">Эта неделя</div><b>' + esc(v.week.title) + '</b><p style="margin:4px 0 0">' + esc(v.week.text) + '</p></div>';
+    var h = '<div class="card result" style="margin-bottom:14px"><h2 style="margin-top:0">Что говорят ваши ответы</h2>' +
+      '<dl class="dc-fields">' + rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' +
+      '<p class="note">Это не оценка, а расклад: с чем вы пришли. Что взять первым — выбор за вами.</p></div>';
+
+    h += '<div class="card" style="margin-bottom:14px"><h2 style="margin-top:0">С чего можно начать</h2>' +
+      '<p class="sub" style="margin-top:0">Каждый вариант опирается на ваши ответы. Нажмите один — ниже появится шаг на неделю, черновик решения и чего не делать.</p>' +
+      opts.map(function (o) {
+        var on = chosen && chosen.id === o.id;
+        return '<button class="pickcard' + (on ? ' on' : '') + '" onclick="APP.pickStart(\'' + o.id + '\')">' +
+          '<b>' + esc(o.title) + '</b><span class="pc-why">почему: ' + esc(o.why) + '</span></button>';
+      }).join('') + '</div>';
+
+    if (!chosen) {
+      h += '<p class="note" style="margin-bottom:14px">Пока ничего не выбрано — нажмите на вариант, и он раскроется здесь.</p>';
+    }
+
+    if (chosen) {
+      h += '<div class="card result" style="margin-bottom:14px"><h2 style="margin-top:0">Ваш выбор: ' + esc(chosen.title) + '</h2>' +
+        '<div class="nextstep"><div class="small muted">Эта неделя</div><b>' + esc(chosen.week.title) + '</b><p style="margin:4px 0 0">' + esc(chosen.week.text) + '</p></div>';
       if (sps.length) {
-        h += '<p class="small" style="margin:12px 0 4px"><b>Где применить:</b> ' + (sps.length > 1 ? 'сфер несколько — на этой неделе начните с одной, что ближе к вашим активам; остальные по очереди, одна сфера = один результат в месяц.' : '') + '</p>' +
+        h += '<p class="small" style="margin:12px 0 4px"><b>Где применить:</b> ' + (sps.length > 1 ? 'вы выбрали несколько сфер — возьмите одну, что ближе; остальные по очереди, одна сфера = один результат в месяц.' : '') + '</p>' +
           '<ul class="ulist small">' + sps.map(function (id) { return '<li><b>' + esc(SPHERE_INFO[id].name) + '</b> — ' + esc(SPHERE_INFO[id].step) + '</li>'; }).join('') + '</ul>';
       }
-      h += '<p class="small" style="margin-top:10px"><b>Месяц:</b> ' + esc(v.month) + '</p>' +
-        '<p class="small"><b>Квартал:</b> ' + esc(v.quarter) + '</p>' +
-        '<p class="note">Новых рычагов — не больше двух за раз; один квартал = один новый рычаг и замер отдачи раз в месяц.</p></div>';
+      var ql = quarterLever(chosen, top);
+      if (ql) h += '<p class="small" style="margin-top:10px"><b>Когда неделя получится — дальше:</b> ' + esc(plainLeverName(ql.id, DATA.levers[ql.id].name)) + ' — ' + esc(DATA.levers[ql.id].minStep) + '</p>';
+      h += '</div>';
+
+      var dr = chosen.draft || {};
+      if (dr.title) {
+        h += '<div class="card result" style="margin-bottom:14px"><h2 style="margin-top:0">Первое решение — черновик</h2>' +
+          '<dl class="dc-fields"><dt>Решение</dt><dd>' + esc(dr.title) + '</dd>' +
+          '<dt>Вопрос</dt><dd>' + esc(dr.question || '') + '</dd>' +
+          '<dt>Результат к сроку</dt><dd>' + esc(dr.artifact || '') + '</dd>' +
+          '<dt>Срок проверки</dt><dd>через 30 дней</dd></dl>' +
+          '<div class="row"><button class="btn primary" onclick="APP.testToDecision()">Записать решением →</button>' +
+          '<button class="btn sm ghost" onclick="APP.openSub(\'decision\',\'questions\')">К решениям</button></div>' +
+          '<p class="note">«Записать решением» создаст его в разделе «Решение» — там можно изменить или отложить.</p></div>';
+      }
+      var no = noList(ans, chosen);
+      if (no.length) {
+        h += '<div class="card" style="margin-bottom:14px"><b>Чего не делать</b><ul class="ulist small">' + no.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+      }
     }
 
-    if (dr.title) {
-      h += '<div class="card result" style="margin-bottom:14px"><h2 style="margin-top:0">Первое решение — черновик</h2>' +
-        '<dl class="dc-fields"><dt>Решение</dt><dd>' + esc(dr.title) + '</dd>' +
-        '<dt>Вопрос</dt><dd>' + esc(dr.question || '') + '</dd>' +
-        '<dt>Результат к сроку</dt><dd>' + esc(dr.artifact || '') + '</dd>' +
-        '<dt>Срок проверки</dt><dd>через 30 дней</dd></dl>' +
-        '<div class="row"><button class="btn primary" onclick="APP.testToDecision()">Записать решением →</button>' +
-        '<button class="btn sm ghost" onclick="APP.openSub(\'decision\',\'questions\')">К решениям</button></div>' +
-        '<p class="note">«Записать решением» создаст его в разделе «Решение» — там можно изменить или отложить.</p></div>';
-    }
-    if (v.no && v.no.length) {
-      h += '<div class="card" style="margin-bottom:14px"><b>Чего не делать</b><ul class="ulist small">' + v.no.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
-    }
-
-    h += '<details class="basissrc" style="margin-bottom:14px"><summary>Почему такой ответ</summary>';
-    if (v.why) h += '<p class="small">' + esc(v.why) + '</p>';
+    h += '<details class="basissrc" style="margin-bottom:14px"><summary>Почему такие варианты</summary>' +
+      '<p class="small">Варианты собраны из ваших ответов: дефицит → рычаг, мини-чек → база, активы → код и агенты, мотивация → темп. Ниже — направления, которые чаще всего совпадали с ответами (ориентир, а не приказ).</p>';
     if (top.length) {
-      h += '<p class="small muted" style="margin-bottom:4px">Направления, которые лучше всего совпали с ответами (не обязательные цели — выберите одно):</p>' +
-        '<ol class="toplist">' + top.slice(0, 3).map(function (t) {
-          var L = DATA.levers[t.id];
-          return '<li><b>' + esc(plainLeverName(t.id, L.name)) + '</b>' +
-            '<p class="tl-one">' + esc(L.one) + '</p>' +
-            '<p class="tl-step"><b>Что сделать:</b> ' + esc(L.minStep) + '</p></li>';
-        }).join('') + '</ol>' +
-        '<p class="small muted">Баллы — сумма весов ответов: у каждого варианта есть вклад в рычаги из разбора «На что стоит тратить время»; мини-чек поднимает слабые рычаги.</p>';
+      h += '<ol class="toplist">' + top.slice(0, 3).map(function (t) {
+        var L = DATA.levers[t.id];
+        return '<li><b>' + esc(plainLeverName(t.id, L.name)) + '</b>' +
+          '<p class="tl-one">' + esc(L.one) + '</p>' +
+          '<p class="tl-step"><b>Что сделать:</b> ' + esc(L.minStep) + '</p></li>';
+      }).join('') + '</ol>' +
+        '<p class="small muted">Баллы — сумма весов ответов: у каждого варианта ответа есть вклад в рычаги из разбора «На что стоит тратить время»; мини-чек поднимает слабые рычаги.</p>';
     }
     h += '</details>';
 
@@ -2092,12 +2080,16 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     if (answered.length) {
       h += '<details class="basissrc" style="margin-bottom:14px"><summary>На чём основаны вопросы (' + answered.length + ')</summary><ul>' + answered.map(function (q) {
         var vv = ans[q.id];
-        var chosen = q.multi ? (Array.isArray(vv) ? vv : []).map(function (o) { return optLabel(q.id, o); }).join('; ') : optLabel(q.id, vv);
-        return '<li><b>' + esc(q.title) + '</b> → ' + esc(chosen || '—') + '<br><span class="muted small">' + esc(plainBasis(q.basis)) + '</span></li>';
+        var cs = q.multi ? (Array.isArray(vv) ? vv : []).map(function (o) { return optLabel(q.id, o); }).join('; ') : optLabel(q.id, vv);
+        return '<li><b>' + esc(q.title) + '</b> → ' + esc(cs || '—') + '<br><span class="muted small">' + esc(plainBasis(q.basis)) + '</span></li>';
       }).join('') + '</ul></details>';
     }
     if (state.free) h += '<p class="note">Ваш вопрос: «' + esc(state.free) + '». Он сохранён и пригодится, когда будете записывать решение.</p>';
-    h += '<div class="row"><button class="btn sm ghost" onclick="APP.openSub(\'what\',\'pick\')">Как выбрать рычаг</button></div>';
+    h += '<div class="row">' +
+      (deepLeft ? '<button class="btn sm" onclick="APP.testDeepen()">Уточнить ответы (+' + deepLeft + ')</button>' : '') +
+      '<button class="btn sm ghost" onclick="APP.startWizard(true)">Изменить ответы</button>' +
+      '<button class="btn sm ghost" onclick="APP.clearAnketa()">Пройти заново</button>' +
+      '<button class="btn sm ghost" onclick="APP.openSub(\'what\',\'pick\')">Как выбрать рычаг</button></div>';
     return h;
   }
 
@@ -2867,7 +2859,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     state.notes = []; state.sources = {}; state.extraSources = []; state.sourceReview = ''; state.feedHidden = {};
     state.hypo = { way: '', a: {}, d: {} }; state.earnSkill = 'all'; state.earnKind = 'all'; state.earnSpeed = 'all'; state.earnCat = 'all';
     state.digest = []; state.fnFocus = ''; state.reviews = []; state.wiz = null; state.wizStep = 0; state.wizDeep = false; state.wizActive = false; state.demo = false; state.subs = {}; state.tab = 'today'; state.onboardDone = false;
-    state.tplSourcesHidden = false;
+    state.tplSourcesHidden = false; state.pick = '';
   }
 
   function sanitizeImport(d) {
@@ -2989,7 +2981,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       state.fnFocus = '2';
       state.notes = [{ id: 'n_demo1', text: 'Демо-заметка: разбор отчёта Future of Jobs — что меняется в найме', dId: 'demo1', ts: Date.now(), done: false }];
       state.sources = { yt1: { score: 4 }, yt2: { score: 2 }, yt3: { score: 5 }, yt4: { score: 1 } };
-      state.demo = true;
+      state.demo = true; state.pick = '';
       state.onboardDone = true;
       state.tab = 'today'; state.subs = {}; state.wiz = null; state.wizStep = 0; state.wizDeep = false; state.wizActive = false;
       afterNav();
@@ -3023,7 +3015,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     openLeverPicker: function () { APP.openSub('what', 'pick'); },
     startWizard: function (fromAnswers) {
       state.wiz = (fromAnswers && state.answers) ? JSON.parse(JSON.stringify(state.answers)) : {};
-      state.wizStep = 0; state.wizDeep = false; state.wizActive = true; save(); render();
+      state.wizStep = 0; state.wizDeep = false; state.wizActive = true; state.pick = ''; save(); render();
       try { window.scrollTo(0, 0); } catch (e) {}
     },
     testDeepen: function () {
@@ -3080,13 +3072,17 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       state.anketaVer = ANKETA_VER;
       if (ans.self) Object.keys(ans.self).forEach(function (k) { state.audit[k] = ans.self[k]; });
       state.free = ta ? ta.value.trim() : (state.free || '');
-      state.wiz = null; state.wizStep = 0; state.wizDeep = false; state.wizActive = false;
+      state.wiz = null; state.wizStep = 0; state.wizDeep = false; state.wizActive = false; state.pick = '';
       save(); render();
     },
     clearAnketa: function () {
       state.answers = null; state.free = '';
-      state.wiz = {}; state.wizStep = 0; state.wizDeep = false; state.wizActive = false;
+      state.wiz = {}; state.wizStep = 0; state.wizDeep = false; state.wizActive = false; state.pick = '';
       save(); render();
+    },
+    pickStart: function (id) {
+      state.pick = state.pick === id ? '' : id;
+      save(); render(true);
     },
     testToDecision: function () {
       if (!hasAnswers()) return;
