@@ -361,6 +361,13 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 
 
 
+
+/* тест 3.0: мини-чек «что уже работает» */
+.selfrow{display:flex;flex-direction:column;gap:4px;padding:7px 0;border-bottom:1px solid var(--line)}
+.selfrow:last-child{border-bottom:0}
+.selfrow>b{font-size:14px}
+.selfseg{display:flex;flex-wrap:wrap;gap:4px}
+.selfseg .segbtn{flex:1 1 auto;min-height:36px}
 </style>
 </head>
 <body>
@@ -830,78 +837,75 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   onboarding: [
     {
       kicker: 'Зачем это всё',
-      title: 'Не читать больше, а принимать более точные решения',
-      lead: 'Наблюдение за полем — это не лента новостей. У него шесть функций, и у каждой один вопрос: какое моё решение это улучшит?',
+      title: 'Сначала — что делать. Потом — как искать',
+      lead: 'Цель: принимать более точные решения. Порядок такой: выбрать рычаг → записать решение и вопрос → найти информацию под вопрос → проверить прогнозом.',
       bullets: [
-        'Факты и данные — что работает на самом деле: код, данные, бенчмарки, исследования.',
-        'Карта поля — кто лидеры, где деньги, какие темы уже заняты.',
-        'Раннее предупреждение — что только появляется: препринты, проекты, гранты, вакансии.',
-        'Красная команда — что опровергает вашу картину мира; таким источникам — не меньше 1/5 внимания.',
-        'Калибровка — записывать прогнозы с вероятностью и датой и сверять их.',
-        'Люди и связи — у кого подсмотреть, как делать, и с кем поговорить.'
+        'Что делать — на что тратить время: 7 рычагов Tier S, из них 2–3 ваших.',
+        'Решение — 1–3 выбора на ближайшие недели: решение → вопрос → результат → срок.',
+        'Как искать — правила, функции наблюдения, триаж, роли источников, дайджест.',
+        'Проверка — прогнозы с вероятностью и датой, итоги недели и ревизия месяца.'
       ],
-      where: 'Если не назвать функцию, которую вы закрываете, любая лента превращается в развлечение.'
+      where: 'Читать всё подряд не нужно: 95% можно пропускать.'
     },
     {
-      kicker: 'Ваш фокус',
+      kicker: 'Шаг 1 · Что делать',
+      title: 'Время — в рычаги, которых у вас не больше двух новых',
+      lead: 'Рычаг — то, что даёт ×2–×10 на усилие: код, текст, продукт, люди. Выбирайте из Tier S: сон и движение, внимание, обучение с проверкой, калибровка, код и AI-агенты, письмо и публичность, собственность.',
+      bullets: [
+        'Скоринг: 6 критериев 0–3 — безразрешительность, компаундинг, потолок, совпадение с активами, скорость обратной связи, долговечность. Берите ≥ 5 из 6.',
+        'Портфель 70 / 20 / 10: основные рычаги · широкие (медиа, сеть, продукт) · эксперименты. Новых — не больше двух за раз.',
+        'Тест «что мне делать»: 4 вопроса → вердикт, три рычага и черновик первого решения.',
+        'Проверка дня: если 80% часов — рутина 1× (почта, чаты, встречи), вы работаете без рычага.'
+      ],
+      where: 'Где: Что делать → Тест → «Записать решением» (шаг 2). Подробнее: Что делать → Как выбрать.'
+    },
+    {
+      kicker: 'Шаг 2 · Решение и вопрос',
       title: 'Сначала решение — потом источники',
       lead: 'Решение — это ваш выбор: что делать или чего не делать. Запишите 1–3 таких выбора на ближайшие недели. Под каждый — вопрос, на который у вас пока нет ответа, и результат к сроку. Источники нужны только для ответа на этот вопрос.',
       bullets: [
         'Решение: «Запускаю пилот с одной клиникой в этом месяце».',
         'Вопрос к решению: «Заплатит ли клиника за пилот — и сколько?».',
         'Результат к сроку: заметка-вывод, тест, прототип или оффер.',
-        'Время стоит тратить на рычаги — где час даёт ×10: сон, внимание, обучение с проверкой, калибровка, код и AI-агенты, письмо, собственность. Новых рычагов — не больше двух за раз.',
         'Всё, что не помогает ответить на вопрос, — фон: это можно не читать.'
       ],
-      where: 'Где: Рычаги → кнопка «Как выбрать свой рычаг»; записать решение — Разбор → Решения и вопросы.'
+      where: 'Где: Решение → Решения и вопросы: четыре поля — решение, вопрос, результат, срок.'
     },
     {
-      kicker: 'Поток',
-      title: 'Читайте по формату, а не всё подряд',
-      lead: 'Один пункт дайджеста — не пересказ новости, а фильтр: стоит ли тратить на него время.',
+      kicker: 'Шаг 3 · Как искать',
+      title: 'Под один вопрос — несколько источников по ролям',
+      lead: 'Дайджест — не пересказ новостей, а фильтр: стоит ли тратить время. Под вопрос — 4–6 источников по ролям, всего не больше 20.',
       bullets: [
-        'Первоисточник → суть в 1–2 фразы → что это меняет у меня → контр-аргумент → вердикт «глубоко» или «пропустить».',
-        'Под один вопрос — 4–6 источников по ролям, всего не больше 20.',
-        'Не меньше 1/5 внимания — тем, кто с вами не согласен.',
-        'Не можете назвать, что это меняет, — пропускайте. 15 минут в день на дайджест.'
+        'Функции наблюдения: факты · карта поля · раннее предупреждение · красная команда · калибровка · люди и связи.',
+        'Фильтр: первоисточник → суть → что это меняет у меня → контр-аргумент → вердикт «глубоко» или «пропустить».',
+        'Триаж за 90 секунд: 4 вопроса к любому источнику; не решил — по умолчанию «пропустить».',
+        'Не меньше 1/5 внимания — скептикам и несогласным; не можете назвать, что это меняет, — пропускайте.'
       ],
-      where: 'Где: Поток → Дайджест.'
+      where: 'Где: Как искать → Правила → Как читать → Источники → Дайджест.'
     },
     {
-      kicker: 'Калибровка',
+      kicker: 'Шаг 4 · Проверка',
       title: 'Проверяйте суждения, а не количество прочитанного',
       lead: 'Качество системы меряется точностью прогнозов, а не числом прочитанных статей.',
       bullets: [
         'Запишите прогноз с вероятностью и датой: «Выйдет статья — 65%, до 1 февраля».',
-        'Когда срок придёт, отметьте: сбылось или нет.',
-        'Смотрите, где вы систематически ошибаетесь, и меняйте решения.'
+        'Когда срок придёт, отметьте: сбылось или нет; Brier-скор покажет калибровку.',
+        'Раз в неделю 20 минут — итоги: что сделал, что узнал, что меняю. Раз в месяц 30 минут — ревизия.'
       ],
-      where: 'Где: Разбор → Калибровка.'
+      where: 'Где: Проверка → Калибровка · Итоги · Шаги 90 дней.'
     },
     {
-      kicker: 'Карта',
-      title: 'Где что лежит',
-      lead: 'Пять разделов — по одному вопросу на каждый.',
+      kicker: 'Карта и старт',
+      title: 'Пять разделов — один путь',
+      lead: 'Каждый следующий раздел продолжает предыдущий.',
       bullets: [
-        'Сегодня — главное на сегодня: ваше решение, следующий шаг, дайджест и калибровка.',
-        'Разбор — решения и вопросы; калибровка прогнозов.',
-        'План — 4 правила старта, 10 правил, ритм внимания и шаги.',
-        'Поток — дайджест, копилка и источники.',
-        'Рычаги — 15 рычагов, что уже работает, методы, материалы и заработок.'
+        'Сегодня — пульт: что сделать сейчас, ваше решение, прогнозы, дайджест.',
+        'Что делать — тест, как выбрать, рычаги, что уже работает, заработок.',
+        'Решение — 1–3 решения и вопрос под каждое.',
+        'Как искать — правила, как читать, источники, дайджест, копилка, материалы.',
+        'Проверка — калибровка, итоги, шаги на 90 дней.'
       ],
-      where: 'Онбординг можно перезапустить в «?» → «О проекте» или ссылкой в подвале.'
-    },
-    {
-      kicker: 'Старт',
-      title: 'Ритм внимания и первый шаг',
-      lead: 'Не читать всё, а держать ритм и задавать вопросы к решениям.',
-      bullets: [
-        'Каждый день — 15 минут на дайджест.',
-        'Каждую неделю — 2–4 часа глубины и 1–2 часа действия.',
-        'Каждый месяц — 30 минут ревизии: кого выгнать, что закрыть.',
-        'Сегодня: одно решение, один вопрос, один прогноз.'
-      ],
-      where: 'Можно сначала записать решение, посмотреть пример или просто осмотреться.'
+      where: 'Онбординг перезапускается: «?» → «О проекте» → «Как пользоваться».'
     }
   ],
 
@@ -1246,9 +1250,9 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   'use strict';
 
   var KEY = 'leverage_base_v1';
-  var ANKETA_VER = 2;
+  var ANKETA_VER = 3;
   var state = {
-    tab: 'overview', subs: {}, demo: false, theme: 'light', tplSourcesHidden: false, onboardDone: false, answers: null, free: '', wiz: null, wizStep: 0,
+    tab: 'overview', subs: {}, demo: false, theme: 'light', tplSourcesHidden: false, onboardDone: false, answers: null, free: '', wiz: null, wizStep: 0, wizDeep: false, wizActive: false,
     audit: {}, plan: {}, forecasts: [], decisions: [], notes: [], sources: {}, extraSources: [], srcFilter: 'all', sourceReview: '', feedHidden: {}, feedKind: 'all', digest: [], fnFocus: '', earnCat: 'all', earnSkill: 'all', earnKind: 'all', earnSpeed: 'all', hypo: { way: '', a: {}, d: {} }, reviews: [], lvFilter: 'all', lvSearch: ''
   };
   try {
@@ -1286,18 +1290,31 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   applyTheme();
 
   var NAV = [
-    { id: 'today', name: 'Сегодня', lead: 'Главное на сегодня: решение, вопрос и следующий шаг' },
-    { id: 'razbor', name: 'Разбор', lead: 'Мои решения и вопросы — с этого начинается система', subs: [['questions', 'Решения и вопросы'], ['forecasts', 'Калибровка']] },
-    { id: 'plan', name: 'План', lead: 'Правила старта, ритм внимания и итоги', subs: [['rules', 'Правила'], ['rhythm', 'Ритм и итоги'], ['checklist', 'Шаги 90 дней']] },
-    { id: 'potok', name: 'Поток', lead: 'Дайджест по формату: что читать и что это меняет', subs: [['radar', 'Дайджест'], ['notes', 'Копилка'], ['sources', 'Источники']] },
-    { id: 'library', name: 'Рычаги', lead: '15 рычагов, что уже работает, и методы', subs: [['levers', 'Рычаги'], ['audit', 'Что уже делаю'], ['knowledge', 'Методы'], ['materials', 'Материалы'], ['earn', 'Заработок'], ['archive_anketa', 'Анкета (архив)']] }
+    { id: 'today', name: 'Сегодня', lead: 'Главное на сегодня: решение, вопрос и один следующий шаг' },
+    { id: 'what', name: 'Что делать', lead: 'Сначала выберите, на что тратить время: тест, как выбрать, рычаги и что уже работает', subs: [['test', 'Тест'], ['pick', 'Как выбрать'], ['levers', 'Рычаги'], ['audit', 'Что уже работает'], ['earn', 'Заработок']] },
+    { id: 'decision', name: 'Решение', lead: 'Выбор превращается в решение: решение → вопрос → результат → срок', subs: [['questions', 'Решения и вопросы']] },
+    { id: 'search', name: 'Как искать', lead: 'Обучение под свой вопрос: правила → как читать → откуда брать → что записывать', subs: [['rules', 'Правила'], ['reading', 'Как читать'], ['sources', 'Источники'], ['digest', 'Дайджест'], ['notes', 'Копилка'], ['materials', 'Материалы']] },
+    { id: 'check', name: 'Проверка', lead: 'Работает ли это: калибровка, итоги и шаги на 90 дней', subs: [['calibration', 'Калибровка'], ['review', 'Итоги'], ['steps', 'Шаги 90 дней']] }
   ];
   /* старые имена вкладок → раздел/подраздел (совместимость go() и сохранённого состояния) */
   var OLD_TABS = {
-    overview: ['today', ''], anketa: ['library', 'archive_anketa'], audit: ['library', 'audit'],
-    decisions: ['razbor', 'questions'], stream: ['potok', 'radar'],
-    levers: ['library', 'levers'], knowledge: ['library', 'knowledge'], base: ['library', 'earn']
+    overview: ['today', ''], anketa: ['what', 'test'], audit: ['what', 'audit'],
+    decisions: ['decision', 'questions'], stream: ['search', 'digest'],
+    levers: ['what', 'levers'], knowledge: ['search', 'reading'], base: ['what', 'earn']
   };
+  /* разделы v3 (2026-12-29) → v4: карта для сохранённого state.tab, go() и старых hash-ссылок */
+  var LEGACY_SECTIONS = { razbor: ['decision', 'questions'], plan: ['search', 'rules'], potok: ['search', 'digest'], library: ['what', 'levers'] };
+  var LEGACY_SUB = {
+    razbor: { questions: ['decision', 'questions'], forecasts: ['check', 'calibration'] },
+    plan: { rules: ['search', 'rules'], rhythm: ['check', 'review'], checklist: ['check', 'steps'] },
+    potok: { radar: ['search', 'digest'], notes: ['search', 'notes'], sources: ['search', 'sources'] },
+    library: { levers: ['what', 'levers'], audit: ['what', 'audit'], knowledge: ['search', 'reading'], materials: ['search', 'materials'], earn: ['what', 'earn'], archive_anketa: ['what', 'test'] }
+  };
+  function legacyTarget(secId, subId) {
+    if (!LEGACY_SECTIONS[secId]) return null;
+    var m = (subId && LEGACY_SUB[secId] && LEGACY_SUB[secId][subId]) || LEGACY_SECTIONS[secId];
+    return { sec: m[0], sub: m[1] || '' };
+  }
   var AUDIT_LABS = ['не делаю', 'редко', 'регулярно', 'системно'];
   var CONTOUR_LABEL = { mind: 'Мозг', output: 'Выход', opp: 'Возможности', meta: 'Время и правила' };
   var RADAR_NAMES = ['Внимание', 'Результат', 'Возможности', 'Организация'];
@@ -1363,6 +1380,15 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         if (o.warn) warns.push(o.warn);
       });
     });
+    var self = (ans.self && typeof ans.self === 'object') ? ans.self : null;
+    if (self) {
+      Object.keys(self).forEach(function (id) {
+        if (!DATA.levers[id]) return;
+        var sv = +self[id] || 0;
+        if (sv <= 1) { score[id] = (score[id] || 0) + 2; (reasons[id] = reasons[id] || []).push('сейчас «' + AUDIT_LABS[sv].toLowerCase() + '» — можно усилить первым'); }
+        else if (sv >= 3) { score[id] = (score[id] || 0) - 1; }
+      });
+    }
     var arr = Object.keys(DATA.levers).filter(function (id) { return (score[id] || 0) > 0; })
       .map(function (id) { return { id: id, score: score[id], reasons: Array.from(new Set(reasons[id] || [])).slice(0, 4) }; })
       .sort(function (a, b) {
@@ -1455,9 +1481,10 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var decDone = ds.filter(function (d) { return d.status !== 'drop'; }).length;
     var digestDone = (state.digest || []).length > 0 || (state.notes || []).some(function (n) { return !n.done; });
     return [
-      { done: decDone >= 1, title: 'Записать решения и вопросы' + (decDone ? ' (' + Math.min(decDone, 3) + '/3)' : ''), hint: '1–3 решения, под каждое — вопрос без ответа и результат к сроку', btn: 'razbor', btnTxt: decDone ? 'Открыть' : 'Записать' },
-      { done: digestDone, title: 'Разобрать один пункт дайджеста', hint: 'первоисточник · суть · что меняет · контр-аргумент · вердикт', btn: 'radar', btnTxt: digestDone ? 'Открыть' : 'К потоку' },
-      { done: fc.length > 0, title: 'Записать один прогноз', hint: 'вероятность и дата — и сверить, когда придёт срок', btn: 'forecasts', btnTxt: fc.length ? 'Открыть' : 'Записать' }
+      { done: hasAnswers(), title: 'Пройти тест: что делать', hint: '4 вопроса → вердикт, три рычага и черновик решения', btn: 'test', btnTxt: hasAnswers() ? 'Открыть' : 'Пройти' },
+      { done: decDone >= 1, title: 'Записать решение и вопрос' + (decDone ? ' (' + Math.min(decDone, 3) + '/3)' : ''), hint: '1–3 решения, под каждое — вопрос без ответа и результат к сроку', btn: 'questions', btnTxt: decDone ? 'Открыть' : 'Записать' },
+      { done: digestDone, title: 'Собрать источники и разобрать один пункт дайджеста', hint: 'первоисточник · суть · что меняет · контр-аргумент · вердикт', btn: 'digest', btnTxt: digestDone ? 'Открыть' : 'К поиску' },
+      { done: fc.length > 0, title: 'Записать один прогноз', hint: 'вероятность и дата — и сверить, когда придёт срок', btn: 'calibration', btnTxt: fc.length ? 'Открыть' : 'Записать' }
     ];
   }
 
@@ -1478,7 +1505,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       (bullets ? '<ul class="oblist">' + bullets + '</ul>' : '') +
       (st.where ? '<div class="obwhere">' + esc(st.where) + '</div>' : '') +
       (last
-        ? '<div class="obcta"><button class="btn primary" onclick="APP.onboardFinish(\'questions\')">Записать первое решение →</button>' +
+        ? '<div class="obcta"><button class="btn primary" onclick="APP.onboardFinish(\'test\')">Пройти тест: что делать →</button>' +
           '<button class="btn" onclick="APP.onboardFinish(\'demo\')">Посмотреть на примере</button>' +
           '<button class="linkbtn" onclick="APP.onboardFinish(\'stay\')">Осмотреться</button></div>' +
           '<div class="obnav"><button class="btn sm ghost" onclick="APP.onboardPrev()">← Назад</button><span class="sp"></span><button class="linkbtn" onclick="APP.onboardSkip()">Пропустить</button></div>'
@@ -1498,8 +1525,9 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       return '<div class="card goalcard" style="margin-bottom:12px"><div class="tlab">С чего начать</div>' +
         '<p class="vtitle"><b>Сначала решение — потом источники</b></p>' +
         '<p class="small muted">Запишите одно решение и вопрос, на который не можете ответить сейчас. Под них — источники, дайджест и прогнозы. Всё, что не относится к вопросу, — пропускайте.</p>' +
-        '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'razbor\',\'questions\')">Записать решение</button>' +
-        '<button class="btn sm ghost" onclick="APP.openSub(\'plan\',\'rules\')">Правила системы</button></div></div>';
+        '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'what\',\'test\')">Пройти тест: что делать</button>' +
+        '<button class="btn sm" onclick="APP.openSub(\'decision\',\'questions\')">Записать решение</button>' +
+        '<button class="btn sm ghost" onclick="APP.openSub(\'search\',\'rules\')">Правила системы</button></div></div>';
     }
     var bits = [];
     if (d.question) bits.push('Вопрос: ' + esc(d.question)); else bits.push('Вопрос пока не сформулирован — добавьте его к решению.');
@@ -1508,8 +1536,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     return '<div class="card goalcard" style="margin-bottom:12px"><div class="tlab">Ваше решение</div>' +
       '<p class="vtitle"><b>' + esc(d.title) + '</b></p>' +
       '<p class="small muted" style="margin-bottom:8px">' + bits.join(' · ') + '</p>' +
-      '<div class="row"><button class="btn sm" onclick="APP.openSub(\'razbor\',\'questions\')">Открыть решение</button>' +
-      '<button class="btn sm ghost" onclick="APP.openSub(\'potok\',\'radar\')">К дайджесту</button></div></div>';
+      '<div class="row"><button class="btn sm" onclick="APP.openSub(\'decision\',\'questions\')">Открыть решение</button>' +
+      '<button class="btn sm ghost" onclick="APP.openSub(\'search\',\'digest\')">К дайджесту</button></div></div>';
   }
 
   function nextStepToday() {
@@ -1535,54 +1563,64 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     if (isFreshUser()) {
       return demoBar() + '<section class="hero todayhero">' +
         '<div class="kicker">Система рычагов</div>' +
-        '<h1>Что изучать, за кем следить —<br>и зачем</h1>' +
-        '<p class="lead">Цель: принимать более точные решения. Сначала — ваши решения и вопросы, потом источники под них. Читать всё подряд не нужно: 95% можно пропускать.</p>' +
-        '<p class="small muted" style="margin-top:8px">Как это работает: 1–3 решения и вопрос под каждое → дайджест по формату (первоисточник, что меняет, контр-аргумент, вердикт) → прогнозы с вероятностью и датой, чтобы калиброваться. Ответы хранятся только в вашем браузере.</p>' +
+        '<h1>Сначала — что делать.<br>Потом — как искать.</h1>' +
+        '<p class="lead">Цель: принимать более точные решения. Сначала выбираете, на что тратить время (рычаг), затем — какое решение и вопрос проверить, и только потом ищете информацию под этот вопрос.</p>' +
+        '<p class="small muted" style="margin-top:8px">Путь из 4 шагов: Что делать → Решение и вопрос → Как искать → Проверка. Ответы хранятся только в вашем браузере.</p>' +
         '<div class="herobtns">' +
-        '<button class="btn primary" onclick="APP.openSub(\'razbor\',\'questions\')">Начать с решений →</button>' +
+        '<button class="btn primary" onclick="APP.openSub(\'what\',\'test\')">Начать с шага 1: что делать →</button>' +
         '<button class="btn" onclick="APP.openOnboard()">Как пользоваться</button>' +
         '<button class="btn ghost" onclick="APP.loadDemo()">Посмотреть пример</button>' +
         '</div>' +
         '<div class="tsteps">' +
-        '<div><b>1 · Решения и вопросы</b><span>1–3 решения, под каждое — вопрос без ответа</span></div>' +
-        '<div><b>2 · Дайджест</b><span>один экран: первоисточник, что меняет, контр-аргумент</span></div>' +
-        '<div><b>3 · Калибровка</b><span>прогнозы с вероятностью и датой, сверка и выводы</span></div>' +
+        '<div><b>1 · Что делать</b><span>тест, рычаги Tier S, что уже работает</span></div>' +
+        '<div><b>2 · Решение и вопрос</b><span>решение → вопрос → результат → срок</span></div>' +
+        '<div><b>3 · Как искать</b><span>правила, как читать, источники, дайджест</span></div>' +
+        '<div><b>4 · Проверка</b><span>калибровка, итоги, шаги 90 дней</span></div>' +
         '</div>' +
         '<p class="note">Без регистрации: ответы и прогресс хранятся только в вашем браузере. Работает офлайн.</p>' +
         '</section>' +
         '<details class="acc" style="margin-top:16px"><summary>Что внутри</summary><div class="accbody">' +
         '<div class="grid c2">' +
-        '<button class="lcard" onclick="APP.openSub(\'razbor\',\'questions\')"><b>Разбор</b><span class="lc-one">решения и вопросы; калибровка прогнозов</span></button>' +
-        '<button class="lcard" onclick="APP.openSub(\'potok\',\'radar\')"><b>Поток</b><span class="lc-one">дайджест по формату, копилка и журнал источников</span></button>' +
-        '<button class="lcard" onclick="APP.go(\'library\')"><b>Рычаги</b><span class="lc-one">15 рычагов, что уже работает, и методы</span></button>' +
-        '<button class="lcard" onclick="APP.openSub(\'plan\',\'rules\')"><b>План</b><span class="lc-one">правила старта, ритм внимания и итоги</span></button>' +
+        '<button class="lcard" onclick="APP.openSub(\'what\',\'test\')"><b>Что делать</b><span class="lc-one">тест, как выбрать, 15 рычагов, что уже работает, заработок</span></button>' +
+        '<button class="lcard" onclick="APP.openSub(\'decision\',\'questions\')"><b>Решение</b><span class="lc-one">1–3 решения: вопрос, результат, срок</span></button>' +
+        '<button class="lcard" onclick="APP.openSub(\'search\',\'rules\')"><b>Как искать</b><span class="lc-one">правила, как читать, источники, дайджест, копилка, материалы</span></button>' +
+        '<button class="lcard" onclick="APP.openSub(\'check\',\'calibration\')"><b>Проверка</b><span class="lc-one">калибровка прогнозов, итоги, шаги 90 дней</span></button>' +
         '</div></div></details>';
     }
     var na = nextStepToday();
     var fcWait = (state.forecasts || []).filter(function (f) { return f.done === null || f.done === undefined; });
     var auditN = Object.keys(state.audit || {}).filter(function (k) { return +state.audit[k] > 0; }).length;
+    var DEST = { test: "APP.openSub('what','test')", questions: "APP.openSub('decision','questions')", digest: "APP.openSub('search','digest')", calibration: "APP.openSub('check','calibration')" };
     var steps = onboardSteps().map(function (st, i) {
-      var dest = st.btn === 'razbor' ? "APP.openSub('razbor','questions')" : (st.btn === 'radar' ? "APP.openSub('potok','radar')" : "APP.openSub('razbor','forecasts')");
+      var dest = DEST[st.btn] || DEST.test;
       return '<div class="steprow' + (st.done ? ' done' : '') + '"><span class="stepdot">' + (st.done ? '✓' : (i + 1)) + '</span>' +
         '<span class="steptxt"><b>' + esc(st.title) + '</b><span class="muted small"> ' + esc(st.hint) + '</span></span>' +
         '<button class="btn sm' + (st.done ? ' ghost' : ' primary') + '" onclick="' + dest + '">' + st.btnTxt + '</button></div>';
     }).join('');
+    var fcard = '';
+    if (hasAnswers()) {
+      var fr = computeProfile(state.answers);
+      var fv = anketaVerdict(state.answers, fr);
+      fcard = '<div class="card tcard"><div class="tlab">Ваш фокус — из теста</div><p class="vtitle"><b>' + esc(fv.title) + '</b></p>' +
+        '<p class="small muted">' + esc((fv.decision && fv.decision.title) ? ('Первое решение: ' + fv.decision.title) : fv.main) + '</p>' +
+        '<div class="row"><button class="btn sm" onclick="APP.openSub(\'what\',\'test\')">Открыть тест</button></div></div>';
+    }
     return demoBar() +
       '<div class="sechead"><h1 class="sectitle">Сегодня</h1><p class="seclead">Главное на сегодня: ваше решение, вопрос и один следующий шаг. Остальное — фон.</p></div>' +
       decisionCardToday() +
-      '<div class="tgrid">' +
+      '<div class="tgrid">' + fcard +
       '<div class="card tcard"><div class="tlab">Что сделать сейчас</div>' +
       '<p class="vtitle"><b>' + esc(na.title) + '</b></p><p class="small muted">' + esc(na.text) + '</p>' +
       '<div class="row"><button class="btn sm" onclick="' + na.go + '">' + esc(na.btn) + '</button></div></div>' +
       '<div class="card tcard"><div class="tlab">Калибровка</div><p class="vtitle"><b>' + fcWait.length + '</b> прогнозов ждут проверки</p>' +
       '<p class="small muted">' + (fcWait.length ? 'Записывайте, что произойдёт, с вероятностью и датой — и сверяйте.' : 'Запишите первое предположение с вероятностью и датой — так вы учитесь точнее оценивать решения.') + '</p>' +
-      '<div class="row"><button class="btn sm" onclick="APP.openSub(\'razbor\',\'forecasts\')">Открыть калибровку</button></div></div>' +
+      '<div class="row"><button class="btn sm" onclick="APP.openSub(\'check\',\'calibration\')">Открыть калибровку</button></div></div>' +
       '<div class="card tcard"><div class="tlab">Дайджест</div><p class="vtitle">Новое: <b>' + feedCount() + '</b> · Разобрано: <b>' + (state.digest || []).length + '</b></p>' +
       '<p class="small muted">Читайте только то, что меняет ваше решение. Остальное спокойно пропускайте.</p>' +
-      '<div class="row"><button class="btn sm" onclick="APP.openSub(\'potok\',\'radar\')">Открыть дайджест</button></div></div>' +
-      '<div class="card tcard"><div class="tlab">Рычаги</div><p class="vtitle">Отмечено: <b>' + auditN + ' из 15</b></p>' +
+      '<div class="row"><button class="btn sm" onclick="APP.openSub(\'search\',\'digest\')">Открыть дайджест</button></div></div>' +
+      '<div class="card tcard"><div class="tlab">Что уже работает</div><p class="vtitle">Отмечено: <b>' + auditN + ' из 15</b></p>' +
       '<p class="small muted">Что уже работает и что можно усилить первым — сон, внимание, обучение, решения, код, публичность.</p>' +
-      '<div class="row"><button class="btn sm" onclick="APP.openSub(\'library\',\'audit\')">Проверить рычаги</button></div></div>' +
+      '<div class="row"><button class="btn sm" onclick="APP.openSub(\'what\',\'audit\')">Проверить рычаги</button></div></div>' +
       '</div>' +
       fnBlockToday() +
       '<div class="card pathcard"><h3 style="margin-top:0">Ваш путь</h3>' + steps +
@@ -1591,7 +1629,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 
   /* ---------- анкета: адаптивные правила видимости ---------- */
   var WIZ_RULES = {
-    assets: function (a) { return a.situation === 'clarity' || a.situation === 'project'; },
+    assets: function (a) { return a.situation === 'clarity'; },
     talent: function (a) { return a.situation === 'clarity'; },
     field: function (a) { return a.situation === 'clarity'; },
     horizon: function (a) { return a.situation === 'clarity'; },
@@ -1608,6 +1646,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     decision_link: function (a) { return a.situation === 'learn'; },
     read_ratio: function (a) { return a.situation === 'learn'; },
     health_what: function (a) { return a.situation === 'energy'; },
+    sleep: function (a) { return a.situation !== 'energy'; },
     move: function (a) { return a.situation === 'energy'; },
     hours: function (a) { return a.situation !== 'energy'; },
     time_audit: function (a) { return a.situation !== 'energy'; },
@@ -1617,32 +1656,82 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var r = WIZ_RULES[q.id];
     return r ? !!r(a || {}) : true;
   }
-  function visibleQuestions(a) {
-    return DATA.questions.filter(function (q) { return qVisible(q, a); });
+  /* Тест 3.0: ядро (4 вопроса) → мини-чек «что уже работает» → вердикт; остальное — по кнопке «Уточнить». */
+  var WIZ_DEEP = { assets: 1, talent: 1, artifact30: 1, public: 1, agents: 1, skills: 1, clients: 1, whatlearn: 1, move: 1, sleep: 1, hours: 1, dislikes: 1 };
+  var WIZ_ORDER = ['situation', 'field', 'horizon', 'bottleneck', 'milestone', 'proof', 'pay', 'decision_link', 'read_ratio', 'health_what', 'time_audit',
+    'assets', 'talent', 'artifact30', 'public', 'agents', 'skills', 'clients', 'whatlearn', 'move', 'sleep', 'hours', 'dislikes'];
+  var SELF_IDS = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7'];
+  var SELF_Q = { id: 'self', type: 'self', title: 'Что уже работает?' };
+  function visibleQuestions(a, deep) {
+    return DATA.questions.filter(function (q) { return qVisible(q, a) && (deep ? !!WIZ_DEEP[q.id] : !WIZ_DEEP[q.id]); })
+      .sort(function (x, y) { return WIZ_ORDER.indexOf(x.id) - WIZ_ORDER.indexOf(y.id); });
+  }
+  function wizardList(w, deep) {
+    var list = visibleQuestions(w, deep);
+    if (!deep) list = list.concat([SELF_Q]);
+    return list;
+  }
+  function collectAnswers(w) {
+    var ans = {};
+    DATA.questions.forEach(function (q) {
+      if (qVisible(q, w) && Object.prototype.hasOwnProperty.call(w, q.id)) {
+        var v = w[q.id];
+        if (q.multi ? (Array.isArray(v) && v.length) : (v !== '' && v !== undefined && v !== null)) ans[q.id] = v;
+      }
+    });
+    if (w.self && typeof w.self === 'object') {
+      var sf = {};
+      Object.keys(w.self).forEach(function (k) { if (typeof w.self[k] === 'number') sf[k] = w.self[k]; });
+      if (Object.keys(sf).length) ans.self = sf;
+    }
+    return ans;
   }
 
   function renderWizard(draft) {
     draft = draft || {};
-    var vis = visibleQuestions(draft);
+    var deep = !!state.wizDeep;
+    var vis = wizardList(draft, deep);
     var total = vis.length;
     var idx = Math.max(0, Math.min(state.wizStep || 0, total));
-    var head = '<p class="sub" style="margin-top:0">Разбор подстраивается под вашу ситуацию: 4–11 коротких вопросов. В конце — понятный ответ, с чего начать, и три направления. Если интересно, под вопросом можно раскрыть, почему мы его задаём.</p>' +
-      '<p class="sub howto"><b>Как выбирать:</b> отмечайте то, что остаётся за вами — понимание, проверка, ответственность; ИИ здесь усилитель, а не замена. Сомневаетесь — выбирайте то, что даёт обратную связь от людей или результат, который можно проверить.</p>' +
+    var head = '<p class="sub" style="margin-top:0">' + (deep
+        ? 'Уточнение: ещё несколько вопросов — ответы уточнят вердикт и черновик решения. Всё можно пропустить.'
+        : 'Тест подстраивается под вашу ситуацию: 4 коротких вопроса и мини-чек «что уже работает». В конце — вердикт, три рычага и черновик первого решения.') + '</p>' +
+      '<p class="sub howto"><b>Как выбирать:</b> отмечайте то, что остаётся за вами — понимание, проверка, ответственность; ИИ здесь усилитель, а не автор решений. Под вопросом — основание.</p>' +
       '<div class="wizbar"><div class="progress"><i style="width:' + Math.round(100 * idx / (total + 1)) + '%"></i></div>' +
-      '<span class="small muted">' + (idx < total ? 'Шаг ' + (idx + 1) + (draft.situation ? ' из ' + (total + 1) : '') : 'Финиш') + '</span></div>';
+      '<span class="small muted">' + (idx < total ? (deep ? 'Уточнение · шаг ' : 'Шаг ') + (idx + 1) + (draft.situation ? ' из ' + (total + 1) : '') : 'Финиш') + '</span></div>';
     if (idx >= total) {
       if (!draft.situation) {
-        return head + '<div class="card wiz"><div class="qtitle"><b>Разбор не заполнен</b></div>' +
+        return head + '<div class="card wiz"><div class="qtitle"><b>Тест не заполнен</b></div>' +
           '<p class="small muted">Чтобы построить вердикт, выберите ситуацию на первом шаге — от неё зависит ветка вопросов. Остальное можно пропустить.</p>' +
           '<div class="row"><button class="btn primary" onclick="APP.wizBack()">← На шаг 1</button></div></div>';
       }
+      var deepLeft = deep ? 0 : visibleQuestions(draft, true).filter(function (q) { return draft[q.id] === undefined || draft[q.id] === ''; }).length;
       return head + '<div class="card wiz"><div class="qtitle"><b>Какой вопрос проверить первым?</b> <small>необязательно — одной строкой</small></div>' +
-        '<p class="qhelp">Напишите вопрос, на который хотите получить ответ в ближайшее время: кто клиент и что вы предлагаете — или что именно проверить в проекте. Он попадёт в вердикт, план и экспорт. Если пока не сформулировали — оставьте поле пустым, вопрос соберётся из ваших ответов.</p>' +
-        '<textarea id="wiz_free" rows="2" class="wint" aria-label="Какой вопрос проверить первым?" placeholder="Напр. «Есть ли спрос на AI-разбор резюме?» или «Что проверить первым в проекте?»">' + esc(state.free || '') + '</textarea>' +
-        '<div class="row"><button class="btn ghost" onclick="APP.wizBack()">← Назад</button><button class="btn primary" onclick="APP.finishWizard()">Собрать вердикт и план →</button></div>' +
+        '<p class="qhelp">Напишите вопрос, на который хотите получить ответ в ближайшее время: кто клиент и что вы предлагаете — или что именно хотите проверить.</p>' +
+        '<textarea id="wiz_free" rows="2" class="wint" aria-label="Какой вопрос проверить первым?" placeholder="Напр. «Есть ли спрос на AI-разбор резюме?» или «Что проверить в этом месяце?»">' + esc(state.free || '') + '</textarea>' +
+        '<div class="row"><button class="btn ghost" onclick="APP.wizBack()">← Назад</button>' +
+        (deepLeft ? '<button class="btn" onclick="APP.wizDeepen()">Уточнить ответы (+' + deepLeft + ')</button>' : '') +
+        '<button class="btn primary" onclick="APP.finishWizard()">Собрать вердикт и план →</button></div>' +
         '<p class="note">Ответы сохраняются только у вас в браузере.</p></div>';
     }
     var q = vis[idx];
+    if (q.type === 'self') {
+      var self = draft.self || {};
+      var rows = SELF_IDS.map(function (id) {
+        var L = DATA.levers[id] || {};
+        var cv = typeof self[id] === 'number' ? self[id] : null;
+        var btns = [0, 1, 2, 3].map(function (n) {
+          return '<button type="button" class="segbtn' + (cv === n ? ' on' : '') + '" aria-pressed="' + (cv === n ? 'true' : 'false') + '" onclick="APP.wizSelf(\'' + id + '\',' + n + ')">' + AUDIT_LABS[n] + '</button>';
+        }).join('');
+        return '<div class="selfrow"><b>' + esc(plainLeverName(id, L.name || id)) + '</b><div class="selfseg">' + btns + '</div></div>';
+      }).join('');
+      return head + '<div class="card wiz" data-qid="self">' +
+        '<div class="qtitle"><span class="qnum">' + (idx + 1) + '</span> <b>Что уже работает?</b> <small>7 рычагов Tier S — отметьте, как сейчас</small></div>' +
+        '<p class="qhelp">Это не экзамен: 0 — не делаю · 1 — редко · 2 — регулярно · 3 — системно. Слабые места поднимутся в топ рекомендаций. Можно пропустить.</p>' +
+        '<div class="card" style="padding:6px 12px">' + rows + '</div>' +
+        '<div class="row"><button class="btn ghost" onclick="APP.wizBack()">← Назад</button><button class="btn primary" onclick="APP.wizNext()">Дальше →</button>' +
+        '<button class="linkbtn" onclick="APP.wizSkip()">Пропустить</button></div></div>';
+    }
     var cur = draft[q.id];
     var opts = q.options.map(function (o) {
       var on = q.multi ? (Array.isArray(cur) && cur.indexOf(o.id) !== -1) : cur === o.id;
@@ -1709,6 +1798,47 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     });
     list.forEach(function (e) { if (picked.length < 3 && picked.indexOf(e) === -1) picked.push(e); });
     return picked;
+  }
+  function testDecisionDraft(ans, res, v) {
+    var d = { title: '', question: '', artifact: '' };
+    var s = ans.situation || '';
+    function head(s2) { return String(s2 || '').split(':')[0].trim(); }
+    if (s === 'clarity') {
+      var fl = ans.field && ans.field !== 'other' && ans.field !== 'nofield' ? head(optLabel('field', ans.field)) : '';
+      d.title = fl ? 'Проверить направление: ' + fl : 'Проверить направление одним экспериментом';
+      d.question = 'Даёт ли это направление результат, который можно показать за 30 дней?';
+      d.artifact = 'Один артефакт: прототип, разбор или заметка-вывод';
+    } else if (s === 'project') {
+      var bn = ans.bottleneck ? head(optLabel('bottleneck', ans.bottleneck)) : '';
+      var ms = ans.milestone ? head(optLabel('milestone', ans.milestone)) : '';
+      d.title = bn ? 'Снять узкое место: ' + bn : 'Назвать главное узкое место проекта';
+      d.question = 'Что сильнее всего тормозит результат — и что сдвинет его за 30 дней?';
+      d.artifact = ms ? 'Ближайший результат: ' + ms : 'Один результат, который можно показать';
+    } else if (s === 'income') {
+      var e0 = (v.earn || [])[0];
+      d.title = 'Проверить спрос: ' + (e0 ? e0.name : 'одно предложение за деньги');
+      d.question = 'Заплатят ли за это деньги — и сколько?';
+      d.artifact = 'Оффер + 10 сообщений или лендинг';
+    } else if (s === 'learn') {
+      d.title = 'Связать учёбу с одним решением';
+      d.question = 'Какое моё решение изменится от того, что я учу?';
+      d.artifact = 'Заметка-вывод + один шаг по ней';
+    } else if (s === 'energy') {
+      d.title = 'Две недели только база: сон и движение';
+      d.question = 'Сколько энергии прибавится за 14 дней, если держать сон 7–8 часов?';
+      d.artifact = 'Дневник сна + 3 тренировки или прогулки в неделю';
+    }
+    return d;
+  }
+  function testNoList(ans) {
+    var map = {
+      clarity: ['Выбирать «профессию навсегда»: вам нужен один эксперимент, а не присяга.', 'Собирать ещё материалы: следующее действие — не чтение, а проверка.'],
+      project: ['Оптимизировать параметры вместо смены цели (Медоуз): люди переоценивают низшие точки вмешательства.', 'Начинать новое, пока не снято узкое место.'],
+      income: ['Учиться ещё до проверки спроса: сначала предложение и 10 сообщений.', 'Делать продукт, который никто не просил.'],
+      learn: ['Бесконечные курсы и книги вместо действия: учение без решения — продуктивная прокрастинация.', 'Добавлять новый источник, пока не применён один.'],
+      energy: ['Героически работать на недосыпе: при недосыпе остальные рычаги дисконтируются.', 'Добавлять новые привычки сверх лимита: не больше двух за раз.']
+    };
+    return map[ans.situation || ''] || [];
   }
   function anketaVerdict(ans, res) {
     var s = ans.situation || '';
@@ -1806,6 +1936,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       out.bullets.push('7–8 часов сна и фиксированный подъём; 2–3 тренировки или прогулки в неделю.');
       out.bullets.push('Когда силы вернутся — один глубокий блок 60–90 минут в день без телефона.');
     }
+    out.decision = testDecisionDraft(ans, res, out);
+    out.no = testNoList(ans);
     return out;
   }
 
@@ -1840,7 +1972,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   }
   function viewAnketa() {
     var ans = hasAnswers() ? state.answers : null;
-    if (!ans) {
+    if (!ans || state.wizActive) {
       if (!state.wiz) state.wiz = {};
       return renderWizard(state.wiz);
     }
@@ -1848,9 +1980,13 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var v = anketaVerdict(ans, res);
     var top = res.top || [];
     var first = top.length ? DATA.levers[top[0].id] : null;
+    var deepLeft = visibleQuestions(ans, true).filter(function (q) { return ans[q.id] === undefined || ans[q.id] === ''; }).length;
     var h = '<div class="card result verdict" style="margin-bottom:18px"><h2 style="margin-top:0">Коротко: что делать дальше</h2>' +
       '<p class="vtitle"><b>' + esc(v.title) + '</b></p>' +
       '<p class="vmain">' + esc(v.main) + '</p>';
+    if (top.length && top[0].reasons && top[0].reasons.length) {
+      h += '<p class="small muted"><b>Почему:</b> ' + esc(top[0].reasons.slice(0, 3).join(' · ')) + '</p>';
+    }
     if (first) {
       h += '<div class="nextstep"><div class="small muted">Первый шаг на этой неделе</div>' +
         '<b>' + esc(plainLeverName(top[0].id, first.name)) + '</b><p style="margin:4px 0 0">' + esc(first.minStep) + '</p></div>';
@@ -1864,6 +2000,22 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       }).join('') + '</ul>';
     }
     h += '</div>';
+
+    var dr = v.decision || {};
+    if (dr.title) {
+      h += '<div class="card result" style="margin-bottom:18px"><h2 style="margin-top:0">Первое решение — черновик</h2>' +
+        '<dl class="dc-fields"><dt>Решение</dt><dd>' + esc(dr.title) + '</dd>' +
+        '<dt>Вопрос</dt><dd>' + esc(dr.question || '') + '</dd>' +
+        '<dt>Результат к сроку</dt><dd>' + esc(dr.artifact || '') + '</dd>' +
+        '<dt>Срок проверки</dt><dd>через 30 дней</dd></dl>' +
+        '<div class="row"><button class="btn primary" onclick="APP.testToDecision()">Записать решением →</button>' +
+        '<button class="btn sm ghost" onclick="APP.openSub(\'decision\',\'questions\')">К решениям</button></div>' +
+        '<p class="note">«Записать решением» создаст его в разделе «Решение» — там можно изменить или отложить.</p></div>';
+    }
+    if (v.no && v.no.length) {
+      h += '<div class="card" style="margin-bottom:18px"><b>Чего не делать</b><ul class="ulist small">' + v.no.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    }
+
     h += '<div class="card result" style="margin-bottom:18px"><h2 style="margin-top:0">С чего начать</h2>' +
       '<p class="sub" style="margin-top:0">Это направления, которые лучше всего совпали с вашими ответами. Не обязательные цели — выберите одно и сделайте один шаг.</p>';
     if (top.length) {
@@ -1885,14 +2037,16 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         return '<li><b>' + esc(q.title) + '</b> → ' + esc(chosen || '—') + '<br><span class="muted small">' + esc(plainBasis(q.basis)) + '</span></li>';
       }).join('') + '</ul></details>';
     }
-    if (state.free) h += '<p class="note">Ваш вопрос: «' + esc(state.free) + '». Он сохранён и пригодится, когда будете записывать цель в плане.</p>';
+    if (state.free) h += '<p class="note">Ваш вопрос: «' + esc(state.free) + '». Он сохранён и пригодится, когда будете записывать решение.</p>';
     h += '<div class="row">' +
-      '<button class="btn sm" onclick="APP.go(\'decisions\')">Записать цель в план →</button>' +
-      '<button class="btn sm" onclick="APP.go(\'plan\')">Открыть план →</button>' +
+      '<button class="btn sm" onclick="APP.openSub(\'what\',\'pick\')">Как выбрать рычаг</button>' +
+      (deepLeft ? '<button class="btn sm" onclick="APP.testDeepen()">Уточнить ответы (+' + deepLeft + ')</button>' : '') +
       '<button class="btn sm ghost" onclick="APP.startWizard(true)">Изменить ответы</button>' +
       '<button class="btn sm ghost" onclick="APP.clearAnketa()">Пройти заново</button></div></div>';
     return h;
   }
+
+  
 
   /* ---------- решения на 90 дней ---------- */
   function openDecisions() { return (state.decisions || []).filter(function (d) { return d.status === 'open'; }).length; }
@@ -1932,7 +2086,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     return '<h2 style="margin-top:6px">Решения и вопросы</h2>' +
       '<p class="sub">С этого начинается система: 1–3 активных решения. Под каждое — вопрос, на который вы не можете ответить сейчас, и результат, который проверите к сроку. Это ваш фокус; всё остальное — фон.</p>' +
       '<div class="card" style="margin-bottom:12px"><b>Нет решения → нет чтения.</b> <span class="small muted">Сначала выпишите решение и вопрос, а уже потом подбирайте источники под них — по ролям, а не «что попалось».</span>' +
-      '<div class="row"><button class="btn sm" onclick="APP.openLeverPicker()">Как выбрать рычаг</button><button class="btn sm ghost" onclick="APP.openSub(\'plan\',\'rules\')">Правила и роли источников</button></div></div>' +
+      '<div class="row"><button class="btn sm" onclick="APP.openLeverPicker()">Как выбрать рычаг</button><button class="btn sm ghost" onclick="APP.openSub(\'search\',\'rules\')">Правила поиска</button></div></div>' +
       (state.free ? '<div class="quote">Вопрос, который вы хотели проверить: «' + esc(state.free) + '». Превратите его в одно решение ниже.</div>' : '') +
       cards + form;
   }
@@ -2137,6 +2291,18 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         ? 'Стартовый набор скрыт — в списке только ваши источники.'
         : 'В списке — стартовый набор-пример (' + (DATA.sources || []).filter(function (x) { return x.kind === 'YouTube'; }).length + ' YouTube + ' + (DATA.sources || []).filter(function (x) { return x.kind !== 'YouTube'; }).length + ' Telegram). Оценивайте как есть или очистите и добавьте свои.') +
       ' <button class="linkbtn" onclick="APP.toggleTemplateSources()">' + (state.tplSourcesHidden ? 'Вернуть шаблон' : 'Скрыть шаблон') + '</button></p>' +
+      '<details class="acc" open><summary>Роли источников: 4–6 под один вопрос</summary><div class="accbody">' +
+      '<p class="small">Под каждый вопрос — 4–6 источников по ролям, всего не больше 20 (ядро 5–7). Не меньше 1/5 внимания — скептикам и несогласным. Новый источник появляется — старый уходит.</p>' +
+      '<div class="tblwrap"><table class="tbl"><tr><th>Роль</th><th>Зачем</th><th>Пример</th></tr>' +
+      DATA.roles.map(function (r) { return '<tr><td><b>' + esc(r.role) + '</b></td><td>' + esc(r.why) + '</td><td>' + esc(r.ex) + '</td></tr>'; }).join('') +
+      '</table></div></div></details>' +
+      '<details class="acc"><summary>Стартовые наборы источников (3 области)</summary><div class="accbody">' +
+      DATA.starters.map(function (st) {
+        return '<div class="card" style="box-shadow:none;margin-bottom:10px"><b>' + esc(st.area) + '</b> <span class="small muted">— ' + esc(st.who) + '</span>' +
+          '<div class="tblwrap" style="margin-top:6px"><table class="tbl">' +
+          st.items.map(function (it) { return '<tr><td style="width:130px"><b>' + esc(it.r) + '</b></td><td>' + esc(it.s) + '</td></tr>'; }).join('') +
+          '</table></div><p class="small muted" style="margin:6px 0 0">Глубина: ' + esc(st.deep) + '</p></div>';
+      }).join('') + '</div></details>' +
       '<p class="sub">Оценка: 0–1 — шум / в архив; 2 — наблюдать; 3–4 — полезно; 5 — дал решение. Ревизия раз в месяц: ' +
       '<b>' + (review ? 'последняя ' + esc(review) : 'ещё не было') + '</b> ' +
       '<button class="linkbtn" onclick="APP.reviewDone()">ревизия проведена ✓</button></p>' +
@@ -2169,7 +2335,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       (DATA.leverPrinciples || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
       '<p class="small muted">Tier S — делать первым; Tier A — высокий рычаг, если подходит ситуация; анти-рычаги — переоценённое и ловушки. ★★★ сильная эмпирика · ★★ сходящиеся данные или теория · ★ эвристика и практика.</p></div></details>';
     return '<p class="sub">15 рычагов и 6 анти-рычагов: что умножает результат, а что только кажется полезным. Нажмите на карточку — суть, научная опора, минимальный шаг и ритм.</p>' +
-      '<div class="row" style="margin-bottom:10px"><button class="btn sm" onclick="APP.openLeverPicker()">Как выбрать свой рычаг</button><button class="btn sm ghost" onclick="APP.openSub(\'plan\',\'rules\')">Правила и формат</button></div>' +
+      '<div class="row" style="margin-bottom:10px"><button class="btn sm" onclick="APP.openLeverPicker()">Как выбрать свой рычаг</button><button class="btn sm ghost" onclick="APP.openSub(\'search\',\'rules\')">Правила и формат</button></div>' +
       principles +
       '<details class="acc"><summary>Карта: 4 контура и 15 рычагов</summary><div class="accbody"><p class="small muted">Клик по узлу — суть, научная опора и минимальный шаг.</p>' + mapBlock() + '</div></details>' +
       '<div class="seg" id="lvSeg">' + seg + '</div>' +
@@ -2326,7 +2492,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var lead = '';
     if (!(state.decisions || []).length) {
       lead = '<div class="card goalcard" style="margin-bottom:12px"><b>Сначала — цель.</b> <span class="small muted">Запишите одно дело на 90 дней, и эти шаги станут понятнее.</span>' +
-        '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'plan\',\'decisions\')">Записать цель</button></div></div>';
+        '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'decision\',\'questions\')">Записать цель</button></div></div>';
     }
     return lead + '<p class="sub">Это не обязательная программа, а подсказка по шагам. Отмечайте то, что действительно помогает вашей цели. Сделано: <b>' + done + ' из ' + total + '</b>.</p>' +
       '<div class="card"><div class="progress"><i id="planBar" style="width:' + pct + '%"></i></div>' +
@@ -2374,28 +2540,22 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       return '<div class="card rulecard"><div class="tlab">Правило ' + r.n + '</div><b>' + esc(r.title) + '</b>' +
         '<p style="margin:6px 0 4px">' + esc(r.text) + '</p><p class="small muted" style="margin:0">' + esc(r.step) + '</p></div>';
     }).join('');
-    var fn = (DATA.functions || []).map(function (f) {
-      return '<div class="card" style="box-shadow:none"><b>' + esc(f.name) + '</b><p class="small muted" style="margin:4px 0 0">' + esc(f.desc) + '</p></div>';
-    }).join('');
-    var roles = (DATA.roles || []).map(function (r) {
-      return '<tr><td><b>' + esc(r.role) + '</b></td><td>' + esc(r.why) + '</td><td>' + esc(r.ex) + '</td></tr>';
-    }).join('');
-    return '<p class="sub">Система наблюдения за полем: что изучать, за кем следить и зачем. Главный критерий — <b>меняет ли это ваше решение</b>; качество меряется калибровкой, а не количеством прочитанного.</p>' +
+    return '<p class="sub">Шаг 3 — как искать под свой вопрос: сначала правила, потом — как читать, откуда брать и что записывать. Главный критерий — <b>меняет ли это ваше решение</b>.</p>' +
       '<h2>4 правила старта</h2>' + r4 +
       '<h2>10 правил</h2><div class="card"><ol class="ulist">' + (DATA.rules10 || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div>' +
-      '<h2>6 функций наблюдения</h2><p class="small muted">Если не сформулировать, какую функцию вы сейчас закрываете, любая лента превращается в развлечение.</p><div class="grid c2">' + fn + '</div>' +
-      '<h2>Источник идёт за вопросом, а не наоборот</h2><p class="small muted">На один вопрос — 4–6 источников по ролям, не больше. Не меньше 1/5 внимания — скептикам и несогласным.</p>' +
-      '<div class="tblwrap"><table class="tbl"><tr><th>Роль</th><th>Зачем</th><th>Пример</th></tr>' + roles + '</table></div>' +
-      '<h2>Формат дайджеста</h2><ul class="ulist">' + (DATA.digestFormat || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
       '<h2>Антипаттерны</h2><div class="grid c2">' + (DATA.antiPatterns || []).map(function (a) {
         return '<div class="card" style="box-shadow:none"><b>' + esc(a.name) + '</b><p class="small muted" style="margin:4px 0 0">' + esc(a.fix) + '</p></div>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' +
+      '<div class="card" style="margin-top:14px"><b>Дальше по шагу 3</b><div class="row">' +
+      '<button class="btn sm" onclick="APP.openSub(\'search\',\'reading\')">Как читать: функции, триаж, протокол</button>' +
+      '<button class="btn sm" onclick="APP.openSub(\'search\',\'sources\')">Откуда брать: роли, стартеры, журнал</button>' +
+      '<button class="btn sm" onclick="APP.openSub(\'search\',\'digest\')">Что записывать: дайджест</button></div></div>';
   }
 
   function viewKnowledge() {
     var mlevel = { high: ['высокая', 'good'], mid: ['средняя', 'mid'], low: ['низкая', 'bad'], myth: ['миф', 'myth'] };
-    return '<h2 style="margin-top:6px">Методы: правила и протоколы</h2>' +
-      '<p class="sub">Всё, что нужно, чтобы фильтровать, выбирать и учиться. Раскройте нужный блок.</p>' +
+    return '<h2 style="margin-top:6px">Как читать: фильтры, протокол, техники</h2>' +
+      '<p class="sub">Шаг 3, часть вторая: как быстро отсеивать, читать и учиться. Раскройте нужный блок.</p>' +
 
       '<details class="acc" open><summary>Триаж: 4 вопроса за 90 секунд</summary><div class="accbody"><div class="tri">' +
       '<ol>' + DATA.triage.questions.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>' +
@@ -2433,10 +2593,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       '<p class="small">Правила: <b>1 вопрос → 1 артефакт за 30 дней</b> · два трека: «навсегда» (вероятность, статистика, причинность, письмо) и «по требованию» (тул, API) · WIP: ≤3 вопроса.</p>' +
       '</div></details>' +
 
-      '<details class="acc"><summary>Как выбирать, за кем следить: роли, правила, флаги</summary><div class="accbody">' +
-      '<h3>Источник идёт за вопросом, а не наоборот</h3><div class="tblwrap"><table class="tbl"><tr><th>Роль</th><th>Зачем</th><th>Пример</th></tr>' +
-      DATA.roles.map(function (r) { return '<tr><td><b>' + esc(r.role) + '</b></td><td>' + esc(r.why) + '</td><td>' + esc(r.ex) + '</td></tr>'; }).join('') +
-      '</table></div>' +
+      '<details class="acc"><summary>Флаги источника и три прохода по статье</summary><div class="accbody">' +
+      '<p class="small">Роли источников — во вкладке «Источники». Здесь — как проверить сам источник.</p>' +
       '<p class="small" style="margin-top:8px">Правило 1/5 — минимум 20% внимания скептикам. Правило пяти — на один вопрос 4–6 источников по ролям. Снежный ком (Wohlin, 2014): 3–5 ключевых работ → ссылки назад и цитирующие вперёд.</p>' +
       '<div class="grid c2" style="margin-top:10px">' +
       '<div class="card" style="box-shadow:none"><b class="good">Зелёные флаги</b><ul class="ulist small">' + DATA.flags.green.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
@@ -2455,28 +2613,6 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         return '<div class="mitem"><span>' + esc(m.name) + '<br><span class="small muted">' + esc(m.note) + '</span></span><span class="tag ' + mlevel[m.level][1] + '">' + mlevel[m.level][0] + '</span></div>';
       }).join('') + '</div></div></details>' +
 
-      '<details class="acc"><summary>Стартовые наборы источников (3 области)</summary><div class="accbody">' +
-      DATA.starters.map(function (s) {
-        return '<div class="card" style="box-shadow:none;margin-bottom:10px"><b>' + esc(s.area) + '</b> <span class="small muted">— ' + esc(s.who) + '</span>' +
-          '<div class="tblwrap" style="margin-top:6px"><table class="tbl">' +
-          s.items.map(function (i) { return '<tr><td style="width:130px"><b>' + esc(i.r) + '</b></td><td>' + esc(i.s) + '</td></tr>'; }).join('') +
-          '</table></div><p class="small muted" style="margin:6px 0 0">Глубина: ' + esc(s.deep) + '</p></div>';
-      }).join('') + '</div></details>' +
-
-      '<details class="acc"><summary>Лимиты внимания и недельный ритм</summary><div class="accbody"><ul class="ulist">' +
-      DATA.limits.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
-      '<div class="tblwrap"><table class="tbl"><tr><th>Что</th><th>Сколько</th><th>Как</th></tr>' +
-      DATA.weekly.map(function (w) { return '<tr><td><b>' + esc(w.what) + '</b></td><td>' + esc(w.time) + '</td><td>' + esc(w.how) + '</td></tr>'; }).join('') +
-      '</table></div></div></details>' +
-
-      '<details class="acc"><summary>Антипаттерны</summary><div class="accbody"><ul class="ulist">' +
-      '<li>FOMO и «уследить за всем» — неверная метрика.</li>' +
-      '<li>Коллекционерство: закладка — не знание.</li>' +
-      '<li>Продуктивная прокрастинация: «поучусь ещё» вместо маленького действия.</li>' +
-      '<li>Бесконечная настройка системы вместо чтения первоисточника.</li>' +
-      '<li>Только подтверждающее — лечится правилом 1/5.</li>' +
-      '<li>Новость как важность: для фундамента правило 5 лет, для LLM — воспроизводимость и дата.</li>' +
-      '<li>Сравнение с чужими таймлайнами: вы видите выживших.</li>' +
       '</ul></div></details>';
   }
 
@@ -2564,11 +2700,27 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       DATA.quotes.map(function (q) { return '<div class="quote">' + esc(q) + '</div>'; }).join('') + '</div></details>';
   }
 
+  function viewPick() {
+    var F = DATA.leverPicker || {};
+    var steps = (F.steps || []).map(function (st, i) {
+      return '<li class="dfstep"><b>' + (i + 1) + '. ' + esc(st.q) + '</b><div class="small muted">' + esc(st.a) + '</div></li>';
+    }).join('');
+    return '<p class="sub">' + esc(F.lead || '') + '</p>' +
+      (F.formula ? '<div class="card minstep"><b>Формула рычага</b>' + esc(F.formula) + '</div>' : '') +
+      '<div class="card"><ol class="ulist">' + steps + '</ol></div>' +
+      (F.audit ? '<p class="note">' + esc(F.audit) + '</p>' : '') +
+      '<div class="card"><b>Переоценённое — не тратить</b><ul class="ulist small">' + (F.no || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+      '<p class="note">' + esc(F.verdict || '') + '</p>' +
+      '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'what\',\'test\')">Пройти тест: что делать →</button>' +
+      '<button class="btn sm" onclick="APP.openSub(\'what\',\'levers\')">К списку рычагов</button>' +
+      '<button class="btn sm ghost" onclick="APP.openSub(\'what\',\'audit\')">Что уже работает</button></div>';
+  }
+
   var SUBVIEWS = {
-    questions: viewQuestions, forecasts: viewForecasts, rules: viewRules, rhythm: viewRhythm, checklist: viewChecklist,
-    radar: viewRadar, notes: viewNotes, sources: viewSources,
-    levers: viewLevers, audit: viewAudit, knowledge: viewKnowledge, materials: viewMaterials, earn: viewEarn,
-    archive_anketa: viewAnketa
+    test: viewAnketa, pick: viewPick, levers: viewLevers, audit: viewAudit, earn: viewEarn,
+    questions: viewQuestions,
+    rules: viewRules, reading: viewKnowledge, sources: viewSources, digest: viewRadar, notes: viewNotes, materials: viewMaterials,
+    calibration: viewForecasts, review: viewRhythm, steps: viewChecklist
   };
 
   function navSec(id) { return NAV.filter(function (s) { return s.id === id; })[0] || NAV[0]; }
@@ -2611,12 +2763,12 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       html = viewToday();
     } else {
       if (sec.subs && !sec.subs.some(function (x) { return x[0] === sub; })) { sub = sec.subs[0][0]; state.subs = state.subs || {}; state.subs[sec.id] = sub; }
-      var fn = SUBVIEWS[sub] || SUBVIEWS.questions;
+      var fn = SUBVIEWS[sub] || SUBVIEWS.test;
       html = sectionHead(sec, sub) + stripHead(fn());
     }
     app.innerHTML = html;
-    if (sec.id === 'library' && sub === 'audit') updateAuditUI();
-    if (sec.id === 'library' && sub === 'levers') applyLeverFilter();
+    if (sec.id === 'what' && sub === 'audit') updateAuditUI();
+    if (sec.id === 'what' && sub === 'levers') applyLeverFilter();
     if (!keepScroll) window.scrollTo(0, 0);
   }
 
@@ -2632,7 +2784,13 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     if (!raw) return false;
     var parts = raw.split('/');
     var sec = NAV.filter(function (s) { return s.id === parts[0]; })[0];
-    if (!sec) return false;
+    if (!sec) {
+      var lt = legacyTarget(parts[0], parts[1] || '');
+      if (!lt) return false;
+      sec = NAV.filter(function (s) { return s.id === lt.sec; })[0];
+      if (!sec) return false;
+      parts = [lt.sec, lt.sub];
+    }
     var changed = false;
     if (state.tab !== sec.id) { state.tab = sec.id; changed = true; }
     var sub = parts[1] || '';
@@ -2644,7 +2802,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   }
   function afterNav() {
     var sec = navSec(state.tab);
-    if (sec.subs && curSub(sec) === 'anketa' && !hasAnswers() && !state.wiz) { state.wiz = {}; state.wizStep = 0; }
+    if (sec.subs && curSub(sec) === 'test' && !hasAnswers() && !state.wiz) { state.wiz = {}; state.wizStep = 0; }
     var m = $('modal'); if (m && !m.hidden) { m.hidden = true; document.body.style.overflow = ''; modalKind = ''; }
     save();
     try { var h = navHash(); if (h && location.hash !== h) location.hash = h; } catch (e) {}
@@ -2655,7 +2813,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     state.answers = null; state.free = ''; state.audit = {}; state.plan = {}; state.forecasts = []; state.decisions = [];
     state.notes = []; state.sources = {}; state.extraSources = []; state.sourceReview = ''; state.feedHidden = {};
     state.hypo = { way: '', a: {}, d: {} }; state.earnSkill = 'all'; state.earnKind = 'all'; state.earnSpeed = 'all'; state.earnCat = 'all';
-    state.digest = []; state.fnFocus = ''; state.reviews = []; state.wiz = null; state.wizStep = 0; state.demo = false; state.subs = {}; state.tab = 'today'; state.onboardDone = false;
+    state.digest = []; state.fnFocus = ''; state.reviews = []; state.wiz = null; state.wizStep = 0; state.wizDeep = false; state.wizActive = false; state.demo = false; state.subs = {}; state.tab = 'today'; state.onboardDone = false;
     state.tplSourcesHidden = false;
   }
 
@@ -2701,6 +2859,10 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         if (old[1]) { state.subs = state.subs || {}; state.subs[old[0]] = old[1]; }
       } else if (NAV.some(function (s) { return s.id === t; })) {
         state.tab = t;
+      } else if (LEGACY_SECTIONS[t]) {
+        var lt = legacyTarget(t, (state.subs || {})[t] || '');
+        state.tab = lt.sec;
+        if (lt.sub) { state.subs = state.subs || {}; state.subs[lt.sec] = lt.sub; }
       } else {
         state.tab = 'today';
       }
@@ -2708,7 +2870,11 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     },
     openSub: function (secId, subId) {
       var sec = NAV.filter(function (s) { return s.id === secId; })[0];
-      if (!sec) { APP.go(secId); return; }
+      if (!sec) {
+        var lt = legacyTarget(secId, subId || '');
+        if (lt) { APP.openSub(lt.sec, lt.sub); return; }
+        APP.go(secId); return;
+      }
       state.tab = secId;
       if (sec.subs && sec.subs.some(function (x) { return x[0] === subId; })) { state.subs = state.subs || {}; state.subs[secId] = subId; }
       afterNav();
@@ -2728,7 +2894,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     onboardFinish: function (dest) {
       state.onboardDone = true;
       hideModal();
-      if (dest === 'questions') APP.openSub('razbor', 'questions');
+      if (dest === 'test') APP.openSub('what', 'test');
+      else if (dest === 'questions') APP.openSub('decision', 'questions');
       else if (dest === 'demo') APP.loadDemo();
       else { save(); render(); }
     },
@@ -2738,20 +2905,20 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         '<p class="sub">Личная система наблюдения за полем: что изучать, за кем следить и зачем.</p>' +
         '<p class="sub"><b>Цель:</b> принимать более точные решения. Сначала — ваши решения и вопросы, потом источники под них. Читать всё подряд не нужно: 95% можно пропускать.</p>' +
         '<ul class="why">' +
-        '<li><b>Сегодня</b> — ваше решение, следующий шаг, дайджест и калибровка.</li>' +
-        '<li><b>Разбор</b> — решения и вопросы, под каждое — вопрос без ответа и результат к сроку.</li>' +
-        '<li><b>План</b> — 4 правила старта, 10 правил, ритм внимания и итоги.</li>' +
-        '<li><b>Поток</b> — дайджест по формату: первоисточник, что меняет, контр-аргумент, вердикт; копилка и источники.</li>' +
-        '<li><b>Рычаги</b> — 15 рычагов, что уже работает, методы и материалы.</li>' +
+        '<li><b>Сегодня</b> — пульт: что сделать сейчас, ваше решение, прогнозы, дайджест.</li>' +
+        '<li><b>Что делать</b> — тест «что мне делать», как выбрать рычаг, 15 рычагов, что уже работает, заработок.</li>' +
+        '<li><b>Решение</b> — 1–3 решения: решение → вопрос → результат → срок.</li>' +
+        '<li><b>Как искать</b> — правила, как читать, источники, дайджест, копилка, материалы.</li>' +
+        '<li><b>Проверка</b> — калибровка прогнозов, итоги, шаги на 90 дней.</li>' +
         '</ul>' +
         '<p class="note">Без регистрации и сервера: ответы, план и прогнозы хранятся только в этом браузере (localStorage). Копию можно скачать и загрузить в подвале страницы.</p>' +
         '<div class="row"><button class="btn sm primary" onclick="APP.openOnboard()">Как пользоваться →</button>' +
-        '<button class="btn sm ghost" onclick="APP.closeModal();APP.openSub(\'razbor\',\'questions\')">Решения и вопросы</button></div>');
+        '<button class="btn sm ghost" onclick="APP.closeModal();APP.openSub(\'decision\',\'questions\')">Решения и вопросы</button></div>');
     },
     loadDemo: function () {
       function dPlus(n) { return new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); }
       resetData();
-      state.answers = { situation: 'clarity', assets: ['code', 'domain', 'notes', 'english'], talent: ['текст', 'аналитика', 'код'], field: 'aiscience', horizon: 'half', sleep: '7to8', hours: '7to15', time_audit: 'half', dislikes: [] };
+      state.answers = { situation: 'clarity', assets: ['code', 'domain', 'notes', 'english'], talent: ['текст', 'аналитика', 'код'], field: 'aiscience', horizon: 'half', hours: '7to15', time_audit: 'half', dislikes: [], self: { S1: 2, S2: 1, S3: 2, S4: 1, S5: 3, S6: 1, S7: 2 } };
       state.anketaVer = ANKETA_VER;
       state.free = 'Выбрать одно дело для проекта на квартал';
       state.decisions = [
@@ -2771,7 +2938,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       state.sources = { yt1: { score: 4 }, yt2: { score: 2 }, yt3: { score: 5 }, yt4: { score: 1 } };
       state.demo = true;
       state.onboardDone = true;
-      state.tab = 'today'; state.subs = {}; state.wiz = null; state.wizStep = 0;
+      state.tab = 'today'; state.subs = {}; state.wiz = null; state.wizStep = 0; state.wizDeep = false; state.wizActive = false;
       afterNav();
     },
     clearDemo: function () {
@@ -2800,25 +2967,26 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         '<div class="row"><button class="btn sm" onclick="APP.go(\'audit\')">Оценить в аудите →</button></div>');
     },
     closeModal: function () { hideModal(); },
-    openLeverPicker: function () {
-      var F = DATA.leverPicker || {};
-      var steps = (F.steps || []).map(function (s, i) {
-        return '<li class="dfstep"><b>' + (i + 1) + '. ' + esc(s.q) + '</b><div class="small muted">' + esc(s.a) + '</div></li>';
-      }).join('');
-      showModal('<button class="mx" onclick="APP.closeModal()" aria-label="Закрыть">✕</button>' +
-        '<div class="kicker">На что тратить время</div>' +
-        '<h2>Как выбрать свой рычаг</h2>' +
-        '<p class="oblead">' + esc(F.lead || '') + '</p>' +
-        (F.formula ? '<div class="minstep"><b>Формула рычага</b>' + esc(F.formula) + '</div>' : '') +
-        '<ul class="why">' + steps + '</ul>' +
-        (F.audit ? '<p class="note">' + esc(F.audit) + '</p>' : '') +
-        '<div class="minstep"><b>Переоценённое — не тратить</b><ul class="ulist small">' + (F.no || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
-        '<p class="note">' + esc(F.verdict || '') + '</p>' +
-        '<div class="row"><button class="btn sm" onclick="APP.closeModal();APP.openSub(\'library\',\'levers\')">К списку рычагов</button><button class="btn sm primary" onclick="APP.closeModal()">Понятно</button></div>');
-    },
+    openLeverPicker: function () { APP.openSub('what', 'pick'); },
     startWizard: function (fromAnswers) {
       state.wiz = (fromAnswers && state.answers) ? JSON.parse(JSON.stringify(state.answers)) : {};
-      state.wizStep = 0; save(); render();
+      state.wizStep = 0; state.wizDeep = false; state.wizActive = true; save(); render();
+      try { window.scrollTo(0, 0); } catch (e) {}
+    },
+    testDeepen: function () {
+      if (!hasAnswers()) return;
+      state.wiz = JSON.parse(JSON.stringify(state.answers));
+      state.wizDeep = true; state.wizStep = 0; state.wizActive = true; save(); render();
+      try { window.scrollTo(0, 0); } catch (e) {}
+    },
+    wizDeepen: function () {
+      state.wizDeep = true; state.wizStep = 0; state.wizActive = true; save(); render(true);
+    },
+    wizSelf: function (id, v) {
+      var w = state.wiz || (state.wiz = {});
+      w.self = w.self || {};
+      w.self[id] = +v;
+      save(); render(true);
     },
     wizPick: function (qid, oid) {
       var w = state.wiz || (state.wiz = {});
@@ -2840,12 +3008,12 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     wizBack: function () { state.wizStep = Math.max(0, (state.wizStep || 0) - 1); save(); render(true); },
     wizSkip: function () {
       var w = state.wiz || (state.wiz = {});
-      var vis = visibleQuestions(w);
+      var vis = wizardList(w, !!state.wizDeep);
       var idx = Math.min(state.wizStep || 0, vis.length);
       if (idx < vis.length) {
         var q = vis[idx];
         if (q.id === 'situation') { save(); render(true); return; }
-        w[q.id] = q.multi ? [] : '';
+        if (q.type !== 'self') w[q.id] = q.multi ? [] : '';
       }
       state.wizStep = idx + 1; save(); render(true);
     },
@@ -2853,24 +3021,31 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       var w = state.wiz || {};
       var ta = $('wiz_free');
       if (!w.situation) { state.wizStep = 0; save(); render(true); return; }
-      var ans = {};
-      visibleQuestions(w).forEach(function (q) {
-        if (Object.prototype.hasOwnProperty.call(w, q.id)) {
-          var v = w[q.id];
-          if (q.multi ? (Array.isArray(v) && v.length) : (v !== '' && v !== undefined && v !== null)) ans[q.id] = v;
-        }
-      });
-      if (!Object.keys(ans).length) { state.wizStep = 0; save(); render(true); return; }
+      var ans = collectAnswers(w);
+      if (!Object.keys(ans).filter(function (k) { return k !== 'self'; }).length) { state.wizStep = 0; save(); render(true); return; }
       state.answers = ans;
       state.anketaVer = ANKETA_VER;
+      if (ans.self) Object.keys(ans.self).forEach(function (k) { state.audit[k] = ans.self[k]; });
       state.free = ta ? ta.value.trim() : (state.free || '');
-      state.wiz = null; state.wizStep = 0;
+      state.wiz = null; state.wizStep = 0; state.wizDeep = false; state.wizActive = false;
       save(); render();
     },
     clearAnketa: function () {
       state.answers = null; state.free = '';
-      state.wiz = {}; state.wizStep = 0;
+      state.wiz = {}; state.wizStep = 0; state.wizDeep = false; state.wizActive = false;
       save(); render();
+    },
+    testToDecision: function () {
+      if (!hasAnswers()) return;
+      var res = computeProfile(state.answers);
+      var v = anketaVerdict(state.answers, res);
+      var d = v.decision || {};
+      if (!d.title) return;
+      state.decisions = state.decisions || [];
+      var due = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+      state.decisions.unshift({ id: 'd' + Date.now(), title: d.title, question: d.question || '', artifact: d.artifact || '', due: due, status: 'open' });
+      save();
+      APP.openSub('decision', 'questions');
     },
     filterLevers: function (f, el) {
       state.lvFilter = f; save();
@@ -3086,17 +3261,24 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
   });
 
-  if (state.tab && OLD_TABS[state.tab]) {
-    var _o = OLD_TABS[state.tab];
-    state.tab = _o[0];
-    if (_o[1]) { state.subs = state.subs || {}; if (!state.subs[_o[0]]) state.subs[_o[0]] = _o[1]; }
-  }
-  if (!NAV.some(function (s) { return s.id === state.tab; })) state.tab = 'today';
+  (function normalizeLegacyNav() {
+    var t = state.tab;
+    if (OLD_TABS[t]) {
+      var _o = OLD_TABS[t];
+      state.tab = _o[0];
+      if (_o[1]) { state.subs = state.subs || {}; if (!state.subs[_o[0]]) state.subs[_o[0]] = _o[1]; }
+    } else if (LEGACY_SECTIONS[t]) {
+      var _lt = legacyTarget(t, (state.subs || {})[t] || '');
+      state.tab = _lt.sec;
+      if (_lt.sub) { state.subs = state.subs || {}; state.subs[_lt.sec] = _lt.sub; }
+    }
+    if (!NAV.some(function (s) { return s.id === state.tab; })) state.tab = 'today';
+  })();
   applyHash();
   window.addEventListener('hashchange', function () {
     if (!applyHash()) return;
     var _sec = navSec(state.tab);
-    if (_sec.subs && curSub(_sec) === 'anketa' && !hasAnswers() && !state.wiz) { state.wiz = {}; state.wizStep = 0; }
+    if (_sec.subs && curSub(_sec) === 'test' && !hasAnswers() && !state.wiz) { state.wiz = {}; state.wizStep = 0; }
     render();
   });
   render();
