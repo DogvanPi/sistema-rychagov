@@ -167,6 +167,16 @@ p{margin:8px 0}
 .modal{position:fixed;inset:0;background:rgba(10,12,14,.5);z-index:60;display:grid;place-items:center;padding:18px}
 .modalbox{background:var(--panel);border-radius:18px;max-width:640px;width:100%;max-height:86vh;overflow:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.35);border:1px solid var(--line)}
 .modalbox h2{margin:4px 0 2px;font-size:22px}
+.obdots{display:flex;gap:6px;margin:2px 0 10px}
+.obdot{width:24px;height:4px;border-radius:2px;background:var(--line)}
+.obdot.on{background:var(--accent)}
+.oblead{font-size:15px;margin:8px 0 10px}
+.oblist{margin:8px 0 12px;padding-left:20px}
+.oblist li{margin:6px 0}
+.obwhere{background:var(--panel2);border-radius:10px;padding:9px 12px;font-size:13.5px;color:var(--muted);margin:10px 0 4px}
+.obnav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.obnav .sp{flex:1}
+.obcta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .mx{float:right;border:0;background:var(--panel2);color:var(--ink);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px}
 .why{margin:10px 0 4px;padding-left:20px}
 .why li{margin:5px 0}
@@ -359,7 +369,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   <div class="topin">
     <div class="brand" onclick="APP.go('today')" title="На главную">
       <span class="logo">◎</span>
-      <div class="brandtxt"><b>Система рычагов</b><small>разбор · рычаги · план на 90 дней</small></div>
+      <div class="brandtxt"><b>Система рычагов</b><small>что изучать · за кем следить · зачем</small></div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Разделы"></nav>
     <button class="iconbtn" id="aboutBtn" onclick="APP.openAbout()" title="О проекте" aria-label="О проекте">?</button>
@@ -376,6 +386,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       <button class="linkbtn" onclick="APP.exportAll()">Скачать копию (JSON)</button>
       <button class="linkbtn" onclick="document.getElementById('impFile').click()">Загрузить копию (JSON)</button>
       <input type="file" id="impFile" accept=".json,application/json" style="display:none" onchange="APP.importAll(this)">
+      <button class="linkbtn" onclick="APP.openOnboard()">Как пользоваться</button>
       <button class="linkbtn" onclick="APP.resetAll()">Сбросить всё</button>
     </span>
   </div>
@@ -794,6 +805,83 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     'Проверка: что исчезнет из вашего списка, если это сделать? И сократится ли результат на 20%, если убрать 20% усилий?'
   ],
 
+  onboarding: [
+    {
+      kicker: 'Зачем это всё',
+      title: 'Не читать больше, а принимать более точные решения',
+      lead: 'Наблюдение за полем — это не лента новостей. У него шесть функций, и у каждой один вопрос: какое моё решение это улучшит?',
+      bullets: [
+        'Факты и данные — что работает на самом деле: код, данные, бенчмарки, исследования.',
+        'Карта поля — кто лидеры, где деньги, какие темы уже заняты.',
+        'Раннее предупреждение — что только появляется: препринты, проекты, гранты, вакансии.',
+        'Красная команда — что опровергает вашу картину мира; таким источникам — не меньше 1/5 внимания.',
+        'Калибровка — записывать прогнозы с вероятностью и датой и сверять их.',
+        'Люди и связи — у кого подсмотреть, как делать, и с кем поговорить.'
+      ],
+      where: 'Если не назвать функцию, которую вы закрываете, любая лента превращается в развлечение.'
+    },
+    {
+      kicker: 'Ваш фокус',
+      title: 'Сначала решение — потом источники',
+      lead: 'Выпишите 1–3 решения на ближайшее время. Под каждое — вопрос, на который вы не можете ответить сейчас, и результат к сроку.',
+      bullets: [
+        'Решение: «Какой вопрос проекта проверить первым».',
+        'Вопрос: «Какой из двух подходов даёт результат на моих данных?».',
+        'Результат к сроку: заметка-вывод, тест, прототип или оффер.',
+        'Всё, что не помогает ответить на этот вопрос, — фон.'
+      ],
+      where: 'Где: Разбор → Решения и вопросы.'
+    },
+    {
+      kicker: 'Поток',
+      title: 'Читайте по формату, а не всё подряд',
+      lead: 'Один пункт дайджеста — не пересказ новости, а фильтр: стоит ли тратить на него время.',
+      bullets: [
+        'Первоисточник → суть в 1–2 фразы → что это меняет у меня → контр-аргумент → вердикт «глубоко» или «пропустить».',
+        'Под один вопрос — 4–6 источников по ролям, всего не больше 20.',
+        'Не меньше 1/5 внимания — тем, кто с вами не согласен.',
+        'Не можете назвать, что это меняет, — пропускайте. 15 минут в день на дайджест.'
+      ],
+      where: 'Где: Поток → Дайджест.'
+    },
+    {
+      kicker: 'Калибровка',
+      title: 'Проверяйте суждения, а не количество прочитанного',
+      lead: 'Качество системы меряется точностью прогнозов, а не числом прочитанных статей.',
+      bullets: [
+        'Запишите прогноз с вероятностью и датой: «Выйдет статья — 65%, до 1 февраля».',
+        'Когда срок придёт, отметьте: сбылось или нет.',
+        'Смотрите, где вы систематически ошибаетесь, и меняйте решения.'
+      ],
+      where: 'Где: Разбор → Калибровка.'
+    },
+    {
+      kicker: 'Карта',
+      title: 'Где что лежит',
+      lead: 'Пять разделов — по одному вопросу на каждый.',
+      bullets: [
+        'Сегодня — главное на сегодня: ваше решение, следующий шаг, дайджест и калибровка.',
+        'Разбор — решения и вопросы; калибровка прогнозов.',
+        'План — 4 правила старта, 10 правил, ритм внимания и шаги.',
+        'Поток — дайджест, копилка и источники.',
+        'Рычаги — 15 рычагов, что уже работает, методы, материалы и заработок.'
+      ],
+      where: 'Онбординг можно перезапустить в «?» → «О проекте» или ссылкой в подвале.'
+    },
+    {
+      kicker: 'Старт',
+      title: 'Ритм внимания и первый шаг',
+      lead: 'Не читать всё, а держать ритм и задавать вопросы к решениям.',
+      bullets: [
+        'Каждый день — 15 минут на дайджест.',
+        'Каждую неделю — 2–4 часа глубины и 1–2 часа действия.',
+        'Каждый месяц — 30 минут ревизии: кого выгнать, что закрыть.',
+        'Сегодня: одно решение, один вопрос, один прогноз.'
+      ],
+      where: 'Можно сначала записать решение, посмотреть пример или просто осмотреться.'
+    }
+  ],
+
   quotes: [
     '«Богатство информации означает бедность внимания» — Герберт Саймон, 1971',
     'Информация имеет цену только через решение (value of information).',
@@ -1137,7 +1225,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   var KEY = 'leverage_base_v1';
   var ANKETA_VER = 2;
   var state = {
-    tab: 'overview', subs: {}, demo: false, theme: 'light', tplSourcesHidden: false, answers: null, free: '', wiz: null, wizStep: 0,
+    tab: 'overview', subs: {}, demo: false, theme: 'light', tplSourcesHidden: false, onboardDone: false, answers: null, free: '', wiz: null, wizStep: 0,
     audit: {}, plan: {}, forecasts: [], decisions: [], notes: [], sources: {}, extraSources: [], srcFilter: 'all', sourceReview: '', feedHidden: {}, feedKind: 'all', digest: [], fnFocus: '', earnCat: 'all', earnSkill: 'all', earnKind: 'all', earnSpeed: 'all', hypo: { way: '', a: {}, d: {} }, reviews: [], lvFilter: 'all', lvSearch: ''
   };
   try {
@@ -1165,6 +1253,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   if (typeof state.wizStep !== 'number') state.wizStep = 0;
   if (!state.subs || typeof state.subs !== 'object') state.subs = {};
   if (typeof state.demo !== 'boolean') state.demo = false;
+  if (typeof state.onboardDone !== 'boolean') state.onboardDone = false;
   /* Анкета v2 (разбор «чем заниматься»): старые ответы несовместимы — сбрасываем один раз. */
   if (state.anketaVer !== ANKETA_VER) {
     if (state.answers) { state.answers = null; state.free = ''; }
@@ -1200,9 +1289,12 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   function applyThemeMeta() { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', state.theme === 'dark' ? '#0f1419' : '#0e7a65'); }
   function applyTheme() { document.documentElement.dataset.theme = state.theme === 'dark' ? 'dark' : 'light'; applyThemeMeta(); }
   var lastFocusEl = null;
+  var obStep = 0;
+  var modalKind = '';
   function focusablesIn(root) { return Array.prototype.slice.call(root.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(function (el) { return !el.disabled; }); }
-  function showModal(html) {
+  function showModal(html, kind) {
     lastFocusEl = document.activeElement;
+    modalKind = kind || '';
     var box = $('modalbox');
     box.innerHTML = html;
     $('modal').hidden = false;
@@ -1212,6 +1304,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   }
   function hideModal() {
     var m = $('modal'); if (!m || m.hidden) return;
+    if (modalKind === 'onboard') { state.onboardDone = true; save(); }
+    modalKind = '';
     m.hidden = true; document.body.style.overflow = '';
     if (lastFocusEl && typeof lastFocusEl.focus === 'function') { try { lastFocusEl.focus(); } catch (e) {} }
     lastFocusEl = null;
@@ -1344,6 +1438,33 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     ];
   }
 
+  function renderOnboard() {
+    var steps = DATA.onboarding || [];
+    if (!steps.length) { state.onboardDone = true; save(); return; }
+    if (obStep < 0) obStep = 0;
+    if (obStep >= steps.length) obStep = steps.length - 1;
+    var st = steps[obStep], n = steps.length;
+    var dots = steps.map(function (_, i) { return '<span class="obdot' + (i === obStep ? ' on' : '') + '"></span>'; }).join('');
+    var bullets = (st.bullets || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+    var last = obStep === n - 1;
+    var html = '<button class="mx" onclick="APP.closeModal()" aria-label="Закрыть">✕</button>' +
+      '<div class="obdots">' + dots + '</div>' +
+      '<div class="kicker">Онбординг · шаг ' + (obStep + 1) + ' из ' + n + (st.kicker ? ' · ' + esc(st.kicker) : '') + '</div>' +
+      '<h2>' + esc(st.title) + '</h2>' +
+      '<p class="oblead">' + esc(st.lead) + '</p>' +
+      (bullets ? '<ul class="oblist">' + bullets + '</ul>' : '') +
+      (st.where ? '<div class="obwhere">' + esc(st.where) + '</div>' : '') +
+      (last
+        ? '<div class="obcta"><button class="btn primary" onclick="APP.onboardFinish(\'questions\')">Записать первое решение →</button>' +
+          '<button class="btn" onclick="APP.onboardFinish(\'demo\')">Посмотреть на примере</button>' +
+          '<button class="linkbtn" onclick="APP.onboardFinish(\'stay\')">Осмотреться</button></div>' +
+          '<div class="obnav"><button class="btn sm ghost" onclick="APP.onboardPrev()">← Назад</button><span class="sp"></span><button class="linkbtn" onclick="APP.onboardSkip()">Пропустить</button></div>'
+        : '<div class="obnav"><button class="btn sm ghost" onclick="APP.onboardPrev()"' + (obStep === 0 ? ' style="visibility:hidden"' : '') + '>← Назад</button><span class="sp"></span>' +
+          '<button class="linkbtn" onclick="APP.onboardSkip()">Пропустить</button>' +
+          '<button class="btn sm primary" onclick="APP.onboardNext()">Дальше →</button></div>');
+    showModal(html, 'onboard');
+  }
+
   function activeDecisionToday() {
     return (state.decisions || []).filter(function (d) { return d.status === 'open'; })[0] || null;
   }
@@ -1396,8 +1517,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         '<p class="small muted" style="margin-top:8px">Как это работает: 1–3 решения и вопрос под каждое → дайджест по формату (первоисточник, что меняет, контр-аргумент, вердикт) → прогнозы с вероятностью и датой, чтобы калиброваться. Ответы хранятся только в вашем браузере.</p>' +
         '<div class="herobtns">' +
         '<button class="btn primary" onclick="APP.openSub(\'razbor\',\'questions\')">Начать с решений →</button>' +
-        '<button class="btn" onclick="APP.loadDemo()">Посмотреть пример</button>' +
-        '<button class="btn ghost" onclick="APP.openAbout()">О проекте</button>' +
+        '<button class="btn" onclick="APP.openOnboard()">Как пользоваться</button>' +
+        '<button class="btn ghost" onclick="APP.loadDemo()">Посмотреть пример</button>' +
         '</div>' +
         '<div class="tsteps">' +
         '<div><b>1 · Решения и вопросы</b><span>1–3 решения, под каждое — вопрос без ответа</span></div>' +
@@ -1441,7 +1562,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       '<div class="row"><button class="btn sm" onclick="APP.openSub(\'library\',\'audit\')">Проверить рычаги</button></div></div>' +
       '</div>' +
       fnBlockToday() +
-      '<div class="card pathcard"><h3 style="margin-top:0">Ваш путь</h3>' + steps + '</div>';
+      '<div class="card pathcard"><h3 style="margin-top:0">Ваш путь</h3>' + steps +
+      '<div class="row" style="margin-top:8px"><button class="linkbtn" onclick="APP.openOnboard()">Как пользоваться сайтом</button></div></div>';
   }
 
   /* ---------- анкета: адаптивные правила видимости ---------- */
@@ -2499,7 +2621,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   function afterNav() {
     var sec = navSec(state.tab);
     if (sec.subs && curSub(sec) === 'anketa' && !hasAnswers() && !state.wiz) { state.wiz = {}; state.wizStep = 0; }
-    var m = $('modal'); if (m && !m.hidden) { m.hidden = true; document.body.style.overflow = ''; }
+    var m = $('modal'); if (m && !m.hidden) { m.hidden = true; document.body.style.overflow = ''; modalKind = ''; }
     save();
     try { var h = navHash(); if (h && location.hash !== h) location.hash = h; } catch (e) {}
     render();
@@ -2509,7 +2631,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     state.answers = null; state.free = ''; state.audit = {}; state.plan = {}; state.forecasts = []; state.decisions = [];
     state.notes = []; state.sources = {}; state.extraSources = []; state.sourceReview = ''; state.feedHidden = {};
     state.hypo = { way: '', a: {}, d: {} }; state.earnSkill = 'all'; state.earnKind = 'all'; state.earnSpeed = 'all'; state.earnCat = 'all';
-    state.digest = []; state.fnFocus = ''; state.reviews = []; state.wiz = null; state.wizStep = 0; state.demo = false; state.subs = {}; state.tab = 'today';
+    state.digest = []; state.fnFocus = ''; state.reviews = []; state.wiz = null; state.wizStep = 0; state.demo = false; state.subs = {}; state.tab = 'today'; state.onboardDone = false;
     state.tplSourcesHidden = false;
   }
 
@@ -2534,6 +2656,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     ['free', 'sourceReview', 'fnFocus'].forEach(function (k) { if (typeof d[k] === 'string') out[k] = d[k]; });
     if (d.theme === 'light' || d.theme === 'dark') out.theme = d.theme;
     if (typeof d.tplSourcesHidden === 'boolean') out.tplSourcesHidden = d.tplSourcesHidden;
+    if (typeof d.onboardDone === 'boolean') out.onboardDone = d.onboardDone;
     if (d.hypo && typeof d.hypo === 'object' && !Array.isArray(d.hypo)) {
       out.hypo = { way: typeof d.hypo.way === 'string' ? d.hypo.way : '', a: (d.hypo.a && typeof d.hypo.a === 'object' && !Array.isArray(d.hypo.a)) ? d.hypo.a : {}, d: (d.hypo.d && typeof d.hypo.d === 'object' && !Array.isArray(d.hypo.d)) ? d.hypo.d : {} };
     }
@@ -2566,6 +2689,25 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       if (sec.subs && sec.subs.some(function (x) { return x[0] === subId; })) { state.subs = state.subs || {}; state.subs[secId] = subId; }
       afterNav();
     },
+    openOnboard: function () {
+      obStep = 0; renderOnboard();
+    },
+    onboardNext: function () {
+      obStep++; renderOnboard();
+    },
+    onboardPrev: function () {
+      obStep--; renderOnboard();
+    },
+    onboardSkip: function () {
+      state.onboardDone = true; save(); hideModal();
+    },
+    onboardFinish: function (dest) {
+      state.onboardDone = true;
+      hideModal();
+      if (dest === 'questions') APP.openSub('razbor', 'questions');
+      else if (dest === 'demo') APP.loadDemo();
+      else { save(); render(); }
+    },
     openAbout: function () {
       showModal('<button class="mx" onclick="APP.closeModal()" aria-label="Закрыть">✕</button>' +
         '<div class="kicker">О проекте</div><h2>Система рычагов</h2>' +
@@ -2579,7 +2721,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         '<li><b>Рычаги</b> — 15 рычагов, что уже работает, методы и материалы.</li>' +
         '</ul>' +
         '<p class="note">Без регистрации и сервера: ответы, план и прогнозы хранятся только в этом браузере (localStorage). Копию можно скачать и загрузить в подвале страницы.</p>' +
-        '<div class="row"><button class="btn sm primary" onclick="APP.closeModal();APP.openSub(\'razbor\',\'questions\')">Пройти разбор →</button></div>');
+        '<div class="row"><button class="btn sm primary" onclick="APP.openOnboard()">Как пользоваться →</button>' +
+        '<button class="btn sm ghost" onclick="APP.closeModal();APP.openSub(\'razbor\',\'questions\')">Решения и вопросы</button></div>');
     },
     loadDemo: function () {
       function dPlus(n) { return new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); }
@@ -2603,11 +2746,12 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       state.notes = [{ id: 'n_demo1', text: 'Демо-заметка: разбор отчёта Future of Jobs — что меняется в найме', dId: 'demo1', ts: Date.now(), done: false }];
       state.sources = { yt1: { score: 4 }, yt2: { score: 2 }, yt3: { score: 5 }, yt4: { score: 1 } };
       state.demo = true;
+      state.onboardDone = true;
       state.tab = 'today'; state.subs = {}; state.wiz = null; state.wizStep = 0;
       afterNav();
     },
     clearDemo: function () {
-      resetData(); save(); afterNav();
+      resetData(); state.onboardDone = true; save(); afterNav();
     },
     toggleTheme: function () {
       var d = document.documentElement;
@@ -2916,6 +3060,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     render();
   });
   render();
+  if (!state.onboardDone) { try { renderOnboard(); } catch (e) {} }
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener('load', function () { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} });
