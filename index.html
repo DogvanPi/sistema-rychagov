@@ -1731,7 +1731,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       }
       var deepLeft = deep ? 0 : visibleQuestions(draft, true).filter(function (q) { return draft[q.id] === undefined || draft[q.id] === ''; }).length;
       return head + '<div class="card wiz"><div class="qtitle"><b>Какой вопрос проверить первым?</b> <small>необязательно — одной строкой</small></div>' +
-        '<p class="qhelp">Напишите вопрос, на который хотите получить ответ в ближайшее время: кто клиент и что вы предлагаете — или что именно хотите проверить.</p>' +
+        '<p class="qhelp">Напишите вопрос, на который хотите получить ответ в ближайшее время. Он попадёт в результат: отдельным вариантом старта и в черновик решения — что именно проверить и о чём искать информацию.</p>' +
         '<textarea id="wiz_free" rows="2" class="wint" aria-label="Какой вопрос проверить первым?" placeholder="Напр. «Что проверить в этом месяце?» или «Какой результат хочу к концу квартала?»">' + esc(state.free || '') + '</textarea>' +
         '<div class="row"><button class="btn ghost" onclick="APP.wizBack()">← Назад</button>' +
         (deepLeft ? '<button class="btn" onclick="APP.wizDeepen()">Уточнить ответы (+' + deepLeft + ')</button>' : '') +
@@ -1895,12 +1895,22 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var list = [];
     if (wb.length || ans.situation === 'energy') {
       var bNames = wb.map(function (id) { return DATA.levers[id].name.toLowerCase(); }).join(' и ');
+      var bLever = wb.length ? wb[0] : 'S1';
       list.push({ id: 'base', title: 'Наладить сон и внимание',
         why: wb.length ? ('мини-чек: ' + bNames + ' ниже нормы — пока это так, остальное работает хуже') : 'вы выбрали: сон и энергия просели — это база всех остальных рычагов',
-        week: leverStep(wb.length ? wb[0] : 'S1'), draft: draftOf(DEF_DRAFT.energy) });
+        week: leverStep(bLever),
+        day: 'один блок 60–90 минут без телефона на одно дело: сон даёт энергию, блок решает, куда её делить',
+        next: (dfc && DEFICIT[dfc] && DEFICIT[dfc].lever !== bLever) ? DEFICIT[dfc].lever : 'S2',
+        draft: draftOf(DEF_DRAFT.energy) });
     }
     if (DEF_OPT[dfc] && DEFICIT[dfc] && !(wb.length > 0 && dfc === 'energy')) {
       list.push({ id: 'deficit', title: DEF_OPT[dfc].title, why: DEF_OPT[dfc].why, week: leverStep(DEFICIT[dfc].lever), draft: draftOf(DEF_DRAFT[dfc]) });
+    }
+    var freeQ = (state.free || '').trim();
+    if (freeQ) {
+      list.push({ id: 'free', title: 'Ответить на ваш вопрос', why: 'вы сами написали этот вопрос в поле «свой вопрос»',
+        week: { lever: '', title: 'Один вопрос — один поиск', text: 'Выпишите, что уже известно по вопросу и что нужно найти. Дальше — раздел «Как искать»: правила, как читать, откуда брать источники.' },
+        draft: { title: 'Ответить на вопрос: ' + (freeQ.length > 70 ? freeQ.slice(0, 67) + '…' : freeQ), question: freeQ, artifact: 'Заметка-вывод: что нашлось и что из этого следует' } });
     }
     if (assets.indexOf('code') !== -1) {
       list.push({ id: 'agents', title: 'Сделать это с агентами', why: 'вы отметили актив: ' + optShort('assets', 'code') + ' — это готовый рычаг',
@@ -1937,6 +1947,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         attention: ['Добавлять дела: сначала один блок 60–90 минут без телефона.']
       }[ans.deficit || ''] || [],
       base: ['Работать на недосыпе: остальные рычаги дисконтируются.', 'Добавлять привычки сверх лимита: не больше двух за раз.'],
+      free: ['Искать ответ, не сформулировав вопрос: сначала одна фраза — что именно нужно выяснить.', 'Собирать материалы без вывода: поиск заканчивается заметкой-выводом.'],
       agents: ['Строить агента ради агента: только под одну конкретную рутину.'],
       explore: ['Начинать большой проект до пробы: сначала одна неделя — один вопрос.', 'Копить материалы без вывода: неделя заканчивается решением «беру / не беру».'],
       default: ['Собирать материалы ради материалов: один вопрос — один результат.']
@@ -1961,6 +1972,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var tal = talentLabels(ans);
     if (tal.length) rows.push(['Сильные сочетания', tal.join(' × ')]);
     if (ans.drive) rows.push(['Мотивация', optShort('drive', ans.drive)]);
+    var freeQ = (state.free || '').trim();
+    if (freeQ) rows.push(['Ваш вопрос', '«' + freeQ + '»']);
     if (ans.self) {
       var wb = weakBaseOf(ans);
       rows.push(['База (мини-чек)', wb.length ? 'ниже нормы: ' + wb.map(function (id) { return DATA.levers[id].name.toLowerCase(); }).join(', ') : 'сон и внимание в порядке']);
@@ -2037,13 +2050,17 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 
     if (chosen) {
       h += '<div class="card result" style="margin-bottom:14px"><h2 style="margin-top:0">Ваш выбор: ' + esc(chosen.title) + '</h2>' +
-        '<div class="nextstep"><div class="small muted">Эта неделя</div><b>' + esc(chosen.week.title) + '</b><p style="margin:4px 0 0">' + esc(chosen.week.text) + '</p></div>';
+        '<div class="nextstep"><div class="small muted">Эта неделя</div><b>' + esc(chosen.week.title) + '</b><p style="margin:4px 0 0">' + esc(chosen.week.text) + '</p>' +
+        (chosen.day ? '<p class="small" style="margin:8px 0 0"><b>И днём:</b> ' + esc(chosen.day) + '</p>' : '') + '</div>';
       if (sps.length) {
         h += '<p class="small" style="margin:12px 0 4px"><b>Где применить:</b> ' + (sps.length > 1 ? 'вы выбрали несколько сфер — возьмите одну, что ближе; остальные по очереди, одна сфера = один результат в месяц.' : '') + '</p>' +
           '<ul class="ulist small">' + sps.map(function (id) { return '<li><b>' + esc(SPHERE_INFO[id].name) + '</b> — ' + esc(SPHERE_INFO[id].step) + '</li>'; }).join('') + '</ul>';
       }
-      var ql = quarterLever(chosen, top);
-      if (ql) h += '<p class="small" style="margin-top:10px"><b>Когда неделя получится — дальше:</b> ' + esc(plainLeverName(ql.id, DATA.levers[ql.id].name)) + ' — ' + esc(DATA.levers[ql.id].minStep) + '</p>';
+      var qlId = chosen.next || (quarterLever(chosen, top) || {}).id || '';
+      if (qlId && (!chosen.week.lever || qlId !== chosen.week.lever)) {
+        var Lq = DATA.levers[qlId];
+        h += '<p class="small" style="margin-top:10px"><b>Когда неделя получится — дальше:</b> ' + esc(plainLeverName(qlId, Lq.name)) + ' — ' + esc(Lq.minStep) + '</p>';
+      }
       h += '</div>';
 
       var dr = chosen.draft || {};
@@ -2055,7 +2072,11 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
           '<dt>Срок проверки</dt><dd>через 30 дней</dd></dl>' +
           '<div class="row"><button class="btn primary" onclick="APP.testToDecision()">Записать решением →</button>' +
           '<button class="btn sm ghost" onclick="APP.openSub(\'decision\',\'questions\')">К решениям</button></div>' +
-          '<p class="note">«Записать решением» создаст его в разделе «Решение» — там можно изменить или отложить.</p></div>';
+          '<p class="note">«Записать решением» создаст его в разделе «Решение» — там можно изменить или отложить.</p></div>' +
+          '<div class="card" style="margin-bottom:14px"><b>Дальше — от вопроса к поиску</b>' +
+          '<p class="small" style="margin:6px 0 8px">Когда решение записано, у вас есть вопрос. Следующий шаг — раздел «Как искать»: что читать первым, как читать и откуда брать источники.</p>' +
+          '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'search\',\'rules\')">Как искать ответ →</button>' +
+          '<button class="btn sm ghost" onclick="APP.openSub(\'decision\',\'questions\')">Решения и вопросы</button></div></div>';
       }
       var no = noList(ans, chosen);
       if (no.length) {
@@ -2084,7 +2105,6 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         return '<li><b>' + esc(q.title) + '</b> → ' + esc(cs || '—') + '<br><span class="muted small">' + esc(plainBasis(q.basis)) + '</span></li>';
       }).join('') + '</ul></details>';
     }
-    if (state.free) h += '<p class="note">Ваш вопрос: «' + esc(state.free) + '». Он сохранён и пригодится, когда будете записывать решение.</p>';
     h += '<div class="row">' +
       (deepLeft ? '<button class="btn sm" onclick="APP.testDeepen()">Уточнить ответы (+' + deepLeft + ')</button>' : '') +
       '<button class="btn sm ghost" onclick="APP.startWizard(true)">Изменить ответы</button>' +
