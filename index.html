@@ -1606,6 +1606,51 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     return '<div class="card" style="margin-bottom:14px"><div class="tlab">Шесть функций наблюдения</div><div class="seg">' + btns + '</div>' + sel + '</div>';
   }
 
+  var SRS_DAYS = [1, 3, 7, 21, 60];
+  function todayIso() { return new Date().toISOString().slice(0, 10); }
+  function srsState() { if (!Array.isArray(state.srs)) state.srs = []; return state.srs; }
+  function srsDue() { var t = todayIso(); return srsState().filter(function (c) { return c && c.due && c.due <= t; }); }
+  function srsNextDue() {
+    var t = todayIso();
+    var fut = srsState().filter(function (c) { return c && c.due && c.due > t; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
+    return fut.length ? fut[0].due : '';
+  }
+  function srsCard(q, a, src) {
+    srsState().push({ id: 's' + Date.now() + Math.floor(Math.random() * 1000), q: String(q || '').slice(0, 300), a: String(a || '').slice(0, 600), due: todayIso(), box: 0, src: src || '', ts: Date.now() });
+  }
+  function srsReviewCard() {
+    var due = srsDue();
+    if (!due.length) {
+      var nd = srsNextDue();
+      return nd ? '<div class="card" style="margin-bottom:14px"><div class="tlab">Пора вспомнить</div><p class="small muted" style="margin:0">На сегодня всё. Следующее повторение — ' + esc(nd) + '.</p></div>' : '';
+    }
+    var c = due[0];
+    var shown = state.srsShow === c.id;
+    var h = '<div class="card result" style="margin-bottom:14px"><div class="tlab">Пора вспомнить · осталось ' + due.length + '</div>' +
+      '<p style="margin:6px 0 8px"><b>' + esc(c.q) + '</b></p>' +
+      '<p class="small muted" style="margin:0 0 8px">Вспомните ответ без подсказки, потом сверьте.</p>';
+    if (!shown) {
+      h += '<div class="row"><button class="btn sm primary" onclick="APP.srsReveal()">Показать ответ</button></div>';
+    } else {
+      h += '<div class="fb mid" style="margin-top:0"><b>Ваш ответ тогда:</b><br>' + esc(c.a) + '</div>' +
+        '<div class="row" style="margin-top:8px"><button class="btn sm primary" onclick="APP.srsMark(1)">Помню</button>' +
+        '<button class="btn sm ghost" onclick="APP.srsMark(0)">Не помню</button></div>' +
+        '<p class="note">«Помню» → следующее повторение позже (3 → 7 → 21 → 60 дней). «Не помню» → ещё раз завтра.</p>';
+    }
+    return h + '</div>';
+  }
+  function pathUnfinishedCard() {
+    var p = state.path;
+    if (!p || typeof p !== 'object') return '';
+    var q = (p.q || '').trim();
+    if (!q || p.saved) return '';
+    var step = typeof p.step === 'number' ? Math.min(Math.max(p.step, 1), 5) : 1;
+    var names = ['Вопрос', 'Источник', 'Проверка', 'Триаж', 'Вывод'];
+    return '<div class="card" style="margin-bottom:14px"><div class="tlab">Незакрытый поиск</div>' +
+      '<p class="vtitle"><b>Шаг ' + step + ' из 5 · ' + names[step - 1] + '</b></p>' +
+      '<p class="small muted">Вопрос: «' + esc(q.length > 80 ? q.slice(0, 77) + '…' : q) + '»</p>' +
+      '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'search\',\'rules\')">Продолжить поиск →</button></div></div>';
+  }
   function viewToday() {
     if (isFreshUser()) {
       return demoBar() + '<section class="hero todayhero">' +
@@ -1648,6 +1693,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     return demoBar() +
       '<div class="sechead"><h1 class="sectitle">Сегодня</h1><p class="seclead">Главное на сегодня: ваше решение, вопрос и один следующий шаг. Остальное — фон.</p></div>' +
       decisionCardToday() +
+      srsReviewCard() + pathUnfinishedCard() +
       '<div class="tgrid">' + fcard +
       '<div class="card tcard"><div class="tlab">Что сделать сейчас</div>' +
       '<p class="vtitle"><b>' + esc(na.title) + '</b></p><p class="small muted">' + esc(na.text) + '</p>' +
@@ -2679,12 +2725,38 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     if (!p.read || typeof p.read !== 'object') p.read = {};
     if (typeof p.concl !== 'string') p.concl = '';
     if (typeof p.saved !== 'boolean') p.saved = false;
+    if (typeof p.expl !== 'string') p.expl = '';
+    if (typeof p.explSaved !== 'boolean') p.explSaved = false;
+    if (typeof p.msg !== 'string') p.msg = '';
     if (!p.q) { var fr = (state.free || '').trim(); if (fr) p.q = fr; }
+    return p;
+  }
+  function pathFilled(p, n) {
+    if (n === 1) return !!(p.q || '').trim();
+    if (n === 2) return !!p.role;
+    if (n === 3) return Object.keys(p.checks || {}).some(function (k) { return !!p.checks[k]; });
+    if (n === 4) return !!p.action;
+    if (n === 5) return !!p.saved;
+    return false;
+  }
+  function pathGateMsg(p, step) {
+    if (step === 1 && !(p.q || '').trim()) return 'Сначала запишите вопрос — одна фраза, на которую можно ответить «да» или «нет».';
+    if (step === 2 && !p.role) return 'Выберите роль первого источника — от неё зависит чек-лист проверки.';
+    if (step === 3 && !pathFilled(p, 3)) return 'Отметьте хотя бы один признак источника — иначе проверки ещё не было.';
+    if (step === 4 && !p.action) return 'Выберите исход триажа: пропустить, заметка, глубоко или действовать.';
+    return '';
+  }
+  function pathMaxAllowed(p) { var n = 1; while (n < 5 && !pathGateMsg(p, n)) n++; return n; }
+  function pathNav(n, p) {
+    n = Math.max(1, Math.min(5, +n || 1));
+    var mx = pathMaxAllowed(p);
+    if (n > mx) { p.msg = pathGateMsg(p, mx) || ''; }
+    else { p.step = n; p.msg = ''; }
     return p;
   }
   function pathBar(p) {
     return '<div class="pbar">' + PATH_STEPS.map(function (t, i) {
-      var n = i + 1, on = p.step === n, done = n < p.step;
+      var n = i + 1, on = p.step === n, done = pathFilled(p, n) && !on;
       return '<button class="pchip' + (on ? ' on' : '') + (done ? ' done' : '') + '" onclick="APP.pathGo(' + n + ')">' + n + ' · ' + esc(t) + '</button>';
     }).join('') + '</div>';
   }
@@ -2763,7 +2835,11 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       '<textarea id="path_concl" rows="2" class="wint" style="margin-top:8px" placeholder="Одна строка: что меняется в решении" oninput="APP.pathConcl(this.value)">' + esc(p.concl) + '</textarea>' +
       '<div class="row" style="margin-top:8px"><button class="btn sm primary" onclick="APP.pathSave()">Записать вывод в копилку</button>' +
       '<button class="btn sm ghost" onclick="APP.pathReset()">Начать новый поиск</button></div>' +
-      (p.saved ? '<div class="fb good"><b>Вывод записан</b> в «Как искать → Копилка». Если он не меняет решение — это заметка «на потом».</div>' : '') +
+      (p.saved ? '<div class="fb good"><b>Вывод записан</b> в «Копилку» и добавлен в повторение («Сегодня → Пора вспомнить»). Путь по этому вопросу закрыт.</div>' : '') +
+      '<p class="small" style="margin:12px 0 4px"><b>Объясни другому</b> — 2 фразы, как для друга (teach-to-learn): объяснение станет карточкой для повторения.</p>' +
+      '<textarea id="path_expl" rows="2" class="wint" placeholder="Напр.: «Сон 7–8 часов даёт энергию, без него блок 60 минут не получается»" oninput="APP.pathExpl(this.value)">' + esc(p.expl) + '</textarea>' +
+      '<div class="row" style="margin-top:6px"><button class="btn sm" onclick="APP.pathExplSave()">Сохранить объяснение</button></div>' +
+      (p.explSaved ? '<div class="fb good">Объяснение сохранено как карточка для повторения — вернётся в «Сегодня → Пора вспомнить».</div>' : '') +
       '<p class="note">Следующий источник по тому же вопросу — другой роли: правило пяти (4–6 источников), минимум 1 из 5 — скептик.</p></div>';
   }
   function viewRules() {
@@ -2775,9 +2851,10 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var body = p.step === 1 ? pathStep1(p) : (p.step === 2 ? pathStep2(p) : (p.step === 3 ? pathStep3(p) : (p.step === 4 ? pathStep4(p) : pathStep5(p))));
     return '<p class="sub">Шаг 3 — как искать под свой вопрос. Главный критерий — <b>меняет ли это ваше решение</b>. Один поиск по шагам: вопрос → источник → проверка → триаж → вывод.</p>' +
       pathBar(p) + body +
+      (p.msg ? '<div class="fb mid" style="margin-bottom:10px">' + esc(p.msg) + '</div>' : '') +
       '<div class="row" style="margin-bottom:14px">' +
       (p.step > 1 ? '<button class="btn sm ghost" onclick="APP.pathGo(' + (p.step - 1) + ')">← Назад</button>' : '') +
-      (p.step < 5 ? '<button class="btn sm primary" onclick="APP.pathGo(' + (p.step + 1) + ')">Далее →</button>' : '') +
+      (p.step < 5 ? '<button class="btn sm primary" onclick="APP.pathNext()">Далее →</button>' : '') +
       '</div>' +
       '<details class="basissrc" style="margin-bottom:10px"><summary>4 правила старта</summary><div style="margin-top:8px">' + r4 + '</div></details>' +
       '<details class="basissrc" style="margin-bottom:10px"><summary>10 правил</summary><div class="card" style="box-shadow:none"><ol class="ulist">' + (DATA.rules10 || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div></details>' +
@@ -3043,7 +3120,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     state.notes = []; state.sources = {}; state.extraSources = []; state.sourceReview = ''; state.feedHidden = {};
     state.hypo = { way: '', a: {}, d: {} }; state.earnSkill = 'all'; state.earnKind = 'all'; state.earnSpeed = 'all'; state.earnCat = 'all';
     state.digest = []; state.fnFocus = ''; state.reviews = []; state.wiz = null; state.wizStep = 0; state.wizDeep = false; state.wizActive = false; state.demo = false; state.subs = {}; state.tab = 'today'; state.onboardDone = false;
-    state.tplSourcesHidden = false; state.pick = ''; state.path = null;
+    state.tplSourcesHidden = false; state.pick = ''; state.path = null; state.srs = []; state.srsShow = '';
   }
 
   function sanitizeImport(d) {
@@ -3164,6 +3241,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       state.digest = [{ id: 'dg_demo', source: 'arXiv:2501.00001', summary: 'Демо: бенчмарк долгосрочных агентов', changes: 'Проверить, какие метрики предсказывают надёжность', counter: 'Одна лаборатория, нет независимой репликации', fn: '2', verdict: 'deep', date: dPlus(0) }];
       state.fnFocus = '2';
       state.notes = [{ id: 'n_demo1', text: 'Демо-заметка: разбор отчёта Future of Jobs — что меняется в найме', dId: 'demo1', ts: Date.now(), done: false }];
+      state.srs = [{ id: 's_demo1', q: 'О чём была демо-заметка?', a: 'Разбор отчёта Future of Jobs — что меняется в найме', due: dPlus(0), box: 0, src: 'note', ts: Date.now() }];
+      state.srsShow = '';
       state.sources = { yt1: { score: 4 }, yt2: { score: 2 }, yt3: { score: 5 }, yt4: { score: 1 } };
       state.demo = true; state.pick = '';
       state.onboardDone = true;
@@ -3268,8 +3347,9 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       state.pick = state.pick === id ? '' : id;
       save(); render(true);
     },
-    pathGo: function (n) { var p = pathState(); p.step = Math.max(1, Math.min(5, +n || 1)); save(); render(true); },
-    pathQ: function (v) { var p = pathState(); p.q = String(v || ''); save(); },
+    pathGo: function (n) { var p = pathState(); pathNav(n, p); save(); render(true); },
+    pathNext: function () { var p = pathState(); pathNav((p.step || 1) + 1, p); save(); render(true); },
+    pathQ: function (v) { var p = pathState(); p.q = String(v || ''); p.msg = ''; save(); },
     pathQFromDec: function () {
       var d = (state.decisions || []).filter(function (x) { return x.status === 'open' && x.question; })[0];
       if (d) { pathState().q = d.question; save(); render(true); }
@@ -3278,6 +3358,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       var r = rolesAll()[+i]; if (!r) return;
       var p = pathState();
       if (p.role !== r.role) { p.role = r.role; p.checks = {}; }
+      p.msg = '';
       save(); render(true);
     },
     copyPrompt: function () {
@@ -3288,17 +3369,35 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         else { var rg = document.createRange(); rg.selectNodeContents(el); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rg); }
       } catch (e) {}
     },
-    pathChk: function (id) { var p = pathState(); p.checks[id] = !p.checks[id]; save(); render(true); },
-    pathAction: function (a) { var p = pathState(); p.action = a; save(); render(true); },
+    pathChk: function (id) { var p = pathState(); p.checks[id] = !p.checks[id]; p.msg = ''; save(); render(true); },
+    pathAction: function (a) { var p = pathState(); p.action = a; p.msg = ''; save(); render(true); },
     pathRead: function (id) { var p = pathState(); p.read[id] = !p.read[id]; save(); render(true); },
+    pathExpl: function (v) { var p = pathState(); p.expl = String(v || ''); save(); },
+    pathExplSave: function () {
+      var p = pathState(); var tx = (p.expl || '').trim(); if (tx.length < 10) return;
+      srsCard('Объясните своими словами: ' + ((p.q || '').trim() || 'ваш вывод'), tx, 'explain');
+      p.expl = ''; p.explSaved = true; p.msg = ''; save(); render(true);
+    },
     pathConcl: function (v) { var p = pathState(); p.concl = String(v || ''); p.saved = false; save(); },
     pathSave: function () {
       var p = pathState(); var tx = (p.concl || '').trim(); if (!tx) return;
       state.notes = state.notes || [];
       state.notes.unshift({ id: 'n' + Date.now(), text: 'Вывод: ' + tx, dId: '', ts: Date.now(), done: false });
-      p.saved = true; p.concl = ''; save(); render(true);
+      var pq = (p.q || '').trim().replace(/[?？]+$/, '');
+      srsCard('Что вы выяснили по вопросу «' + (pq || 'ваш вопрос') + '»?', 'Вывод: ' + tx, 'concl');
+      p.saved = true; p.concl = ''; p.msg = ''; save(); render(true);
     },
-    pathReset: function () { state.path = { step: 1, q: '', role: '', checks: {}, action: '', read: {}, concl: '', saved: false }; save(); render(true); },
+    pathReset: function () { state.path = { step: 1, q: '', role: '', checks: {}, action: '', read: {}, concl: '', saved: false, expl: '', explSaved: false, msg: '' }; save(); render(true); },
+    srsReveal: function () { var due = srsDue(); if (!due.length) return; state.srsShow = due[0].id; save(); render(true); },
+    srsMark: function (ok) {
+      var due = srsDue(); if (!due.length) return;
+      var c = due[0];
+      c.box = ok ? Math.min((c.box || 0) + 1, SRS_DAYS.length - 1) : 0;
+      c.due = isoPlusDays(ok ? SRS_DAYS[c.box] : 1);
+      c.last = todayIso();
+      state.srsShow = '';
+      save(); render(true);
+    },
     testToDecision: function () {
       if (!hasAnswers()) return;
       var res = computeProfile(state.answers);
