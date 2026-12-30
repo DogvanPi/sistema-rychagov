@@ -2864,8 +2864,15 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
           '<div class="row" style="margin-top:6px"><button class="btn sm" onclick="APP.prefillFc(\'' + esc(openDec.id) + '\')">Заполнить прогноз из решения</button></div></div>'
         : '<p class="note">Сначала запишите решение — под него и появится первый прогноз. <button class="linkbtn" onclick="APP.openSub(\'decision\',\'questions\')">Открыть решения →</button></p>') +
       '</div>';
+    var evidenceCard = '<details class="basissrc" style="margin-bottom:12px"><summary>Насколько это работает и на чём основано</summary><div style="margin-top:8px">' +
+      '<p class="small"><b>Что говорит теория.</b> Brier — «честная» оценка: она поощряет писать настоящую уверенность, а не «на всякий случай» (proper scoring rule).</p>' +
+      '<p class="small"><b>Что показали турниры прогнозов.</b> В IARPA Good Judgment Project обучение вероятностям, команды и отбор лучших подняли точность; но вклад только обучения — около 10%, ещё ~10% дали команды, значительная часть — агрегация многих оценок.</p>' +
+      '<p class="small"><b>Что показывают эксперименты.</b> Короткое обучение калибровке (до 30 минут) умеренно снижает самоуверенность и улучшает Brier; но один фидбэк сам по себе помогает не всегда — в части исследований эффекта нет. Поэтому важнее регулярная практика и разбор итогов, чем одна запись.</p>' +
+      '<p class="small"><b>Для личных решений</b> прямых больших исследований мало; это скорее инструмент дисциплины и обратной связи. Смотрите на динамику после 10–20 прогнозов, а не на один Brier.</p>' +
+      '<p class="small muted">Ориентиры: Tetlock et al., 2014; Mellers et al., 2014, 2015; Gruetzemacher et al., 2023; Martin & Mandel, 2024.</p>' +
+      '</div></details>';
     return '<p class="sub">Калибровка — сверка ваших вероятностей с фактами. Прогнозируйте исход своего решения или ближайшего шага: что произойдёт, с какой вероятностью и к какой дате. Когда срок придёт, отметьте «сбылось» или «не сбылось» — сайт покажет точность ваших оценок (Brier).</p>' +
-      whatCard +
+      whatCard + evidenceCard +
       '<div class="fcform">' +
       '<input id="fc_title" aria-label="Что, по-вашему, произойдёт" placeholder="Напр. «Клиент оплатит пилот до 1 февраля»">' +
       '<input id="fc_prob" type="number" min="1" max="99" aria-label="Насколько вы уверены, %" placeholder="Уверенность, %">' +
