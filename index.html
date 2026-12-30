@@ -387,6 +387,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 .fb.bad{background:var(--bbg)}
 .fb.mid{background:var(--warnbg)}
 .pathcard h2{line-height:1.25}
+
+.prompt{white-space:pre-wrap;font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;overflow-x:auto}
 </style>
 </head>
 <body>
@@ -2626,7 +2628,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     'Измеритель': ['good', 'Подходит, когда вопрос «сколько / насколько быстро»: цифры и бенчмарки. Смотрите дату замера.'],
     'Синтезатор': ['mid', 'Годится для контекста, но это отбор, а не доказательство: проверьте ключевые ссылки на первоисточники.'],
     'Скептик': ['mid', 'Обязательный, но не первый: минимум 1 из 5 источников — скептик. Читайте после первички.'],
-    'Практик': ['mid', 'Полезно для «как руками», но опыт одного человека — не доказательство (n=1). Ищите проверку.']
+    'Практик': ['mid', 'Полезно для «как руками», но опыт одного человека — не доказательство (n=1). Ищите проверку.'],
+    'Нейросеть': ['mid', 'Черновик карты, а не источник: попросите ключевые работы, споры и обзоры, а потом откройте каждую ссылку и первоисточник. Промт ниже.']
   };
   var TRIAGE_FB = {
     'Пропустить': 'Норма: большинство источников должно умирать здесь. Не жалейте.',
@@ -2634,6 +2637,33 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     'Глубоко (≤2–3/нед)': 'Глубже — только если это меняет решение: иначе час уйдёт на развлечение.',
     'Действовать сейчас': 'Если источник сразу меняет действие — запишите вывод и следующий шаг.'
   };
+  var AI_ROLE = { role: 'Нейросеть', why: 'Карта поля за 10 минут: ключевые работы, споры, обзоры — но каждую ссылку проверяем' };
+  function rolesAll() { return DATA.roles.concat([AI_ROLE]); }
+  var PATH_CHK_ROLE = {
+    'Картограф': {
+      hint: 'Это обзор или карта поля: проверяем не эксперимент, а как он собирал работы и куда ведёт.',
+      items: [
+        ['g1', 'g', 'Указано, как отбирали работы: базы, запрос, даты, критерии'],
+        ['g2', 'g', 'Указаны дата и границы обзора: что вошло, что нет'],
+        ['g3', 'g', 'Ключевые утверждения ведут к первоисточникам, и ссылки открываются'],
+        ['r1', 'r', 'Нет методики отбора: непонятно, почему эти работы, а не другие'],
+        ['r2', 'r', 'Ссылается в основном на себя / одного автора / один журнал'],
+        ['r3', 'r', 'Устарел: в быстро меняющемся поле нет свежих работ за 1–2 года']
+      ]
+    },
+    'Нейросеть': {
+      hint: 'Нейросеть — черновик карты, а не источник: проверяем, что она назвала реальные работы и честно говорит о неуверенности.',
+      items: [
+        ['g1', 'g', 'Названы конкретные работы (авторы, год), и вы их нашли в поиске'],
+        ['g2', 'g', 'Модель сама говорит, где не уверена и что проверить'],
+        ['g3', 'g', 'Ссылки ведут к первоисточникам, а не «по слухам»'],
+        ['r1', 'r', 'Работы или ссылки не находятся — похоже на выдумку'],
+        ['r2', 'r', 'Уверенный тон без источников: «все знают, что…»'],
+        ['r3', 'r', 'Нет даты: поле могло измениться за последний год']
+      ]
+    }
+  };
+  var AI_PROMPT = 'Ты — картограф поля «<ТЕМА>». Не пересказывай тему — дай карту, по которой я за час пойму, кто здесь главные, что известно, что спорно и куда идти за первоисточниками.\n\nПравила:\n1) Не выдумывай источники. Если не уверен в авторах, годе или названии — пометь [проверить].\n2) Каждое утверждение — с указанием, на чём оно основано (работа, обзор, данные).\n3) Разделяй «известно» и «спорно».\n\nОтветь строго по блокам:\n1. Карта: 5–7 ключевых работ или авторов — автор, год, название, одна строка «что даёт».\n2. Что известно: 3–5 пунктов.\n3. Что спорно: 3–5 пунктов — кто с кем не согласен.\n4. С чего начать: 2–3 обзора или учебника.\n5. Скептики: 1–3 работы против консенсуса.\n6. Чего может не хватать в этом поле и где консенсус может ошибаться.\n7. Мои следующие 3 шага: что открыть первым, какой вопрос решить.\n\nВ конце: список [проверить] — где ты не уверен и что именно проверить. Без воды, списком.';
   function pathState() {
     var p = state.path;
     if (!p || typeof p !== 'object') p = state.path = {};
@@ -2667,25 +2697,34 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   function pathStep2(p) {
     var h = '<div class="card pathcard"><div class="tlab">Шаг 2 из 5</div><h2 style="margin:0 0 6px">Откуда брать первый источник</h2>' +
       '<p class="small muted" style="margin:0 0 8px">Выберите роль, с которой начнёте. Правило пяти: на один вопрос — 4–6 источников разных ролей.</p>' +
-      '<div class="grid c2">' + DATA.roles.map(function (r, i) {
+      '<div class="grid c2">' + rolesAll().map(function (r, i) {
         var on = p.role === r.role;
         return '<button class="pickcard' + (on ? ' on' : '') + '" onclick="APP.pathRoleIdx(' + i + ')">' +
           '<b>' + esc(r.role) + '</b><span class="pc-why">' + esc(r.why) + '</span></button>';
       }).join('') + '</div>';
     if (p.role) {
       var fb = ROLE_FB[p.role] || ['mid', ''];
-      var rr = DATA.roles.filter(function (x) { return x.role === p.role; })[0] || {};
+      var rr = rolesAll().filter(function (x) { return x.role === p.role; })[0] || {};
       h += '<div class="fb ' + fb[0] + '"><b>' + esc(p.role) + ':</b> ' + esc(fb[1]) +
         (rr.ex ? '<br><span class="small muted">Где искать: ' + esc(rr.ex) + '</span>' : '') + '</div>';
+    }
+    if (p.role === 'Нейросеть') {
+      h += '<details class="basissrc" open style="margin-top:10px"><summary>Готовый промт для нейросети-картографа</summary>' +
+        '<pre id="aiPrompt" class="prompt">' + esc(AI_PROMPT) + '</pre>' +
+        '<div class="row"><button class="btn sm" onclick="APP.copyPrompt()">Скопировать промт</button></div>' +
+        '<p class="note">Замените «<ТЕМА>» на свой вопрос. Ответ — черновик карты: шаг 3 проверит его, шаг 4 решит, читать ли.</p></details>';
     }
     return h + '<p class="note">Конкретные площадки и стартеры по областям — во вкладке «Источники».</p></div>';
   }
   function pathStep3(p) {
+    var set = p.role ? PATH_CHK_ROLE[p.role] : null;
+    var items = set ? set.items : PATH_CHK;
+    var hint = set ? set.hint : 'Отметьте, что верно для этого источника. Зелёные признаки — можно читать; красные — ищите независимое подтверждение.';
     var g = 0, r = 0;
-    PATH_CHK.forEach(function (c) { if (p.checks[c[0]]) { if (c[1] === 'g') g++; else r++; } });
-    return '<div class="card pathcard"><div class="tlab">Шаг 3 из 5</div><h2 style="margin:0 0 6px">Проверка источника</h2>' +
-      '<p class="small muted" style="margin:0 0 8px">Отметьте, что верно для этого источника. Зелёные признаки — можно читать; красные — ищите независимое подтверждение.</p>' +
-      PATH_CHK.map(function (c) {
+    items.forEach(function (c) { if (p.checks[c[0]]) { if (c[1] === 'g') g++; else r++; } });
+    return '<div class="card pathcard"><div class="tlab">Шаг 3 из 5</div><h2 style="margin:0 0 6px">Проверка источника' + (p.role ? ': ' + esc(p.role) : '') + '</h2>' +
+      '<p class="small muted" style="margin:0 0 8px">' + esc(hint) + '</p>' +
+      items.map(function (c) {
         var on = !!p.checks[c[0]];
         return '<button class="wopt' + (on ? ' on' : '') + '" style="margin-bottom:6px" onclick="APP.pathChk(\'' + c[0] + '\')" aria-pressed="' + (on ? 'true' : 'false') + '">' +
           '<span class="wbox">' + (on ? '✓' : '') + '</span><span class="wopt-body"><span class="wopt-label">' +
@@ -3231,7 +3270,20 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       var d = (state.decisions || []).filter(function (x) { return x.status === 'open' && x.question; })[0];
       if (d) { pathState().q = d.question; save(); render(true); }
     },
-    pathRoleIdx: function (i) { var r = DATA.roles[+i]; if (!r) return; var p = pathState(); p.role = r.role; save(); render(true); },
+    pathRoleIdx: function (i) {
+      var r = rolesAll()[+i]; if (!r) return;
+      var p = pathState();
+      if (p.role !== r.role) { p.role = r.role; p.checks = {}; }
+      save(); render(true);
+    },
+    copyPrompt: function () {
+      try {
+        var el = $('aiPrompt'); if (!el) return;
+        var tx = el.textContent || '';
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tx);
+        else { var rg = document.createRange(); rg.selectNodeContents(el); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rg); }
+      } catch (e) {}
+    },
     pathChk: function (id) { var p = pathState(); p.checks[id] = !p.checks[id]; save(); render(true); },
     pathAction: function (a) { var p = pathState(); p.action = a; save(); render(true); },
     pathRead: function (id) { var p = pathState(); p.read[id] = !p.read[id]; save(); render(true); },
