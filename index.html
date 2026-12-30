@@ -2659,8 +2659,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     return '<div class="card pathcard"><div class="tlab">Шаг 1 из 5</div><h2 style="margin:0 0 6px">Вопрос, на который ищете ответ</h2>' +
       '<p class="small muted" style="margin:0 0 8px">Сначала решение — потом источник: без вопроса поиск превращается в чтение всего подряд.</p>' +
       '<textarea id="path_q" rows="2" class="wint" placeholder="Напр. «Заплатят ли 1–2 человека из 10 за автоматизацию отчётов?»" oninput="APP.pathQ(this.value)">' + esc(p.q) + '</textarea>' +
-      (openD ? '<div class="row" style="margin-top:8px"><button class="btn sm" onclick="APP.pathQFromDec()">Взять из решения: «' + esc(openD.question.slice(0, 50)) + (openD.question.length > 50 ? '…' : '') + '»</button></div>' : '') +
-      (p.q.trim() ? '<div class="fb good"><b>Вопрос:</b> «' + esc(p.q.trim()) + '»<br><span class="small">Один вопрос — один поиск: остальное фон.</span></div>'
+      (openD && p.q.trim() !== (openD.question || '').trim() ? '<div class="row" style="margin-top:8px"><button class="btn sm" onclick="APP.pathQFromDec()">Взять вопрос из решения</button></div>' : '') +
+      (p.q.trim() ? '<div class="fb good"><b>Вопрос записан.</b> Один вопрос — один поиск: остальное фон.</div>'
         : '<div class="fb mid">Пока вопроса нет — поиску не на что опереться. Одна фраза, на которую можно ответить «да» или «нет».</div>') +
       '</div>';
   }
