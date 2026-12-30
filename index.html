@@ -1449,7 +1449,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   var ANKETA_VER = 5;
   var state = {
     tab: 'overview', subs: {}, demo: false, theme: 'light', tplSourcesHidden: false, onboardDone: false, dcClosing: '', answers: null, free: '', wiz: null, wizStep: 0, wizDeep: false, wizActive: false,
-    audit: {}, abilities: {}, plan: {}, forecasts: [], decisions: [], notes: [], questions: [], dcDraftQ: '', qPromoteId: '', lastBackup: '', backupNudgeSnoozed: '', sources: {}, extraSources: [], srcFilter: 'all', sourceReview: '', feedHidden: {}, feedKind: 'all', digest: [], fnFocus: '', earnCat: 'all', earnSkill: 'all', earnKind: 'all', earnSpeed: 'all', hypo: { way: '', a: {}, d: {} }, reviews: [], lvFilter: 'all', lvSearch: '', refTab: 'principles'
+    audit: {}, abilities: {}, plan: {}, forecasts: [], decisions: [], notes: [], questions: [], dcDraftQ: '', qPromoteId: '', lastBackup: '', backupNudgeSnoozed: '', sources: {}, extraSources: [], srcFilter: 'all', sourceReview: '', feedHidden: {}, feedKind: 'all', digest: [], fnFocus: '', earnCat: 'all', earnSkill: 'all', earnKind: 'all', earnSpeed: 'all', hypo: { way: '', a: {}, d: {} }, reviews: [], lvFilter: 'all', lvSearch: '', lvShowAll: false, feedExpanded: false, refTab: 'principles'
   };
   try {
     var raw = localStorage.getItem(KEY);
@@ -1674,14 +1674,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   /* ---------- фильтр рычагов ---------- */
   function applyLeverFilter() {
     var f = state.lvFilter || 'all'; var q = (state.lvSearch || '').trim().toLowerCase();
-    var shown = 0;
+    var matched = 0, shown = 0, limit = 8, expanded = !!state.lvShowAll;
     document.querySelectorAll('#lgrid .lcard').forEach(function (el) {
       var tier = el.dataset.tier, anti = el.dataset.anti === '1', ok;
       if (f === 'all') ok = true; else if (f === 'anti') ok = anti; else ok = !anti && tier === f;
       if (ok && q) ok = el.textContent.toLowerCase().indexOf(q) !== -1;
+      if (ok) { matched++; if (!expanded && matched > limit) ok = false; }
       el.hidden = !ok; if (ok) shown++;
     });
-    var empty = $('lvEmpty'); if (empty) empty.style.display = shown ? 'none' : 'block';
+    var empty = $('lvEmpty'); if (empty) empty.style.display = matched ? 'none' : 'block';
+    var wrap = $('lvMoreWrap'), btn = $('lvMoreBtn');
+    if (wrap && btn) {
+      if (matched > limit) {
+        wrap.style.display = '';
+        btn.textContent = expanded ? 'Свернуть до ' + limit : 'Показать ещё ' + (matched - limit) + ' из ' + matched;
+      } else { wrap.style.display = 'none'; }
+    }
   }
 
   /* ---------- VIEWS ---------- */
@@ -1831,17 +1839,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   function skillWeekCard() {
     var d = (state.decisions || []).filter(function (x) { return x.status === 'open' && x.learn; })[0];
     if (!d) return '';
-    return '<div class="card" style="margin-bottom:12px"><div class="tlab">Навык недели</div>' +
-      '<p class="vtitle"><b>' + esc(d.learn) + '</b></p>' +
-      '<p class="small muted">Под ставку «' + esc(d.title) + '». Один шаг: разобраться до проверки; исполнение можно делегировать ИИ, но результат проверить самому.</p>' +
-      '<div class="row"><button class="btn sm" onclick="APP.openSub(\'search\',\'reading\')">Как учить</button>' +
-      '<button class="btn sm ghost" onclick="APP.openSub(\'decision\',\'questions\')">Открыть ставку</button></div></div>';
+    return '<div class="card" style="margin-bottom:10px"><div class="tlab">Навык недели</div>' +
+      '<p class="small" style="margin:2px 0 4px"><b>' + esc(d.learn) + '</b> · под ставку «' + esc(d.title) + '»</p>' +
+      '<button class="linkbtn" onclick="APP.openSub(\'search\',\'reading\')">Как учить →</button></div>';
   }
 
   function aiBoundaryCard() {
-    return '<div class="card" style="margin-bottom:12px"><div class="tlab">ИИ: отдать или понять</div>' +
+    return '<details class="acc" id="aiBoundaryToday" style="margin-bottom:10px"><summary>ИИ: отдать или понять — короткая граница</summary><div class="accbody">' +
       '<p class="small" style="margin:4px 0 6px">ИИ дёшево исполняет, но проверка и понимание остаются за вами. Перед задачей: одноразово или повторяется? Что будет, если ИИ ошибётся? Смогу ли проверить? Это мой ключевой навык?</p>' +
-      '<div class="row"><button class="btn sm ghost" onclick="APP.openAiGuide()">Полные 4 вопроса →</button></div></div>';
+      '<button class="btn sm ghost" onclick="APP.openAiGuide()">Полные 4 вопроса →</button></div></details>';
   }
 
   function fnBlockToday() {
@@ -1975,13 +1981,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       '<div class="sechead"><h1 class="sectitle">Сегодня</h1><p class="seclead">Главное на сегодня: один следующий шаг, ваши сроки и факты. Остальное — фон.</p></div>' +
       nextCard +
       decisionCardToday() +
-      skillWeekCard() +
-      aiBoundaryCard() +
       srsReviewCard() + srsListCard() + pathUnfinishedCard() + backupNudgeHtml() +
       '<div class="tgrid">' + fcard +
       '<div class="card tcard"><div class="tlab">Сверка</div><p class="vtitle">' +
-      ((fcDue + decDue) ? '<b>' + (fcDue + decDue) + '</b> пора сверить' + ((fcDue && decDue) ? '<br><span class="small muted">прогнозов: ' + fcDue + ' · решений: ' + decDue + '</span>' : (decDue ? '<br><span class="small muted">решений: ' + decDue + '</span>' : '<br><span class="small muted">прогнозов: ' + fcDue + '</span>')) : (fcOpen ? '<b>' + fcOpen + '</b> прогнозов в работе' : 'Сроков пока нет')) + '</p>' +
-      '<p class="small muted">' + ((fcDue + decDue) ? 'Наступил срок: отметьте «сбылось / не сбылось» или запишите результат решения.' : (fcOpen ? 'Когда придёт дата, прогноз появится в «Что пора сверить».' : 'Запишите прогноз с вероятностью и датой — и вернитесь, когда срок придёт.')) + '</p>' +
+      ((fcDue + decDue) ? '<b>' + (fcDue + decDue) + '</b> пора сверить' + ((fcDue && decDue) ? '<br><span class="small muted">прогнозов: ' + fcDue + ' · ставок: ' + decDue + '</span>' : (decDue ? '<br><span class="small muted">ставок: ' + decDue + '</span>' : '<br><span class="small muted">прогнозов: ' + fcDue + '</span>')) : (fcOpen ? '<b>' + fcOpen + '</b> прогнозов в работе' : 'Сроков пока нет')) + '</p>' +
+      '<p class="small muted">' + ((fcDue + decDue) ? 'Наступил срок: отметьте «сбылось / не сбылось» или запишите результат ставки.' : (fcOpen ? 'Когда придёт дата, прогноз появится в «Что пора сверить».' : 'Запишите прогноз с вероятностью и датой — и вернитесь, когда срок придёт.')) + '</p>' +
       '<div class="row"><button class="btn sm" onclick="APP.openSub(\'check\',\'due\')">Открыть сверку</button></div></div>' +
       '<div class="card tcard"><div class="tlab">Дайджест</div><p class="vtitle">Новое: <b>' + feedCount() + '</b> · Разобрано: <b>' + (state.digest || []).length + '</b></p>' +
       '<p class="small muted">Читайте только то, что меняет ваше решение. Остальное спокойно пропускайте.</p>' +
@@ -1990,6 +1994,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       '<p class="small muted">Что уже работает и что можно усилить первым — сон, внимание, обучение, решения, код, публичность.</p>' +
       '<div class="row"><button class="btn sm" onclick="APP.openSub(\'what\',\'audit\')">Аудит рычагов</button></div></div>' +
       '</div>' +
+      skillWeekCard() + aiBoundaryCard() +
       fnBlockToday() +
       '<div class="card pathcard"><h3 style="margin-top:0">Ваш путь</h3>' + steps +
       '<div class="row" style="margin-top:8px"><button class="linkbtn" onclick="APP.openGuide()">Как пользоваться сайтом</button></div></div>';
@@ -2636,7 +2641,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     var seg = [['all', 'Все (' + all.length + ')'], ['tg', 'Telegram (' + (cnt.tg || 0) + ')'], ['yt', 'YouTube (' + (cnt.yt || 0) + ')'], ['news', 'Новости (' + (cnt.news || 0) + ')']]
       .map(function (x) { return '<button class="segbtn' + (kf === x[0] ? ' on' : '') + '" onclick="APP.feedKind(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('');
     var shown = all.filter(function (it) { return kf === 'all' || it.kind === kf; });
-    var list = shown.map(function (it) {
+    var limit = 8, expanded = !!state.feedExpanded;
+    var list = (expanded ? shown : shown.slice(0, limit)).map(function (it) {
       var kn = it.kind === 'tg' ? 'TG' : (it.kind === 'yt' ? 'YT' : 'NEWS');
       var kc = it.kind === 'yt' ? ' warn' : (it.kind === 'news' ? ' ok' : '');
       return '<div class="feed-it"><div class="feed-top"><span class="tag' + kc + '">' + kn + '</span><b class="feed-src">' + esc(it.src) + '</b>' +
@@ -2648,9 +2654,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         '<button class="linkbtn" onclick="APP.feedHide(\'' + it.id + '\')">скрыть</button></div></div>';
     }).join('');
     return '<h3 style="margin-top:10px">Лента дайджестов <span class="muted small">обновлён ' + esc(F.generated || '') + '</span></h3>' +
-      '<p class="sub">Это пример ленты — её можно не подключать и работать с дайджестом вручную. Сортируйте сразу: «в копилку» — подумать, «скрыть» — пропустить.</p>' +
+      '<p class="sub">Это пример потока — его можно не подключать и работать с дайджестом вручную. Показываем по ' + limit + ' пунктов; сортируйте сразу: «в копилку» — подумать, «скрыть» — пропустить.</p>' +
       '<div class="seg">' + seg + '</div>' +
-      '<div class="card" style="padding-top:4px;padding-bottom:4px">' + list + '</div>';
+      '<div class="card" style="padding-top:4px;padding-bottom:4px">' + list + '</div>' +
+      (shown.length > limit ? '<div class="row"><button class="btn sm ghost" id="feedMoreBtn" onclick="APP.feedExpand()">' + (expanded ? 'Свернуть ленту' : 'Показать ещё ' + (shown.length - limit)) + '</button></div>' : '');
   }
 
   function digestListHtml() {
@@ -2675,7 +2682,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
   function viewRadar() {
     var fnOpts = (DATA.functions || []).map(function (f, i) { return '<option value="' + i + '">' + esc(f.name) + '</option>'; }).join('');
-    var form = '<div class="card"><h3 style="margin-top:2px">Добавить пункт дайджеста</h3>' +
+    var form = '<details class="acc" id="dgAdd"><summary>Добавить пункт дайджеста</summary><div class="accbody">' +
       '<div class="dcform">' +
       '<input id="dg_source" aria-label="Первоисточник" placeholder="Первоисточник: ссылка или DOI">' +
       '<input id="dg_summary" aria-label="Суть" placeholder="Суть в 1–2 фразы">' +
@@ -2684,14 +2691,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       '<select id="dg_fn" aria-label="Функция наблюдения">' + fnOpts + '</select>' +
       '<select id="dg_verdict" aria-label="Вердикт"><option value="skip">Пропустить</option><option value="deep">Глубоко</option></select>' +
       '<button class="btn primary" onclick="APP.addDigest()">Записать пункт</button></div>' +
-      '<p class="note">Не «всё, что случилось», а «что стоит вашего решения». Если не можете назвать, что это меняет, — пропускайте.</p></div>';
-    var fmt = '<details class="acc" open><summary>Формат одного пункта дайджеста</summary><div class="accbody"><ul class="ulist">' +
+      '<p class="note">Не «всё, что случилось», а «что стоит вашего решения». Если не можете назвать, что это меняет, — пропускайте.</p></div></details>';
+    var fmt = '<details class="acc" id="dgFormat"><summary>Формат одного пункта дайджеста</summary><div class="accbody"><ul class="ulist">' +
       (DATA.digestFormat || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div></details>';
     var fb = feedBlock();
-    return '<p class="sub">Дайджест — это не чтение, а сортировка. Один экран, 5–8 пунктов, у каждого — первоисточник, суть, «что это меняет», контр-аргумент и вердикт «глубоко / пропустить».</p>' +
+    return '<p class="sub">Дайджест — это не чтение, а сортировка. На один выпуск — 5–8 пунктов, у каждого — первоисточник, суть, «что это меняет», контр-аргумент и вердикт «глубоко / пропустить».</p>' +
       fmt +
       '<h3>Мои разобранные пункты</h3>' + digestListHtml() +
-      '<h3>Добавить пункт</h3>' + form +
+      form +
       '<h3 style="margin-top:16px">Лента из дайджестов</h3>' +
       (fb || '<div class="card"><p class="muted" style="margin:0">Лента пока пуста: она собирается из дайджестов. Свои находки добавляйте в форму выше или в копилку.</p></div>');
   }
@@ -2805,7 +2812,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     var cnt = { S: 0, A: 0 };
     ids.forEach(function (id) { cnt[DATA.levers[id].tier]++; });
     var f = state.lvFilter || 'all';
-    var seg = [['all', 'Все (' + ids.length + ')'], ['S', 'Tier S (' + cnt.S + ')'], ['A', 'Tier A (' + cnt.A + ')'], ['anti', 'Анти-рычаги']]
+    var seg = [['all', 'Все (' + ids.length + ')'], ['S', 'Сильные (' + cnt.S + ')'], ['A', 'Средние (' + cnt.A + ')'], ['anti', 'Анти-рычаги']]
       .map(function (x) { return '<button class="segbtn' + (f === x[0] ? ' on' : '') + '" data-f="' + x[0] + '" onclick="APP.filterLevers(\'' + x[0] + '\',this)">' + x[1] + '</button>'; }).join('');
     var cards = ids.map(function (id) {
       var L = DATA.levers[id];
@@ -2817,9 +2824,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     var anti = DATA.antiLevers.map(function (a) {
       return '<div class="lcard anti" data-tier="X" data-anti="1"><b>✗ ' + esc(a.name) + '</b><span>' + esc(a.why) + '</span></div>';
     }).join('');
-    var principles = '<details class="acc" open><summary>Как работают рычаги: главное</summary><div class="accbody"><ul class="ulist">' +
+    var principles = '<details class="acc"><summary>Как работают рычаги: главное</summary><div class="accbody"><ul class="ulist">' +
       (DATA.leverPrinciples || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
-      '<p class="small muted">Tier S — делать первым; Tier A — высокий рычаг, если подходит ситуация; анти-рычаги — переоценённое и ловушки. ★★★ сильная эмпирика · ★★ сходящиеся данные или теория · ★ эвристика и практика.</p></div></details>';
+      '<p class="small muted">Сильные (S) — делать первым; средние (A) — высокий рычаг, если подходит ситуация; анти-рычаги — переоценённое и ловушки. ★★★ сильная эмпирика · ★★ сходящиеся данные или теория · ★ эвристика и практика.</p></div></details>';
     return '<p class="sub">15 рычагов и 6 анти-рычагов: что умножает результат, а что только кажется полезным. Нажмите на карточку — суть, научная опора, минимальный шаг и ритм.</p>' +
       '<div class="row" style="margin-bottom:10px"><button class="btn sm ghost" onclick="APP.openSub(\'what\',\'test\')">Тест: что делать</button><button class="btn sm ghost" onclick="APP.openSub(\'what\',\'audit\')">Аудит: что уже работает</button></div>' +
       '<details class="acc" id="pickGuide"><summary>Как выбрать рычаг под свой случай</summary><div class="accbody">' + viewPick(true) + '</div></details>' +
@@ -2828,6 +2835,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       '<div class="seg" id="lvSeg">' + seg + '</div>' +
       '<input id="lvSearch" class="search" aria-label="Поиск по рычагам" placeholder="Поиск по рычагам…" value="' + esc(state.lvSearch || '') + '" oninput="APP.searchLevers(this.value)">' +
       '<div class="lgrid" id="lgrid">' + cards + anti + '</div>' +
+      '<div class="row" id="lvMoreWrap" style="display:none"><button class="btn sm ghost" id="lvMoreBtn" onclick="APP.toggleLeverLimit()">Показать ещё</button></div>' +
       '<div id="lvEmpty" class="muted small" style="display:none;margin-top:12px">Ничего не найдено — измените запрос или фильтр.</div>';
   }
 
@@ -3417,7 +3425,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     }).join('');
     return '<p class="sub">Справочник правил наблюдения. Сам поиск по шагам — в <button class="linkbtn" onclick="APP.openSub(\'search\',\'rules\')">Путь поиска →</button></p>' +
       '<h3>4 правила старта</h3>' + r4 +
-      '<details class="basissrc" open style="margin-bottom:10px"><summary>10 правил</summary><div class="card" style="box-shadow:none"><ol class="ulist">' + (DATA.rules10 || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div></details>' +
+      '<details class="basissrc" style="margin-bottom:10px"><summary>10 правил</summary><div class="card" style="box-shadow:none"><ol class="ulist">' + (DATA.rules10 || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div></details>' +
       '<details class="basissrc" style="margin-bottom:10px"><summary>Антипаттерны</summary><div class="grid c2" style="margin-top:8px">' + (DATA.antiPatterns || []).map(function (a) {
         return '<div class="card" style="box-shadow:none"><b>' + esc(a.name) + '</b><p class="small muted" style="margin:4px 0 0">' + esc(a.fix) + '</p></div>';
       }).join('') + '</div></details>' +
@@ -3538,7 +3546,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         '<td><button class="linkbtn" onclick="APP.tryHypo(\'' + nm + '\')">проверить</button></td></tr>';
     }).join('') : '<tr><td colspan="6" class="muted">Ничего не найдено — снимите фильтры.</td></tr>';
     return '<p class="sub">26 способов заработка — каталог гипотез, а не статистика; проверяйте маленькой ставкой в мастере ниже.</p>' +
-      '<details class="acc" open><summary>Атлас заработка на ИИ — 26 способов</summary><div class="accbody">' +
+      '<details class="acc"><summary>Атлас заработка на ИИ — 26 способов</summary><div class="accbody">' +
       '<p class="small muted">Это каталог гипотез и кейсов, а не доказательства: проверять маленькой ставкой (мастер ниже).</p>' +
       '<div class="catrow">' + catBtns + '</div>' +
       '<div class="catrow"><span class="small muted" style="align-self:center;min-width:52px">Навык:</span>' + seg(['all', 'текст', 'визуал', 'видео', 'код', 'общение', 'аналитика'], sk, 'earnSkill') + '</div>' +
@@ -3548,7 +3556,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       '<div class="tblwrap"><table class="tbl"><tr><th>Способ</th><th>Что продаём</th><th>Ценник из источника</th><th>Навык · тип · срок</th><th>§</th><th></th></tr>' + rows + '</table></div>' +
       '</div></details>' +
 
-      '<details class="acc" open><summary>Мастер: проверка гипотезы за 5 шагов</summary><div class="accbody">' + hypoBlock() + '</div></details>';
+      '<details class="acc"><summary>Мастер: проверка гипотезы за 5 шагов</summary><div class="accbody">' + hypoBlock() + '</div></details>';
   }
 
   function viewMaterials() {
@@ -3642,11 +3650,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     state.tab = sec.id;
     var tabsEl = $('tabs');
     if (tabsEl) tabsEl.innerHTML = NAV.map(function (s) {
-      return '<button class="tab' + (sec.id === s.id ? ' on' : '') + '" onclick="APP.go(\'' + s.id + '\')">' + esc(s.name) + '</button>';
+      return '<button class="tab' + (sec.id === s.id ? ' on' : '') + '" aria-current="' + (sec.id === s.id ? 'page' : 'false') + '" onclick="APP.go(\'' + s.id + '\')">' + esc(s.name) + '</button>';
     }).join('');
     var bn = $('bottomnav');
     if (bn) bn.innerHTML = NAV.map(function (s) {
-      return '<button class="bnavbtn' + (sec.id === s.id ? ' on' : '') + '" onclick="APP.go(\'' + s.id + '\')">' + esc(s.name) + '</button>';
+      return '<button class="bnavbtn' + (sec.id === s.id ? ' on' : '') + '" aria-current="' + (sec.id === s.id ? 'page' : 'false') + '" onclick="APP.go(\'' + s.id + '\')">' + esc(s.name) + '</button>';
     }).join('');
     var app = $('app');
     var sub = curSub(sec);
@@ -3717,7 +3725,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     state.notes = []; state.questions = []; state.abilities = {}; state.dcDraftQ = ''; state.qPromoteId = ''; state.lastBackup = ''; state.backupNudgeSnoozed = ''; state.sources = {}; state.extraSources = []; state.sourceReview = ''; state.feedHidden = {};
     state.hypo = { way: '', a: {}, d: {} }; state.earnSkill = 'all'; state.earnKind = 'all'; state.earnSpeed = 'all'; state.earnCat = 'all';
     state.digest = []; state.fnFocus = ''; state.reviews = []; state.wiz = null; state.wizStep = 0; state.wizDeep = false; state.wizActive = false; state.demo = false; state.subs = {}; state.tab = 'today'; state.onboardDone = false;
-    state.tplSourcesHidden = false; state.pick = ''; state.path = null; state.srs = []; state.srsShow = ''; state.dcClosing = ''; state.refTab = 'principles';
+    state.tplSourcesHidden = false; state.pick = ''; state.path = null; state.srs = []; state.srsShow = ''; state.dcClosing = ''; state.refTab = 'principles'; state.lvShowAll = false; state.feedExpanded = false;
   }
 
   function sanitizeImport(d) {
@@ -3740,6 +3748,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       else notes.push('«' + k + '» пропущено: ожидался объект');
     });
     ['free', 'sourceReview', 'fnFocus', 'lastBackup', 'backupNudgeSnoozed'].forEach(function (k) { if (typeof d[k] === 'string') out[k] = d[k]; });
+    if (typeof d.lvShowAll === 'boolean') out.lvShowAll = d.lvShowAll;
+    if (typeof d.feedExpanded === 'boolean') out.feedExpanded = d.feedExpanded;
     if (typeof d.pick === 'string') out.pick = d.pick;
     if (d.path && typeof d.path === 'object' && !Array.isArray(d.path)) out.path = d.path;
     var sr = list('srs');
@@ -4093,6 +4103,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       applyLeverFilter();
     },
     searchLevers: function (v) { state.lvSearch = v; applyLeverFilter(); },
+    toggleLeverLimit: function () { state.lvShowAll = !state.lvShowAll; save(); applyLeverFilter(); },
     setAudit: function (id, v) {
       state.audit[id] = +v; save();
       var lab = $('al_' + id); if (lab) lab.textContent = AUDIT_LABS[+v];
@@ -4203,7 +4214,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       state.decisions.push({ id: 'd' + Date.now(), title: 'Проверить: ' + h.way, question: (h.a || {})['1'] || '', artifact: (h.a || {})['5'] || 'первая оплата или отказ', due: isoPlusDays(30), status: 'open' });
       save(); APP.openSub('decision','questions');
     },
-    feedKind: function (k) { state.feedKind = k; save(); render(true); },
+    feedKind: function (k) { state.feedKind = k; state.feedExpanded = false; save(); render(true); },
+    feedExpand: function () { state.feedExpanded = !state.feedExpanded; save(); render(true); },
     feedToNote: function (id) {
       var F = window.FEED; if (!F || !Array.isArray(F.items)) return;
       var it = F.items.filter(function (x) { return x.id === id; })[0]; if (!it) return;
