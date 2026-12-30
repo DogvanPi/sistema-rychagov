@@ -392,6 +392,12 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 .srsrow{padding:8px 0;border-bottom:1px solid var(--line)}
 .srsrow:last-child{border-bottom:0}
 .srsq{font-weight:600;margin-bottom:2px;line-height:1.35}
+
+.abrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(120px,1fr) 92px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.abrow:last-of-type{border-bottom:0}
+.abrow .aname{display:flex;gap:8px;align-items:center;font-size:14px}
+.abrow input[type=range]{width:100%;accent-color:var(--accent)}
+@media(max-width:640px){.abrow{grid-template-columns:1fr 70px} .abrow .aname{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -868,6 +874,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       bullets: [
         'Фундамент — рычаги: сон, внимание, обучение, код и ИИ, письмо, собственность.',
         'Ставка — решение + вопрос, на который пока нет ответа + срок проверки.',
+        'ИИ — усилитель: исполнение можно отдать, понимание и проверку ключевых задач оставляйте себе.',
         'Дальше — источники, обучение и сверка. Всё, что не помогает ответить на вопрос, можно пропускать.'
       ],
       where: 'Данные хранятся только в вашем браузере. Без регистрации.'
@@ -1412,7 +1419,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   var ANKETA_VER = 5;
   var state = {
     tab: 'overview', subs: {}, demo: false, theme: 'light', tplSourcesHidden: false, onboardDone: false, dcClosing: '', answers: null, free: '', wiz: null, wizStep: 0, wizDeep: false, wizActive: false,
-    audit: {}, plan: {}, forecasts: [], decisions: [], notes: [], sources: {}, extraSources: [], srcFilter: 'all', sourceReview: '', feedHidden: {}, feedKind: 'all', digest: [], fnFocus: '', earnCat: 'all', earnSkill: 'all', earnKind: 'all', earnSpeed: 'all', hypo: { way: '', a: {}, d: {} }, reviews: [], lvFilter: 'all', lvSearch: '', refTab: 'principles'
+    audit: {}, abilities: {}, plan: {}, forecasts: [], decisions: [], notes: [], questions: [], dcDraftQ: '', qPromoteId: '', sources: {}, extraSources: [], srcFilter: 'all', sourceReview: '', feedHidden: {}, feedKind: 'all', digest: [], fnFocus: '', earnCat: 'all', earnSkill: 'all', earnKind: 'all', earnSpeed: 'all', hypo: { way: '', a: {}, d: {} }, reviews: [], lvFilter: 'all', lvSearch: '', refTab: 'principles'
   };
   try {
     var raw = localStorage.getItem(KEY);
@@ -1421,6 +1428,10 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   if (!Array.isArray(state.decisions)) state.decisions = [];
   if (!Array.isArray(state.forecasts)) state.forecasts = [];
   if (!Array.isArray(state.notes)) state.notes = [];
+  if (!Array.isArray(state.questions)) state.questions = [];
+  if (!state.abilities || typeof state.abilities !== 'object' || Array.isArray(state.abilities)) state.abilities = {};
+  if (typeof state.dcDraftQ !== 'string') state.dcDraftQ = '';
+  if (typeof state.qPromoteId !== 'string') state.qPromoteId = '';
   if (!Array.isArray(state.digest)) state.digest = [];
   if (typeof state.fnFocus !== 'string') state.fnFocus = '';
   if (!state.sources || typeof state.sources !== 'object') state.sources = {};
@@ -1458,6 +1469,22 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     { id: 'search', name: 'Как искать', lead: 'Обучение под свой вопрос: путь поиска → справочник → дайджест → копилка', subs: [['rules', 'Путь поиска'], ['ref', 'Справочник'], ['digest', 'Дайджест'], ['notes', 'Копилка']] },
     { id: 'check', name: 'Сверка', lead: 'Сверка — это про ваши прогнозы и решения, у которых наступил срок: сбылось ли и что получилось. Это нужно, чтобы видеть, где вы ошибаетесь, и принимать точнее.', subs: [['due', 'Что пора сверить'], ['calibration', 'Калибровка'], ['review', 'Итоги']] }
   ];
+  var ABILITIES = [
+    ['ai', 'ИИ-грамотность', 'Что делегировать, что понимать и проверять.'],
+    ['systems', 'Системное мышление', 'Видеть связи, ограничения и последствия.'],
+    ['creative', 'Креатив и синтез', 'Соединять идеи из разных областей.'],
+    ['learning', 'Обучаемость и проверка', 'Быстро учиться, повторять, признавать ошибки.'],
+    ['people', 'Люди и влияние', 'Договариваться, объяснять, вести за собой.'],
+    ['clients', 'Клиенты и обратная связь', 'Понимать запрос и получать реальный отклик.']
+  ];
+  var ABILITY_ACTIONS = {
+    ai: 'Делегируйте одну задачу ИИ и проверьте результат по шагам.',
+    systems: 'Нарисуйте схему: что на что влияет в вашей ставке.',
+    creative: 'Выпишите 5 вопросов из разных областей и найдите одну неожиданную связь.',
+    learning: 'Повторите один вывод по памяти и объясните его другому.',
+    people: 'Попросите одного человека дать обратную связь на вашу идею.',
+    clients: 'Задайте один вопрос реальному получателю или клиенту и запишите ответ.'
+  };
   var REF_TABS = [['principles', 'Правила'], ['reading', 'Как читать'], ['sources', 'Источники'], ['materials', 'Материалы']];
   function refSubId(id) { return REF_TABS.some(function (x) { return x[0] === id; }) ? id : ''; }
   /* старые имена вкладок → раздел/подраздел (совместимость go() и сохранённого состояния) */
@@ -1750,6 +1777,22 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     return { title: 'Разобрать один пункт дайджеста', text: 'Найдите пункт, который может изменить ваше решение, и опишите: что именно и почему.', btn: 'Открыть дайджест', go: "APP.openSub('search','digest')" };
   }
 
+  function skillWeekCard() {
+    var d = (state.decisions || []).filter(function (x) { return x.status === 'open' && x.learn; })[0];
+    if (!d) return '';
+    return '<div class="card" style="margin-bottom:12px"><div class="tlab">Навык недели</div>' +
+      '<p class="vtitle"><b>' + esc(d.learn) + '</b></p>' +
+      '<p class="small muted">Под ставку «' + esc(d.title) + '». Один шаг: разобраться до проверки; исполнение можно делегировать ИИ, но результат проверить самому.</p>' +
+      '<div class="row"><button class="btn sm" onclick="APP.openSub(\'search\',\'reading\')">Как учить</button>' +
+      '<button class="btn sm ghost" onclick="APP.openSub(\'decision\',\'questions\')">Открыть ставку</button></div></div>';
+  }
+
+  function aiBoundaryCard() {
+    return '<div class="card" style="margin-bottom:12px"><div class="tlab">ИИ: отдать или понять</div>' +
+      '<p class="small" style="margin:4px 0 6px">ИИ дёшево исполняет, но проверка и понимание остаются за вами. Перед задачей: одноразово или повторяется? Что будет, если ИИ ошибётся? Смогу ли проверить? Это мой ключевой навык?</p>' +
+      '<div class="row"><button class="btn sm ghost" onclick="APP.openAiGuide()">Полные 4 вопроса →</button></div></div>';
+  }
+
   function fnBlockToday() {
     var cur = state.fnFocus === '' || state.fnFocus === undefined ? null : +state.fnFocus;
     var btns = (DATA.functions || []).map(function (f, i) {
@@ -1850,7 +1893,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         '<div><b>2 · Разведка и обучение</b><span>источники, путь поиска, вопросы</span></div>' +
         '<div><b>3 · Сверка</b><span>что получилось, что понял, что меняю</span></div>' +
         '</div>' +
-        '<p class="small" style="margin-top:10px"><button class="linkbtn" onclick="APP.openSub(\'what\',\'test\')">Не знаете направление? Пройти тест: что делать →</button></p>' +
+        '<p class="small" style="margin-top:10px"><button class="linkbtn" onclick="APP.openSub(\'what\',\'test\')">Не знаете направление? Пройти тест: что делать →</button> · <button class="linkbtn" onclick="APP.openAiGuide()">ИИ: отдать или понять</button></p>' +
         '<p class="note">Фундамент — рычаги, тест и заработок — в разделе «Что делать». Без регистрации, работает офлайн.</p>' +
         '</section>';
     }
@@ -1881,6 +1924,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       '<div class="sechead"><h1 class="sectitle">Сегодня</h1><p class="seclead">Главное на сегодня: один следующий шаг, ваши сроки и факты. Остальное — фон.</p></div>' +
       nextCard +
       decisionCardToday() +
+      skillWeekCard() +
+      aiBoundaryCard() +
       srsReviewCard() + srsListCard() + pathUnfinishedCard() +
       '<div class="tgrid">' + fcard +
       '<div class="card tcard"><div class="tlab">Сверка</div><p class="vtitle">' +
@@ -2407,7 +2452,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       form = '<div class="card" style="margin-top:14px"><h3 style="margin-top:2px">Новая ставка</h3>' +
         '<div class="dcform">' +
         '<input id="dc_title" aria-label="Ставка" placeholder="Ставка: что выбираете? Напр. «Запускаю пилот с одной клиникой»">' +
-        '<input id="dc_question" aria-label="Вопрос" placeholder="Вопрос: на что пока нет ответа? Напр. «Заплатит ли клиника за пилот?»">' +
+        '<input id="dc_question" aria-label="Вопрос" placeholder="Вопрос: на что пока нет ответа? Напр. «Заплатит ли клиника за пилот?»" value="' + esc(state.dcDraftQ || '') + '">' +
         '<input id="dc_artifact" aria-label="Результат к сроку" placeholder="Результат к сроку (необязательно): заметка, тест, прототип, оффер">' +
         '<input id="dc_due" type="date" aria-label="Когда проверить (необязательно)" value="' + isoPlusDays(30) + '">' +
         '<button class="btn primary" onclick="APP.addDecision()">Записать ставку</button></div>' +
@@ -2420,7 +2465,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     return '<h2 style="margin-top:6px">Мои ставки</h2>' +
       '<p class="sub">С этого начинается система: 1–3 активных ставки. Под каждую — вопрос, на который вы не можете ответить сейчас, и результат, который проверите к сроку. Это ваш фокус; всё остальное — фон.</p>' +
       '<div class="card" style="margin-bottom:12px"><b>Нет ставки → нет чтения.</b> <span class="small muted">Сначала выпишите ставку и вопрос, а уже потом подбирайте источники под них — по ролям, а не «что попалось».</span>' +
-      '<div class="row"><button class="btn sm" onclick="APP.openLeverPicker()">Как выбрать рычаг</button><button class="btn sm ghost" onclick="APP.openSub(\'search\',\'rules\')">Путь поиска</button></div></div>' +
+      '<div class="row"><button class="btn sm" onclick="APP.openLeverPicker()">Как выбрать рычаг</button><button class="btn sm ghost" onclick="APP.openSub(\'search\',\'rules\')">Путь поиска</button><button class="btn sm ghost" onclick="APP.openAiGuide()">ИИ: отдать или понять</button></div></div>' +
       (state.free ? '<div class="quote">Вопрос, который вы хотели проверить: «' + esc(state.free) + '». Превратите его в одну ставку ниже.</div>' : '') +
       cards + form;
   }
@@ -2450,6 +2495,12 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       out.push('- Результат: ' + (d.result || '—'));
       out.push('');
     });
+    var openQs = (state.questions || []).filter(function (q) { return (q.status || 'spark') !== 'archived'; });
+    if (openQs.length) {
+      out.push('## Вопросы, которые стоит проверить');
+      openQs.forEach(function (q) { out.push('- ' + q.text + (q.source ? ' (' + q.source + ')' : '') + ' — ' + (q.status || 'spark')); });
+      out.push('');
+    }
     var openNotes = (state.notes || []).filter(function (n) { return !n.done; });
     if (openNotes.length) {
       out.push('## Копилка (не обработано)');
@@ -2463,6 +2514,12 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     if (useful.length) {
       out.push('## Источники, которые стоит читать (>=3)' + (state.sourceReview ? ' - ревизия ' + state.sourceReview : ''));
       useful.forEach(function (s) { out.push('- ' + s.name + ' (' + s.kind + ') - ' + srcInfo(s.id).score); });
+      out.push('');
+    }
+    var ab = ABILITIES.filter(function (a) { return +(state.abilities || {})[a[0]] > 0; });
+    if (ab.length) {
+      out.push('## Портфель способностей');
+      ab.forEach(function (a) { out.push('- ' + a[1] + ': ' + ((state.abilities || {})[a[0]] || 0) + '/3 — ' + (ABILITY_ACTIONS[a[0]] || '')); });
       out.push('');
     }
     var hy = state.hypo;
@@ -2580,6 +2637,25 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var decs = state.decisions || [];
     var active = decs.filter(function (d) { return d.status === 'open'; });
     var decOpts = '<option value="">— не привязано —</option>' + active.map(function (d) { return '<option value="' + d.id + '">' + esc(d.title) + '</option>'; }).join('');
+    var qs = (state.questions || []).slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+    var qHtml = qs.length ? qs.map(function (q) {
+      var st = q.status || 'spark';
+      var stTxt = { spark: 'искра', checking: 'проверяю', bet: 'ставка', archived: 'архив' }[st] || 'искра';
+      var tagCls = st === 'bet' ? 'ok' : (st === 'checking' ? 'warn' : '');
+      var acts = '';
+      if (st !== 'archived') {
+        if (st !== 'bet') acts += '<button class="linkbtn" onclick="APP.promoteQuestion(\'' + q.id + '\')">Сделать ставкой</button>';
+        if (st === 'spark' || st === 'checking') acts += '<button class="linkbtn" onclick="APP.setQuestionStatus(\'' + q.id + '\',\'' + (st === 'checking' ? 'spark' : 'checking') + '\')">' + (st === 'checking' ? 'в искры' : 'проверяю') + '</button>';
+        acts += '<button class="linkbtn" onclick="APP.setQuestionStatus(\'' + q.id + '\',\'archived\')">в архив</button>';
+      } else {
+        acts += '<button class="linkbtn" onclick="APP.setQuestionStatus(\'' + q.id + '\',\'spark\')">вернуть</button>';
+      }
+      acts += '<button class="linkbtn" onclick="APP.delQuestion(\'' + q.id + '\')">удалить</button>';
+      return '<div class="note' + (st === 'archived' ? ' done' : '') + '"><div class="note-txt">' + esc(q.text) + '</div>' +
+        '<div class="note-meta"><span class="tag ' + tagCls + '">' + stTxt + '</span>' +
+        (q.source ? '<span class="small muted">' + esc(q.source) + '</span>' : '') +
+        '<span class="note-acts">' + acts + '</span></div></div>';
+    }).join('') : '<p class="muted">Пока нет вопросов. Добавьте то, что зацепило в чтении, разговоре или видео — потом решите, стоит ли это ставки.</p>';
     var notesHtml = notes.length ? notes.map(function (n) {
       var dd = decs.filter(function (d) { return d.id === n.dId; })[0];
       var dt = new Date(n.ts || Date.now()).toISOString().slice(0, 10);
@@ -2589,9 +2665,15 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         '<button class="linkbtn" onclick="APP.toggleNote(\'' + n.id + '\')">' + (n.done ? 'вернуть' : '✓ обработано') + '</button>' +
         '<button class="linkbtn" onclick="APP.delNote(\'' + n.id + '\')">удалить</button></span></div></div>';
     }).join('') : '<p class="muted">Пусто. Сюда — всё, что зацепило в дайджесте или видео: одна строка, не сортируя.</p>';
-    return '<p class="sub">Входящее не должно копиться: записал → привязал к решению → разобрал. Всё, что не относится к трём вопросам, — пропускается.</p>' +
-      '<div class="card"><textarea id="nt_text" rows="2" aria-label="Новая заметка в копилку" placeholder="Что зацепило? 1–2 фразы + ссылка, если есть"></textarea>' +
-      '<div class="row"><select id="nt_dec" aria-label="К какому решению">' + decOpts + '</select>' +
+    return '<p class="sub">Копилка — вход для широкого чтения и разговоров: <b>вопросы</b>, которые хочется проверить, и <b>заметки</b> на одну строку. Вопрос можно превратить в ставку.</p>' +
+      '<div class="card" style="margin-bottom:12px"><div class="tlab">Новый вопрос</div>' +
+      '<textarea id="q_text" rows="2" aria-label="Новый вопрос" placeholder="Что зацепило или что хочется проверить? Напр. «Почему одни люди меняют мнение, а другие нет?»"></textarea>' +
+      '<div class="row"><input id="q_src" aria-label="Откуда вопрос" placeholder="Откуда: ссылка, книга, разговор (необязательно)" style="flex:1 1 180px">' +
+      '<button class="btn sm primary" onclick="APP.addQuestion()">Добавить вопрос</button></div></div>' +
+      '<div class="card" style="padding-top:6px;padding-bottom:6px;margin-bottom:12px">' + qHtml + '</div>' +
+      '<div class="card"><div class="tlab">Новая заметка</div>' +
+      '<textarea id="nt_text" rows="2" aria-label="Новая заметка в копилку" placeholder="Что зацепило? 1–2 фразы + ссылка, если есть"></textarea>' +
+      '<div class="row"><select id="nt_dec" aria-label="К какой ставке">' + decOpts + '</select>' +
       '<button class="btn sm primary" onclick="APP.addNote()">В копилку</button></div></div>' +
       '<div class="card" style="padding-top:6px;padding-bottom:6px">' + notesHtml + '</div>';
   }
@@ -2685,6 +2767,16 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       '<div id="lvEmpty" class="muted small" style="display:none;margin-top:12px">Ничего не найдено — измените запрос или фильтр.</div>';
   }
 
+  function abilityWeekHtml() {
+    var best = null, bestSc = 4;
+    ABILITIES.forEach(function (a) {
+      var v = +(state.abilities || {})[a[0]] || 0;
+      if (v < bestSc) { bestSc = v; best = a; }
+    });
+    if (!best || bestSc >= 3) return '<b>Все шесть в работе.</b> Держите ритм: одна ставка, один вопрос, одна сверка.';
+    return '<b>Шаг на неделю — ' + esc(best[1]) + ':</b> ' + esc(ABILITY_ACTIONS[best[0]] || '');
+  }
+
   function viewAudit() {
     var rows = Object.keys(DATA.levers).map(function (id) {
       var L = DATA.levers[id]; var v = +(state.audit[id] || 0);
@@ -2699,7 +2791,16 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       '<div class="grid c2" style="margin-top:16px">' +
       '<div class="card"><h3 style="margin-top:4px">Где вы сейчас</h3><div id="radarBox"></div><p class="note" style="text-align:center">Средний уровень по четырём группам (0–3)</p></div>' +
       '<div class="card"><h3 style="margin-top:4px">Что можно усилить первым</h3><p class="small muted" style="margin-top:0">Три действия, которые сейчас дадут больше всего пользы.</p><div id="audRecs"></div></div></div>' +
-      '<div class="row" style="margin-top:12px"><button class="btn sm primary" onclick="APP.openSub(\'what\',\'pick\')">Как выбрать рычаг</button>' +
+      '<div class="card" style="margin-top:16px"><div class="tlab">Портфель способностей</div><h3 style="margin-top:2px">Куда ставить в себе</h3>' +
+      '<p class="small muted">Шесть способностей, которые остаются ценными, когда исполнение дешевеет. Оцените 0–3 — ниже один шаг на неделю.</p>' +
+      ABILITIES.map(function (a) {
+        var v = +(state.abilities[a[0]] || 0);
+        return '<div class="abrow"><div class="aname"><span><b>' + esc(a[1]) + '</b><br><span class="small muted">' + esc(a[2]) + '</span></span></div>' +
+          '<input type="range" min="0" max="3" step="1" value="' + v + '" aria-label="' + esc(a[1]) + '" oninput="APP.setAbility(\'' + a[0] + '\',this.value)">' +
+          '<span class="alab" id="abl_' + a[0] + '">' + AUDIT_LABS[v] + '</span></div>';
+      }).join('') +
+      '<div class="note" id="abStep" style="margin-top:10px">' + abilityWeekHtml() + '</div></div>' +
+      '<div class="row" style="margin-top:12px"><button class="btn sm primary" onclick="APP.openLeverPicker()">Как выбрать рычаг</button>' +
       '<button class="btn sm" onclick="APP.openSub(\'decision\',\'questions\')">Записать ставку</button>' +
       '<button class="btn sm ghost" onclick="APP.openSub(\'what\',\'levers\')">К рычагам</button></div>';
   }
@@ -3549,7 +3650,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   }
   function resetData() {
     state.answers = null; state.free = ''; state.audit = {}; state.plan = {}; state.forecasts = []; state.decisions = [];
-    state.notes = []; state.sources = {}; state.extraSources = []; state.sourceReview = ''; state.feedHidden = {};
+    state.notes = []; state.questions = []; state.abilities = {}; state.dcDraftQ = ''; state.qPromoteId = ''; state.sources = {}; state.extraSources = []; state.sourceReview = ''; state.feedHidden = {};
     state.hypo = { way: '', a: {}, d: {} }; state.earnSkill = 'all'; state.earnKind = 'all'; state.earnSpeed = 'all'; state.earnCat = 'all';
     state.digest = []; state.fnFocus = ''; state.reviews = []; state.wiz = null; state.wizStep = 0; state.wizDeep = false; state.wizActive = false; state.demo = false; state.subs = {}; state.tab = 'today'; state.onboardDone = false;
     state.tplSourcesHidden = false; state.pick = ''; state.path = null; state.srs = []; state.srsShow = ''; state.dcClosing = ''; state.refTab = 'principles';
@@ -3566,9 +3667,10 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       if (arr.length !== d[k].length) notes.push('«' + k + '»: отброшены повреждённые записи (' + (d[k].length - arr.length) + ')');
       return arr;
     }
+    var qn = list('questions'); if (qn) out.questions = qn.filter(function (x) { return typeof x.text === 'string'; });
     ['decisions', 'forecasts', 'notes', 'reviews', 'digest'].forEach(function (k) { var a = list(k); if (a) out[k] = a; });
     var ex = list('extraSources'); if (ex) out.extraSources = ex;
-    ['audit', 'plan', 'sources', 'subs', 'feedHidden'].forEach(function (k) {
+    ['audit', 'abilities', 'plan', 'sources', 'subs', 'feedHidden'].forEach(function (k) {
       if (d[k] === undefined) return;
       if (d[k] && typeof d[k] === 'object' && !Array.isArray(d[k])) out[k] = d[k];
       else notes.push('«' + k + '» пропущено: ожидался объект');
@@ -3638,6 +3740,12 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     },
     openGuide: function () {
       obSet = 'guide'; obStep = 0; state.onboardDone = true; save(); renderOnboard();
+    },
+    openAiGuide: function () {
+      state.refTab = 'principles';
+      APP.openSub('search', 'ref');
+      var d = $('aiGuide');
+      if (d) { d.open = true; try { d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
     },
     onboardNext: function () {
       obStep++; renderOnboard();
@@ -3913,6 +4021,11 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       var lab = $('al_' + id); if (lab) lab.textContent = AUDIT_LABS[+v];
       updateAuditUI();
     },
+    setAbility: function (id, v) {
+      state.abilities[id] = +v; save();
+      var lab = $('abl_' + id); if (lab) lab.textContent = AUDIT_LABS[+v];
+      var step = $('abStep'); if (step) step.innerHTML = abilityWeekHtml();
+    },
     togglePlan: function (id, on) {
       state.plan[id] = !!on; save();
       var total = planTotal(), done = planDone();
@@ -4032,6 +4145,27 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       if (!n) return; n.done = !n.done; save(); render(true);
     },
     delNote: function (id) { state.notes = (state.notes || []).filter(function (x) { return x.id !== id; }); save(); render(true); },
+    addQuestion: function () {
+      var t = $('q_text'), src = $('q_src'); if (!t) return;
+      var text = t.value.trim(); if (!text) { t.focus(); return; }
+      state.questions.push({ id: 'q' + Date.now(), text: text, source: src ? src.value.trim() : '', status: 'spark', ts: Date.now() });
+      save(); render(true);
+    },
+    setQuestionStatus: function (id, st) {
+      var q = (state.questions || []).filter(function (x) { return x.id === id; })[0];
+      if (!q) return; q.status = st; save(); render(true);
+    },
+    delQuestion: function (id) { state.questions = (state.questions || []).filter(function (x) { return x.id !== id; }); save(); render(true); },
+    promoteQuestion: function (id) {
+      var q = (state.questions || []).filter(function (x) { return x.id === id; })[0];
+      if (!q) return;
+      state.qPromoteId = String(q.id);
+      state.dcDraftQ = q.text;
+      save();
+      state.tab = 'decision'; state.subs = state.subs || {}; state.subs.decision = 'questions';
+      afterNav();
+      var el = $('dc_question'); if (el) { try { el.focus(); } catch (e) {} }
+    },
     setSourceScore: function (id, v) {
       var m = state.sources[id] || (state.sources[id] = {});
       if (v === '') delete m.score; else m.score = +v;
@@ -4057,6 +4191,11 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       if (!question) { if (q) q.focus(); return; }
       if (openDecisions() >= 3) return;
       state.decisions.push({ id: 'd' + Date.now(), title: title, question: question, artifact: a ? a.value.trim() : '', due: d ? d.value : '', learn: l ? l.value.trim() : '', audience: au ? au.value.trim() : '', status: 'open' });
+      if (state.qPromoteId) {
+        var pq = (state.questions || []).filter(function (x) { return String(x.id) === state.qPromoteId; })[0];
+        if (pq) pq.status = 'bet';
+      }
+      state.dcDraftQ = ''; state.qPromoteId = '';
       save(); render(true);
     },
     setDecision: function (id, st) {
