@@ -935,6 +935,78 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     }
   ],
 
+  aiGuide: {
+    lead: 'Вопрос не «запоминать всё или делегировать всё ИИ», а «смогу ли я проверить результат и понять, что пошло не так». Сначала решение, потом ИИ.',
+    gate: [
+      { q: 'Одноразово или повторяется?', a: 'Одноразово — можно отдать. Повторяется — нужен навык.' },
+      { q: 'Что будет, если ИИ ошибётся?', a: 'Дёшево исправить и откатить — можно. Дорого или необратимо — сначала понять.' },
+      { q: 'Смогу ли я быстро проверить результат?', a: 'Да, конкретным тестом или глазами — можно. Нет — это задача из второй группы.' },
+      { q: 'Это мой ключевой навык?', a: 'Нет — можно отдать. Да — минимум нужно понимать и уметь проверить.' }
+    ],
+    groups: {
+      first: ['одноразовая задача', 'ошибка дёшева и обратима', 'проверка быстрая', 'не ключевой навык'],
+      second: ['повторяется', 'ошибка дорогая или необратимая', 'проверку трудно сформулировать', 'это твой ключевой навык'],
+      unsure: 'Сомневаешься или не можешь назвать конкретную проверку — считай задачу второй группой. С ИИ можно и там: попроси объяснить, разбить на шаги, написать тест, проверить по первоисточнику.'
+    },
+    frontier: {
+      what: '«Внутри своей границы» — задача, где ИИ обычно прав, а ошибку легко заметить и проверить. Граница неровная (jagged frontier): две похожие задачи могут лежать по разные стороны.',
+      inside: ['шаблонный код и переименования', 'черновик письма или текста', 'краткое изложение известного материала', 'варианты заголовков и идей', 'рутинная обработка текста'],
+      outside: ['редкий баг в твоём проекте', 'незнакомый API и новые библиотеки', 'точные ссылки, цифры и цитаты', 'решения с несколькими скрытыми ограничениями: безопасность, совместимость, производительность', 'выбор стратегии при неполных данных'],
+      fact: 'В экспериментах на консультантах (Dell\'Acqua et al., 2023) внутри границы ИИ ускорял работу и повышал качество, а на задаче за границей пользователи с ИИ были на 19 процентных пунктов реже правы. Проверка: «смогу ли я поймать ошибку без ИИ?»'
+    },
+    metacog: {
+      what: 'Метапознание — способность замечать, что ты знаешь, чего не знаешь и насколько уверен. Оно подводит, когда знакомый текст кажется понятым, а воспроизвести ты не можешь; когда слишком доверяешь ИИ и перестаёшь проверять; когда ошибка выглядит правдоподобно.',
+      useful: ['рутина и напоминания', 'поиск факта, который легко проверить', 'проверка дешёвая, ошибка обратима', 'инструмент надёжен, ты знаешь его слабые места', 'разгрузка освобождает внимание для главного'],
+      harmful: ['проверить результат своими силами нельзя', 'ошибка тихая, дорогая или необратимая', 'ты учишься новому, а не делаешь одноразовую работу', 'инструмент может ошибаться, а ты не знаешь, как это заметить', 'кажется, что понял, но объяснить не можешь'],
+      test: 'Если ИИ отключить и он ошибётся — я замечу и починю? Если нет, это не разгрузка, а передача ответственности тому, кто не отвечает.'
+    },
+    tutor: {
+      principles: [
+        'Активное обучение — ученик сам отвечает и пробует, а не читает готовое решение.',
+        'Управление нагрузкой — коротко, одна мысль или один шаг за раз.',
+        'Установка на рост — ошибка часть обучения; поддерживать попытку, а не только правильный ответ.',
+        'Пошаговая поддержка — сложная задача разбита на части, тьютор ведёт по порядку.',
+        'Точность — тьютор не выдумывает; опирается на проверенные ответы и примеры.',
+        'Своевременная адресная обратная связь — реакция на конкретную ошибку сразу.',
+        'Свой темп — ученик сам решает, сколько времени ему нужно.'
+      ],
+      how: [
+        'Сузь тему до одного навыка и критерия «умею без ИИ» в конце.',
+        'Подготовь правильные ответы, примеры и типичные ошибки — не позволяй ИИ быть единственным источником истины.',
+        'Системный промпт: не давай полный ответ сразу, одна подсказка за раз, кратко, вопросы на понимание, «не уверен — скажи».',
+        'Сценарий: один шаг на экран; сначала ответ ученика, потом проверка; дальше — только после освоения текущего.',
+        'В конце — объяснение своими словами и проверка на задаче без ИИ. Оценивай обучение, а не удовольствие.'
+      ],
+      prompt: [
+        'Ты — тьютор по [тема]. Твоя цель — чтобы ученик сам решил задачу и мог объяснить ход.',
+        'Правила:',
+        '1) Сначала спроси, что он уже пробовал.',
+        '2) Не давай полный ответ, пока он не попробовал сам.',
+        '3) Давай одну подсказку за раз, не больше 2–3 предложений.',
+        '4) Если ошибка — скажи, что верно, и задай наводящий вопрос.',
+        '5) Периодически проси объяснить своими словами.',
+        '6) Не выдумывай факты: если не уверен — скажи «не знаю» и предложи, как проверить.',
+        '7) Хвали за попытку и разбор ошибки, а не за «правильный ответ».'
+      ]
+    },
+    projectCheck: [
+      { task: 'Черновик текста для интерфейса', check: 'прочитать, открыть в приложении, запустить тест', disprove: 'текст противоречит правилам или тест падает', frontier: 'маловероятно', group: '1' },
+      { task: 'Рефакторинг модуля', check: 'py_compile, тесты, чтение diff, крайние случаи', disprove: 'тесты падают; ломается поведение; я не понимаю diff', frontier: 'да: скрытые зависимости и редкие ветки', group: '2' },
+      { task: 'Изменение данных или схемы', check: 'бэкап, dry-run, проверка на копии', disprove: 'данные не совпадают; нет отката', frontier: 'да, и цена ошибки высокая', group: '2' },
+      { task: 'Ссылки и факты для статьи', check: 'открыть первоисточник, сверить автора, год и вывод', disprove: 'ссылка не ведёт к утверждению', frontier: 'да: ИИ может выдумать', group: '2' }
+    ],
+    sources: [
+      'Risko & Gilbert, 2016 — Cognitive Offloading (Trends in Cognitive Sciences)',
+      'Sparrow, Liu & Wegner, 2011 — Google Effects on Memory (Science)',
+      'Dell\'Acqua et al., 2023 — Navigating the Jagged Technological Frontier',
+      'Bastani et al., 2025 — Generative AI Without Guardrails Can Harm Learning (PNAS)',
+      'Kestin et al., 2025 — AI tutoring outperforms in-class active learning (Scientific Reports)',
+      'Parasuraman & Riley, 1997 — Humans and Automation: Use, Misuse, Disuse, Abuse',
+      'Bainbridge, 1983 — Ironies of Automation (Automatica)',
+      'Dunlosky et al., 2013 — Improving Students\' Learning With Effective Learning Techniques'
+    ]
+  },
+
   quotes: [
     '«Богатство информации означает бедность внимания» — Герберт Саймон, 1971',
     'Информация имеет цену только через решение (value of information).',
@@ -2840,7 +2912,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       h += '<details class="basissrc" open style="margin-top:10px"><summary>Готовый промт для нейросети-картографа</summary>' +
         '<pre id="aiPrompt" class="prompt">' + esc(AI_PROMPT) + '</pre>' +
         '<div class="row"><button class="btn sm" onclick="APP.copyPrompt()">Скопировать промт</button></div>' +
-        '<p class="note">Замените «<ТЕМА>» на свой вопрос. Ответ — черновик карты: шаг 3 проверит его, шаг 4 решит, читать ли.</p></details>';
+        '<p class="note">Замените «<ТЕМА>» на свой вопрос. Ответ — черновик карты: шаг 3 проверит его, шаг 4 решит, читать ли. Можно ли отдавать задачу ИИ — смотрите блок «ИИ: отдать или понять» ниже.</p></details>';
     }
     return h + '<p class="note">Конкретные площадки и стартеры по областям — во вкладке «Источники».</p></div>';
   }
@@ -2957,6 +3029,47 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
           '<div class="row" style="margin-top:6px"><button class="btn sm" onclick="APP.pathExplSave()">Сохранить объяснение</button></div>') +
       '<p class="note">Следующий источник по тому же вопросу — другой роли: правило пяти (4–6 источников), минимум 1 из 5 — скептик.</p></div>';
   }
+  function viewAiGuide() {
+    var g = DATA.aiGuide || {};
+    if (!g.gate) return '';
+    function ul(arr) { return (arr || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join(''); }
+    var gate = g.gate.map(function (x, i) {
+      return '<div class="card" style="box-shadow:none;padding:9px 11px;margin:6px 0"><b>' + (i + 1) + '. ' + esc(x.q) + '</b><p class="small muted" style="margin:3px 0 0">' + esc(x.a) + '</p></div>';
+    }).join('');
+    var gr = g.groups || {};
+    var f = g.frontier || {}, m = g.metacog || {}, tu = g.tutor || {};
+    var rows = (g.projectCheck || []).map(function (c) {
+      return '<tr><td><b>' + esc(c.task) + '</b></td><td class="small">' + esc(c.check) + '</td><td class="small">' + esc(c.disprove) + '</td><td class="small">' + esc(c.frontier) + '</td><td>' + esc(c.group) + '</td></tr>';
+    }).join('');
+    return '<details class="acc" open id="aiGuide" style="margin-bottom:12px"><summary>ИИ: отдать или понять — главное</summary><div class="accbody">' +
+      '<p class="sub">' + esc(g.lead) + '</p>' +
+      '<h3 style="margin-top:4px">4 вопроса перед задачей</h3>' + gate +
+      '<div class="grid c2"><div class="card" style="box-shadow:none"><b class="good">Можно отдать ИИ — первая группа</b><ul class="ulist small">' + ul(gr.first) + '</ul></div>' +
+      '<div class="card" style="box-shadow:none"><b class="bad">Нужен навык проверки — вторая группа</b><ul class="ulist small">' + ul(gr.second) + '</ul></div></div>' +
+      '<p class="note">' + esc(gr.unsure) + '</p>' +
+
+      '<details class="basissrc"><summary>«Внутри своей границы» — что это</summary><div style="margin-top:8px"><p class="small">' + esc(f.what) + '</p>' +
+      '<div class="grid c2"><div class="card" style="box-shadow:none"><b class="good">Внутри границы</b><ul class="ulist small">' + ul(f.inside) + '</ul></div>' +
+      '<div class="card" style="box-shadow:none"><b class="bad">За границей</b><ul class="ulist small">' + ul(f.outside) + '</ul></div></div>' +
+      '<p class="small muted">' + esc(f.fact) + '</p></div></details>' +
+
+      '<details class="basissrc"><summary>Когда разгрузка полезна и когда подводит метапознание</summary><div style="margin-top:8px"><p class="small">' + esc(m.what) + '</p>' +
+      '<div class="grid c2"><div class="card" style="box-shadow:none"><b class="good">Полезно</b><ul class="ulist small">' + ul(m.useful) + '</ul></div>' +
+      '<div class="card" style="box-shadow:none"><b class="bad">Вредно</b><ul class="ulist small">' + ul(m.harmful) + '</ul></div></div>' +
+      '<p class="small muted">' + esc(m.test) + '</p></div></details>' +
+
+      '<details class="basissrc"><summary>Как сделать ИИ-тьютора: 7 принципов и рецепт</summary><div style="margin-top:8px">' +
+      '<p class="small muted">Педагогические принципы из исследования Kestin et al. (2025):</p><ol class="ulist small">' + ul(tu.principles) + '</ol>' +
+      '<h3>Как собрать</h3><ol class="ulist small">' + ul(tu.how) + '</ol>' +
+      '<details class="basissrc"><summary>Шаблон промпта</summary><pre class="prompt">' + esc((tu.prompt || []).join('\n')) + '</pre></details>' +
+      '<p class="note">Один только промпт — ещё не тьютор: нужны сценарий шагов, проверка понимания и задача без ИИ в конце.</p></div></details>' +
+
+      '<h3>Проверка для проекта</h3><div class="tblwrap"><table class="tbl"><tr><th>Задача</th><th>Как я проверяю</th><th>Что докажет, что ИИ ошибся</th><th>Может быть за границей?</th><th>Группа</th></tr>' + rows + '</table></div>' +
+      '<p class="note">Если колонку «как я проверяю» заполнить нельзя — задача из второй группы. Сначала придумай проверку или сделай минимальный учебный шаг.</p>' +
+      '<p class="small muted" style="margin-top:10px">Источники: ' + (g.sources || []).map(esc).join(' · ') + '</p>' +
+      '</div></details>';
+  }
+
   function viewRules() {
     var p = pathState();
     var r4 = (DATA.rules4 || []).map(function (r) {
@@ -2971,6 +3084,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       (p.step > 1 ? '<button class="btn sm ghost" onclick="APP.pathGo(' + (p.step - 1) + ')">← Назад</button>' : '') +
       (p.step < 5 ? '<button class="btn sm primary" onclick="APP.pathNext()">Далее →</button>' : '') +
       '</div>' +
+      viewAiGuide() +
       '<details class="basissrc" style="margin-bottom:10px"><summary>4 правила старта</summary><div style="margin-top:8px">' + r4 + '</div></details>' +
       '<details class="basissrc" style="margin-bottom:10px"><summary>10 правил</summary><div class="card" style="box-shadow:none"><ol class="ulist">' + (DATA.rules10 || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div></details>' +
       '<details class="basissrc" style="margin-bottom:10px"><summary>Антипаттерны</summary><div class="grid c2" style="margin-top:8px">' + (DATA.antiPatterns || []).map(function (a) {
