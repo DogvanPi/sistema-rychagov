@@ -911,11 +911,12 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     },
     {
       kicker: 'Шаг 4 · Сверка',
-      title: 'Сверяйте ожидания с фактами, а не считайте прочитанное',
-      lead: 'Качество системы меряется точностью прогнозов, а не числом прочитанных статей.',
+      title: 'Сверка: что вы предполагали — и что вышло на самом деле',
+      lead: 'Сверяем не знания, а ваши ожидания с фактами: прогнозы (сбылось ли к дате) и решения (что получилось к сроку проверки). Это нужно, чтобы видеть свои ошибки и принимать точнее.',
       bullets: [
-        'Запишите прогноз с вероятностью и датой: «Выйдет статья — 65%, до 1 февраля».',
-        'Когда срок придёт, отметьте: сбылось или нет; Brier-скор покажет калибровку.',
+        'Прогноз: «Клиент оплатит пилот до 1 февраля — 60%». Когда срок придёт, отметьте «сбылось» или «не сбылось».',
+        'Решение: когда срок проверки наступил, запишите, что получилось на самом деле, и закройте решение.',
+        'Зачем: без сверки не видно, где вы переоцениваете себя; Brier показывает, насколько точны ваши «60%». Новости и прочитанные статьи сверять не нужно.',
         'Раз в неделю 20 минут — итоги: что сделал, что узнал, что меняю. Раз в месяц 30 минут — ревизия.'
       ],
       where: 'Где: Сверка → Что пора сверить · Калибровка · Итоги. План на 90 дней — в «Решении».'
@@ -1416,7 +1417,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     { id: 'what', name: 'Что делать', lead: 'Новичку: тест → аудит → один рычаг. «Как выбрать» и «Рычаги» — справочники.', subs: [['test', 'Тест'], ['pick', 'Как выбрать'], ['levers', 'Рычаги'], ['audit', 'Что уже работает'], ['earn', 'Заработок']] },
     { id: 'decision', name: 'Решение', lead: 'Выбор превращается в решение: решение → вопрос → результат → срок', subs: [['questions', 'Решения и вопросы'], ['plan', 'План 90 дней']] },
     { id: 'search', name: 'Как искать', lead: 'Обучение под свой вопрос: путь поиска → как читать → источники → дайджест; правила — справочник.', subs: [['rules', 'Путь поиска'], ['principles', 'Правила'], ['reading', 'Как читать'], ['sources', 'Источники'], ['digest', 'Дайджест'], ['notes', 'Копилка'], ['materials', 'Материалы']] },
-    { id: 'check', name: 'Сверка', lead: 'Сверяем ожидания с фактами: что пора проверить, были ли правы прогнозы, что показали итоги', subs: [['due', 'Что пора сверить'], ['calibration', 'Калибровка'], ['review', 'Итоги']] }
+    { id: 'check', name: 'Сверка', lead: 'Сверка — это про ваши прогнозы и решения, у которых наступил срок: сбылось ли и что получилось. Это нужно, чтобы видеть, где вы ошибаетесь, и принимать точнее.', subs: [['due', 'Что пора сверить'], ['calibration', 'Калибровка'], ['review', 'Итоги']] }
   ];
   /* старые имена вкладок → раздел/подраздел (совместимость go() и сохранённого состояния) */
   var OLD_TABS = {
@@ -1813,6 +1814,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var na = nextStepToday();
     var fcOpen = (state.forecasts || []).filter(function (f) { return f.done === null || f.done === undefined; }).length;
     var fcDue = forecastsDue().length;
+    var decDue = decisionsDue().length;
     var auditN = Object.keys(state.audit || {}).filter(function (k) { return +state.audit[k] > 0; }).length;
     var DEST = { test: "APP.openSub('what','test')", questions: "APP.openSub('decision','questions')", digest: "APP.openSub('search','digest')", calibration: "APP.openSub('check','calibration')" };
     var steps = onboardSteps().map(function (st, i) {
@@ -1839,8 +1841,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       srsReviewCard() + srsListCard() + pathUnfinishedCard() +
       '<div class="tgrid">' + fcard +
       '<div class="card tcard"><div class="tlab">Сверка</div><p class="vtitle">' +
-      (fcDue ? '<b>' + fcDue + '</b> пора сверить' : (fcOpen ? '<b>' + fcOpen + '</b> прогнозов в работе' : 'Сроков пока нет')) + '</p>' +
-      '<p class="small muted">' + (fcDue ? 'Наступил срок — отметьте, сбылось или нет.' : (fcOpen ? 'Когда придёт дата, прогноз появится в «Что пора сверить».' : 'Запишите прогноз с вероятностью и датой — и вернитесь, когда срок придёт.')) + '</p>' +
+      ((fcDue + decDue) ? '<b>' + (fcDue + decDue) + '</b> пора сверить' + ((fcDue && decDue) ? '<br><span class="small muted">прогнозов: ' + fcDue + ' · решений: ' + decDue + '</span>' : (decDue ? '<br><span class="small muted">решений: ' + decDue + '</span>' : '<br><span class="small muted">прогнозов: ' + fcDue + '</span>')) : (fcOpen ? '<b>' + fcOpen + '</b> прогнозов в работе' : 'Сроков пока нет')) + '</p>' +
+      '<p class="small muted">' + ((fcDue + decDue) ? 'Наступил срок: отметьте «сбылось / не сбылось» или запишите результат решения.' : (fcOpen ? 'Когда придёт дата, прогноз появится в «Что пора сверить».' : 'Запишите прогноз с вероятностью и датой — и вернитесь, когда срок придёт.')) + '</p>' +
       '<div class="row"><button class="btn sm" onclick="APP.openSub(\'check\',\'due\')">Открыть сверку</button></div></div>' +
       '<div class="card tcard"><div class="tlab">Дайджест</div><p class="vtitle">Новое: <b>' + feedCount() + '</b> · Разобрано: <b>' + (state.digest || []).length + '</b></p>' +
       '<p class="small muted">Читайте только то, что меняет ваше решение. Остальное спокойно пропускайте.</p>' +
@@ -2795,11 +2797,18 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var dueFc = forecastsDue();
     var dueDec = decisionsDue();
     var upcoming = (state.forecasts || []).filter(function (f) { return (f.done === null || f.done === undefined) && f.date && f.date > today; }).sort(function (a, b) { return (a.date || '') < (b.date || '') ? -1 : 1; });
-    var html = '<p class="sub">Здесь только то, у чего наступил срок: прогнозы и решения. Сверяйте ожидания с фактами; если срока нет — можно не трогать.</p>';
+    var html = '<p class="sub">Здесь только то, у чего наступил срок: прогнозы и решения. Если сроков нет — сверять нечего.</p>' +
+      '<div class="card" style="margin-bottom:12px"><div class="tlab">Что и зачем сверять</div>' +
+      '<ul class="ulist small" style="margin:4px 0 8px">' +
+      '<li><b>Прогноз</b> — ваше предположение с вероятностью и датой. Напр. «Клиент оплатит пилот до 1 февраля — 60%». Когда дата пришла, отметьте: <b>сбылось</b> или <b>не сбылось</b>.</li>' +
+      '<li><b>Решение</b> — ваш выбор. У него есть срок проверки и результат к сроку. Когда срок пришёл, запишите, <b>что получилось на самом деле</b>, и закройте решение.</li>' +
+      '</ul>' +
+      '<p class="small muted" style="margin:0 0 4px"><b>Зачем:</b> вы видите, где ваши ожидания расходятся с фактами, и в следующий раз оцениваете точнее. Brier в «Калибровке» показывает, насколько точны ваши «60%».</p>' +
+      '<p class="small muted" style="margin:0"><b>Что не сверяем:</b> новости, прочитанные статьи и «сколько всего узнал» — это не проверяется; смотрите только свои сроки.</p></div>';
     if (!dueFc.length && !dueDec.length) {
       html += '<div class="card goalcard" style="margin-bottom:12px"><div class="tlab">Что пора сверить</div>' +
         '<p class="vtitle"><b>Сейчас сверять нечего</b></p>' +
-        '<p class="small muted">' + (upcoming.length ? 'Ближайший прогноз ждёт сверки ' + esc(upcoming[0].date) + ': «' + esc(upcoming[0].title) + '».' : 'Запишите прогноз с вероятностью и датой — когда срок придёт, он появится здесь.') + '</p>' +
+        '<p class="small muted">' + (upcoming.length ? 'Ближайший прогноз ждёт сверки ' + esc(upcoming[0].date) + ': «' + esc(upcoming[0].title) + '».' : 'Запишите прогноз с вероятностью и датой или укажите срок проверки у решения — когда срок придёт, это появится здесь.') + '</p>' +
         '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'check\',\'calibration\')">' + (upcoming.length ? 'Открыть калибровку' : 'Записать прогноз') + '</button>' +
         '<button class="btn sm ghost" onclick="APP.openSub(\'check\',\'review\')">Итоги</button></div></div>';
       return html;
@@ -2842,7 +2851,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     }).join('');
     if (!fclist) fclist = '<p class="muted small">Пока прогнозов нет. Запишите один: что, по-вашему, произойдёт и насколько вы уверены?</p>';
     var decOpts = '<option value="">— без решения —</option>' + (state.decisions || []).map(function (d) { return '<option value="' + esc(d.id) + '">' + esc(d.title) + '</option>'; }).join('');
-    return '<p class="sub">Прогноз — это короткое предположение с вероятностью и датой. Запишите, что, по-вашему, произойдёт, а когда придёт срок — отметьте, сбылось или нет. Так вы учитесь точнее оценивать свои планы.</p>' +
+    return '<p class="sub">Калибровка — это сверка ваших вероятностей с фактами. Запишите прогноз: что, по-вашему, произойдёт, с какой вероятностью и к какой дате. Когда срок придёт, отметьте «сбылось» или «не сбылось» — сайт покажет точность ваших оценок (Brier).</p>' +
       '<div class="fcform">' +
       '<input id="fc_title" aria-label="Что, по-вашему, произойдёт" placeholder="Что, по-вашему, произойдёт? Напр. «Статья выйдет до конца месяца»">' +
       '<input id="fc_prob" type="number" min="1" max="99" aria-label="Насколько вы уверены, %" placeholder="Уверенность, %">' +
