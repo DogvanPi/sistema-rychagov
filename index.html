@@ -1661,7 +1661,14 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var p = state.path;
     if (!p || typeof p !== 'object') return '';
     var q = (p.q || '').trim();
-    if (!q || p.saved) return '';
+    if (!q) return '';
+    if (p.saved) {
+      if (p.explSaved) return '';
+      return '<div class="card" style="margin-bottom:14px"><div class="tlab">Долг понимания</div>' +
+        '<p class="vtitle"><b>Вывод записан, но объяснения нет</b></p>' +
+        '<p class="small muted">Вы применили вывод, но не объяснили его своими словами. Две–три фразы, как для друга — и карточка вернётся в повторение: «Сегодня → Пора вспомнить».</p>' +
+        '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'search\',\'rules\')">Объяснить своими словами →</button></div></div>';
+    }
     var step = typeof p.step === 'number' ? Math.min(Math.max(p.step, 1), 5) : 1;
     var names = ['Вопрос', 'Источник', 'Проверка', 'Триаж', 'Вывод'];
     if (step === 1 && p.autoFilled) {
@@ -2935,10 +2942,18 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         : '<textarea id="path_concl" rows="2" class="wint" style="margin-top:8px" placeholder="Одна строка: что меняется в решении" oninput="APP.pathConcl(this.value)">' + esc(p.concl) + '</textarea>' +
           '<div class="row" style="margin-top:8px"><button class="btn sm primary" onclick="APP.pathSave()">Записать вывод в копилку</button>' +
           resetBtn + '</div>') +
-      '<p class="small" style="margin:12px 0 4px"><b>Объясни другому</b> — 2 фразы, как для друга (teach-to-learn): объяснение станет карточкой для повторения.</p>' +
+      '<p class="small" style="margin:12px 0 4px"><b>Объясни другому</b> — 2–3 фразы своими словами, как для друга. Не получается — значит, ещё не понял: вернитесь к шагу 2. Объяснение станет карточкой для повторения.</p>' +
+      '<details class="basissrc" open style="margin:0 0 8px"><summary>Шаблон на 30 секунд: три фразы</summary>' +
+      '<div style="margin-top:8px"><ol class="ulist small">' +
+      '<li><b>«Если коротко, это про …»</b> — главная мысль без терминов.</li>' +
+      '<li><b>«Это работает, потому что …»</b> — причина или механизм.</li>' +
+      '<li><b>«Например, …»</b> — пример из вашей работы.</li>' +
+      '</ol>' +
+      '<p class="small muted" style="margin:8px 0 0">Пример: «Если коротко, знание лучше закрепляется, когда вспоминаешь его по памяти, а не перечитываешь. Это работает, потому что мозг каждый раз достаёт информацию заново. Например, я сначала отвечаю по карточке и только потом открываю конспект».</p>' +
+      '</div></details>' +
       (p.explSaved
         ? '<div class="fb good">Объяснение сохранено как карточка для повторения — вернётся в «Сегодня → Пора вспомнить». <button class="btn sm ghost" onclick="APP.pathExplAgain()">Изменить</button></div>'
-        : '<textarea id="path_expl" rows="2" class="wint" placeholder="Напр.: «Сон 7–8 часов даёт энергию, без него блок 60 минут не получается»" oninput="APP.pathExpl(this.value)">' + esc(p.expl) + '</textarea>' +
+        : '<textarea id="path_expl" rows="3" class="wint" placeholder="Если коротко, это про… Это работает, потому что… Например, у меня…" oninput="APP.pathExpl(this.value)">' + esc(p.expl) + '</textarea>' +
           '<div class="row" style="margin-top:6px"><button class="btn sm" onclick="APP.pathExplSave()">Сохранить объяснение</button></div>') +
       '<p class="note">Следующий источник по тому же вопросу — другой роли: правило пяти (4–6 источников), минимум 1 из 5 — скептик.</p></div>';
   }
