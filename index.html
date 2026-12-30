@@ -863,6 +863,44 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   onboarding: [
     {
       kicker: 'Зачем это всё',
+      title: 'Сначала — одна ставка. Потом — всё остальное',
+      lead: 'Вы принимаете решения в море информации. Сайт помогает выбрать фундамент, записать 1–3 ставки и проверить их фактами — без чтения всего подряд.',
+      bullets: [
+        'Фундамент — рычаги: сон, внимание, обучение, код и ИИ, письмо, собственность.',
+        'Ставка — решение + вопрос, на который пока нет ответа + срок проверки.',
+        'Дальше — источники, обучение и сверка. Всё, что не помогает ответить на вопрос, можно пропускать.'
+      ],
+      where: 'Данные хранятся только в вашем браузере. Без регистрации.'
+    },
+    {
+      kicker: 'Как устроено',
+      title: 'Пять разделов — один контур',
+      lead: 'Фундамент → Ставка → Разведка и обучение → Сверка.',
+      bullets: [
+        'Сегодня — пульт: ваша ставка и один следующий шаг.',
+        'Что делать — фундамент: рычаги, тест и заработок.',
+        'Решение — ваши ставки: решение, вопрос, срок и проверка.',
+        'Как искать — путь поиска, справочник, дайджест и копилка.',
+        'Сверка — что пора сверить, калибровка и итоги.'
+      ],
+      where: 'Тест и каталоги — по желанию. Первый шаг — одна ставка.'
+    },
+    {
+      kicker: 'Первый шаг',
+      title: 'Запишите одну ставку и один вопрос',
+      lead: 'Начните с одного реального решения на ближайшие недели. Вопрос — то, на что вы пока не можете ответить.',
+      bullets: [
+        'Пример: ставка «Запускаю пилот с одной клиникой», вопрос «Заплатит ли клиника за пилот?».',
+        'Остальные поля можно заполнить позже — обязательны только ставка и вопрос.',
+        'Не готовы? Посмотрите демо или пройдите тест: что делать.'
+      ],
+      where: 'Где: Решение → Решения и вопросы.'
+    }
+  ],
+
+  guide: [
+    {
+      kicker: 'Зачем это всё',
       title: 'Сначала — что делать. Потом — как искать',
       lead: 'Цель: принимать более точные решения. Порядок такой: выбрать рычаг → записать решение и вопрос → найти информацию под вопрос → проверить прогнозом.',
       bullets: [
@@ -1459,6 +1497,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   function applyTheme() { document.documentElement.dataset.theme = state.theme === 'dark' ? 'dark' : 'light'; applyThemeMeta(); }
   var lastFocusEl = null;
   var obStep = 0;
+  var obSet = 'onboard';
   var modalKind = '';
   function focusablesIn(root) { return Array.prototype.slice.call(root.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(function (el) { return !el.disabled; }); }
   function showModal(html, kind) {
@@ -1631,7 +1670,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   }
 
   function renderOnboard() {
-    var steps = DATA.onboarding || [];
+    var steps = (obSet === 'guide' ? DATA.guide : DATA.onboarding) || [];
     if (!steps.length) { state.onboardDone = true; save(); return; }
     if (obStep < 0) obStep = 0;
     if (obStep >= steps.length) obStep = steps.length - 1;
@@ -1641,20 +1680,21 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var last = obStep === n - 1;
     var html = '<button class="mx" onclick="APP.closeModal()" aria-label="Закрыть">✕</button>' +
       '<div class="obdots">' + dots + '</div>' +
-      '<div class="kicker">Онбординг · шаг ' + (obStep + 1) + ' из ' + n + (st.kicker ? ' · ' + esc(st.kicker) : '') + '</div>' +
+      '<div class="kicker">' + (obSet === 'guide' ? 'Гид' : 'Онбординг') + ' · шаг ' + (obStep + 1) + ' из ' + n + (st.kicker ? ' · ' + esc(st.kicker) : '') + '</div>' +
       '<h2>' + esc(st.title) + '</h2>' +
       '<p class="oblead">' + esc(st.lead) + '</p>' +
       (bullets ? '<ul class="oblist">' + bullets + '</ul>' : '') +
       (st.where ? '<div class="obwhere">' + esc(st.where) + '</div>' : '') +
       (last
-        ? '<div class="obcta"><button class="btn primary" onclick="APP.onboardFinish(\'test\')">Пройти тест: что делать →</button>' +
+        ? '<div class="obcta"><button class="btn primary" onclick="APP.onboardFinish(\'bet\')">Записать первую ставку →</button>' +
           '<button class="btn" onclick="APP.onboardFinish(\'demo\')">Посмотреть на примере</button>' +
           '<button class="linkbtn" onclick="APP.onboardFinish(\'stay\')">Осмотреться</button></div>' +
+          (obSet === 'guide' ? '' : '<div style="margin-top:6px"><button class="linkbtn" onclick="APP.openGuide()">Как это работает подробнее</button></div>') +
           '<div class="obnav"><button class="btn sm ghost" onclick="APP.onboardPrev()">← Назад</button><span class="sp"></span><button class="linkbtn" onclick="APP.onboardSkip()">Пропустить</button></div>'
         : '<div class="obnav"><button class="btn sm ghost" onclick="APP.onboardPrev()"' + (obStep === 0 ? ' style="visibility:hidden"' : '') + '>← Назад</button><span class="sp"></span>' +
           '<button class="linkbtn" onclick="APP.onboardSkip()">Пропустить</button>' +
           '<button class="btn sm primary" onclick="APP.onboardNext()">Дальше →</button></div>');
-    showModal(html, 'onboard');
+    showModal(html, obSet === 'guide' ? 'guide' : 'onboard');
   }
 
   function activeDecisionToday() {
@@ -1794,21 +1834,21 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     if (isFreshUser()) {
       return demoBar() + '<section class="hero todayhero">' +
         '<div class="kicker">Система рычагов</div>' +
-        '<h1>Сначала — что делать.<br>Потом — как искать.</h1>' +
-        '<p class="lead">Цель: принимать более точные решения. Сначала выбираете, на что тратить время (рычаг), затем — какое решение и вопрос проверить, и только потом ищете информацию под этот вопрос.</p>' +
-        '<p class="small muted" style="margin-top:8px">Путь из 4 шагов: Что делать → Решение и вопрос → Как искать → Сверка. Ответы хранятся только в вашем браузере.</p>' +
+        '<h1>Сначала — одна ставка.<br>Потом — всё остальное.</h1>' +
+        '<p class="lead">Вы принимаете решения в море информации. Сайт помогает выбрать фундамент — рычаги, которые платят почти всегда, — записать ставку и проверить её фактами.</p>' +
+        '<p class="small muted" style="margin-top:8px">Фундамент → Ставка → Разведка и обучение → Сверка. Данные хранятся только в вашем браузере.</p>' +
         '<div class="herobtns">' +
-        '<button class="btn primary" onclick="APP.openSub(\'what\',\'test\')">Начать с шага 1: что делать →</button>' +
-        '<button class="btn" onclick="APP.openOnboard()">Как пользоваться</button>' +
-        '<button class="btn ghost" onclick="APP.loadDemo()">Посмотреть пример</button>' +
+        '<button class="btn primary" onclick="APP.openSub(\'decision\',\'questions\')">Записать первую ставку →</button>' +
+        '<button class="btn" onclick="APP.loadDemo()">Посмотреть пример</button>' +
+        '<button class="btn ghost" onclick="APP.openOnboard()">Как это работает</button>' +
         '</div>' +
         '<div class="tsteps">' +
-        '<div><b>1 · Что делать</b><span>тест, рычаги Tier S, что уже работает</span></div>' +
-        '<div><b>2 · Решение и вопрос</b><span>решение → вопрос → результат → срок</span></div>' +
-        '<div><b>3 · Как искать</b><span>правила, как читать, источники, дайджест</span></div>' +
-        '<div><b>4 · Сверка</b><span>что пора сверить, калибровка, итоги</span></div>' +
+        '<div><b>1 · Ставка</b><span>решение → вопрос → срок проверки</span></div>' +
+        '<div><b>2 · Разведка и обучение</b><span>источники, путь поиска, вопросы</span></div>' +
+        '<div><b>3 · Сверка</b><span>что получилось, что понял, что меняю</span></div>' +
         '</div>' +
-        '<p class="note">Без регистрации: ответы и прогресс хранятся только в вашем браузере. Работает офлайн.</p>' +
+        '<p class="small" style="margin-top:10px"><button class="linkbtn" onclick="APP.openSub(\'what\',\'test\')">Не знаете направление? Пройти тест: что делать →</button></p>' +
+        '<p class="note">Фундамент — рычаги, тест и заработок — в разделе «Что делать». Без регистрации, работает офлайн.</p>' +
         '</section>';
     }
     var na = nextStepToday();
@@ -2335,15 +2375,17 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         var res = f.done === 1 ? 'сбылось' : (f.done === 0 ? 'не сбылось' : 'ждёт');
         return esc(f.title) + ' — ' + f.p + '% · до ' + esc(f.date || '—') + ' · ' + res;
       }).join('<br>') + '</dd>' : '';
-      var resultHtml = d.result ? '<dt>Что получилось</dt><dd>' + esc(d.result) + '</dd>' : '';
+      var resultHtml = d.result ? '<dt>Что получилось и что я понял</dt><dd>' + esc(d.result) + '</dd>' : '';
+      var learnHtml = d.learn ? '<dt>Чему научиться</dt><dd>' + esc(d.learn) + '</dd>' : '';
+      var audHtml = d.audience ? '<dt>Кому это нужно</dt><dd>' + esc(d.audience) + '</dd>' : '';
       var actions = closing
-        ? '<div class="minstep" style="margin:8px 0 0"><b>Что получилось?</b>' +
-          '<textarea id="dc_result" rows="2" class="wint" style="margin-top:6px" placeholder="Факт: что получилось на самом деле? Напр. «2 из 10 ответили да, один оплатил»">' + esc(d.result || '') + '</textarea>' +
-          '<div class="row" style="margin-top:6px"><button class="btn sm primary" onclick="APP.finishDecision(\'' + d.id + '\')">Сохранить результат и закрыть</button>' +
+        ? '<div class="minstep" style="margin:8px 0 0"><b>Что получилось и что я понял?</b>' +
+          '<textarea id="dc_result" rows="2" class="wint" style="margin-top:6px" placeholder="Факт и вывод: что получилось на самом деле и что вы из этого поняли?">' + esc(d.result || '') + '</textarea>' +
+          '<div class="row" style="margin-top:6px"><button class="btn sm primary" onclick="APP.finishDecision(\'' + d.id + '\')">Сохранить и закрыть</button>' +
           '<button class="btn sm ghost" onclick="APP.cancelDecisionResult()">Отмена</button></div></div>'
         : '<div class="row">' +
           (d.status === 'open'
-            ? '<button class="btn sm" onclick="APP.closeDecision(\'' + d.id + '\')">Готово ✓</button><button class="btn sm ghost" onclick="APP.setDecision(\'' + d.id + '\',\'drop\')">Отложить</button>'
+            ? '<button class="btn sm" onclick="APP.closeDecision(\'' + d.id + '\')">Закрыть ставку</button><button class="btn sm ghost" onclick="APP.setDecision(\'' + d.id + '\',\'drop\')">Отложить</button>'
             : '<button class="btn sm ghost" onclick="APP.setDecision(\'' + d.id + '\',\'open\')">Вернуть в работу</button>') +
           '<button class="btn sm ghost" onclick="APP.delDecision(\'' + d.id + '\')">Удалить</button></div>';
       return '<div class="card dc"><div class="dc-head"><span class="tag ' + st + '">' + stTxt + '</span><b>' + esc(d.title) + '</b></div>' +
@@ -2351,22 +2393,26 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         '<dt>Вопрос</dt><dd>' + esc(d.question || '— пока не сформулирован') + '</dd>' +
         '<dt>Результат к сроку</dt><dd>' + esc(d.artifact || '— пока не описан') + '</dd>' +
         '<dt>Срок проверки</dt><dd>' + esc(d.due || '—') + (dleft !== null ? ' <span class="muted small">(' + (dleft >= 0 ? 'осталось ' + dleft + ' дн.' : 'срок прошёл') + ')</span>' : '') + '</dd>' +
-        resultHtml + linkedHtml + '</dl>' +
+        resultHtml + learnHtml + audHtml + linkedHtml + '</dl>' +
         actions + '</div>';
     }).join('') : '<p class="muted">Пока нет ни одного решения. Начните с одного: что вы решаете и какой вопрос нужно прояснить?</p>';
 
     var form = '';
     if (active.length >= 3) {
-      form = '<div class="warnbox">В работе уже 3 решения — это максимум, чтобы не распыляться. Закройте или отложите одно, чтобы добавить новое.</div>';
+      form = '<div class="warnbox">В работе уже 3 ставки — это максимум, чтобы не распыляться. Закройте или отложите одну, чтобы добавить новую.</div>';
     } else {
-      form = '<div class="card" style="margin-top:14px"><h3 style="margin-top:2px">Новое решение</h3>' +
+      form = '<div class="card" style="margin-top:14px"><h3 style="margin-top:2px">Новая ставка</h3>' +
         '<div class="dcform">' +
-        '<input id="dc_title" aria-label="Решение" placeholder="Решение: что выбираете? Напр. «Запускаю пилот с одной клиникой»">' +
-        '<input id="dc_question" aria-label="Вопрос" placeholder="Вопрос, на который пока нет ответа. Напр. «Заплатит ли клиника за пилот?»">' +
-        '<input id="dc_artifact" aria-label="Результат к сроку" placeholder="Что должно появиться к сроку: заметка-вывод, тест, прототип, оффер">' +
-        '<input id="dc_due" type="date" aria-label="Срок проверки" value="' + isoPlusDays(30) + '">' +
-        '<button class="btn primary" onclick="APP.addDecision()">Записать решение</button></div>' +
-        '<p class="note">Сначала решение — потом источники. Одно решение → один вопрос → один результат к сроку. «Готово» — когда результат есть; «Отложить» — сознательно закрыть.</p></div>';
+        '<input id="dc_title" aria-label="Ставка" placeholder="Ставка: что выбираете? Напр. «Запускаю пилот с одной клиникой»">' +
+        '<input id="dc_question" aria-label="Вопрос" placeholder="Вопрос: на что пока нет ответа? Напр. «Заплатит ли клиника за пилот?»">' +
+        '<input id="dc_artifact" aria-label="Результат к сроку" placeholder="Результат к сроку (необязательно): заметка, тест, прототип, оффер">' +
+        '<input id="dc_due" type="date" aria-label="Когда проверить (необязательно)" value="' + isoPlusDays(30) + '">' +
+        '<button class="btn primary" onclick="APP.addDecision()">Записать ставку</button></div>' +
+        '<details class="basissrc" style="margin-top:8px"><summary>Уточнить: чему научиться и кому это нужно</summary><div class="dcform" style="margin-top:8px">' +
+        '<input id="dc_learn" aria-label="Чему нужно научиться" placeholder="Чему нужно научиться, чтобы проверить или сделать?">' +
+        '<input id="dc_audience" aria-label="Кому это нужно" placeholder="Кому это нужно / кто даст обратную связь?">' +
+        '</div></details>' +
+        '<p class="note">Обязательны только <b>ставка</b> и <b>вопрос</b>. Остальное можно дополнить позже. «Закрыть ставку» — когда результат есть; «Отложить» — сознательно отпустить.</p></div>';
     }
     return '<h2 style="margin-top:6px">Решения и вопросы</h2>' +
       '<p class="sub">С этого начинается система: 1–3 активных решения. Под каждое — вопрос, на который вы не можете ответить сейчас, и результат, который проверите к сроку. Это ваш фокус; всё остальное — фон.</p>' +
@@ -2396,6 +2442,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       out.push('- Вопрос: ' + (d.question || '—'));
       out.push('- Артефакт: ' + (d.artifact || '—'));
       out.push('- Срок: ' + (d.due || '—'));
+      out.push('- Чему научиться: ' + (d.learn || '—'));
+      out.push('- Кому это нужно: ' + (d.audience || '—'));
       out.push('- Результат: ' + (d.result || '—'));
       out.push('');
     });
@@ -3552,7 +3600,10 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       afterNav();
     },
     openOnboard: function () {
-      obStep = 0; renderOnboard();
+      obSet = 'onboard'; obStep = 0; renderOnboard();
+    },
+    openGuide: function () {
+      obSet = 'guide'; obStep = 0; state.onboardDone = true; save(); renderOnboard();
     },
     onboardNext: function () {
       obStep++; renderOnboard();
@@ -3566,26 +3617,26 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     onboardFinish: function (dest) {
       state.onboardDone = true;
       hideModal();
-      if (dest === 'test') APP.openSub('what', 'test');
-      else if (dest === 'questions') APP.openSub('decision', 'questions');
+      if (dest === 'bet' || dest === 'questions') APP.openSub('decision', 'questions');
+      else if (dest === 'test') APP.openSub('what', 'test');
       else if (dest === 'demo') APP.loadDemo();
       else { save(); render(); }
     },
     openAbout: function () {
       showModal('<button class="mx" onclick="APP.closeModal()" aria-label="Закрыть">✕</button>' +
         '<div class="kicker">О проекте</div><h2>Система рычагов</h2>' +
-        '<p class="sub">Личная система наблюдения за полем: что изучать, за кем следить и зачем.</p>' +
+        '<p class="sub">Личная система ставок: фундамент → ставка → разведка и обучение → сверка.</p>' +
         '<p class="sub"><b>Цель:</b> принимать более точные решения. Сначала — ваши решения и вопросы, потом источники под них. Читать всё подряд не нужно: 95% можно пропускать.</p>' +
         '<ul class="why">' +
-        '<li><b>Сегодня</b> — пульт: что сделать сейчас, ваше решение, прогнозы, дайджест.</li>' +
-        '<li><b>Что делать</b> — тест «что мне делать», как выбрать рычаг, 15 рычагов, что уже работает, заработок.</li>' +
-        '<li><b>Решение</b> — 1–3 решения: решение → вопрос → результат → срок.</li>' +
-        '<li><b>Как искать</b> — правила, как читать, источники, дайджест, копилка, материалы.</li>' +
-        '<li><b>Проверка</b> — калибровка прогнозов, итоги, шаги на 90 дней.</li>' +
+        '<li><b>Сегодня</b> — пульт: ваша ставка, следующий шаг, сроки и прогнозы.</li>' +
+        '<li><b>Что делать</b> — фундамент: тест, рычаги, что уже работает, заработок.</li>' +
+        '<li><b>Решение</b> — 1–3 ставки: решение → вопрос → результат → срок.</li>' +
+        '<li><b>Как искать</b> — путь поиска, правила, как читать, источники, дайджест, копилка, материалы.</li>' +
+        '<li><b>Сверка</b> — что пора сверить, калибровка прогнозов, итоги.</li>' +
         '</ul>' +
         '<p class="note">Без регистрации и сервера: ответы, план и прогнозы хранятся только в этом браузере (localStorage). Копию можно скачать и загрузить в подвале страницы.</p>' +
-        '<div class="row"><button class="btn sm primary" onclick="APP.openOnboard()">Как пользоваться →</button>' +
-        '<button class="btn sm ghost" onclick="APP.closeModal();APP.openSub(\'decision\',\'questions\')">Решения и вопросы</button></div>');
+        '<div class="row"><button class="btn sm primary" onclick="APP.openGuide()">Как пользоваться →</button>' +
+        '<button class="btn sm ghost" onclick="APP.closeModal();APP.openSub(\'decision\',\'questions\')">Записать ставку</button></div>');
     },
     loadDemo: function () {
       function dPlus(n) { return new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); }
@@ -3961,11 +4012,13 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     filterSources: function (f) { state.srcFilter = f; save(); render(true); },
     reviewDone: function () { state.sourceReview = new Date().toISOString().slice(0, 10); save(); render(true); },
     addDecision: function () {
-      var t = $('dc_title'), q = $('dc_question'), a = $('dc_artifact'), d = $('dc_due');
+      var t = $('dc_title'), q = $('dc_question'), a = $('dc_artifact'), d = $('dc_due'), l = $('dc_learn'), au = $('dc_audience');
       if (!t) return;
       var title = t.value.trim(); if (!title) { t.focus(); return; }
+      var question = q ? q.value.trim() : '';
+      if (!question) { if (q) q.focus(); return; }
       if (openDecisions() >= 3) return;
-      state.decisions.push({ id: 'd' + Date.now(), title: title, question: q.value.trim(), artifact: a.value.trim(), due: d.value, status: 'open' });
+      state.decisions.push({ id: 'd' + Date.now(), title: title, question: question, artifact: a ? a.value.trim() : '', due: d ? d.value : '', learn: l ? l.value.trim() : '', audience: au ? au.value.trim() : '', status: 'open' });
       save(); render(true);
     },
     setDecision: function (id, st) {
