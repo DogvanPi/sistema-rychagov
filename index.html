@@ -2800,7 +2800,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var html = '<p class="sub">Здесь только то, у чего наступил срок: прогнозы и решения. Если сроков нет — сверять нечего.</p>' +
       '<div class="card" style="margin-bottom:12px"><div class="tlab">Что и зачем сверять</div>' +
       '<ul class="ulist small" style="margin:4px 0 8px">' +
-      '<li><b>Прогноз</b> — ваше предположение с вероятностью и датой. Напр. «Клиент оплатит пилот до 1 февраля — 60%». Когда дата пришла, отметьте: <b>сбылось</b> или <b>не сбылось</b>.</li>' +
+      '<li><b>Прогноз</b> — ожидание исхода вашего решения или шага, с вероятностью и датой. Напр. «Клиент оплатит пилот до 1 февраля — 60%». Когда дата пришла, отметьте: <b>сбылось</b> или <b>не сбылось</b>.</li>' +
       '<li><b>Решение</b> — ваш выбор. У него есть срок проверки и результат к сроку. Когда срок пришёл, запишите, <b>что получилось на самом деле</b>, и закройте решение.</li>' +
       '</ul>' +
       '<p class="small muted" style="margin:0 0 4px"><b>Зачем:</b> вы видите, где ваши ожидания расходятся с фактами, и в следующий раз оцениваете точнее. Brier в «Калибровке» показывает, насколько точны ваши «60%».</p>' +
@@ -2851,9 +2851,23 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     }).join('');
     if (!fclist) fclist = '<p class="muted small">Пока прогнозов нет. Запишите один: что, по-вашему, произойдёт и насколько вы уверены?</p>';
     var decOpts = '<option value="">— без решения —</option>' + (state.decisions || []).map(function (d) { return '<option value="' + esc(d.id) + '">' + esc(d.title) + '</option>'; }).join('');
-    return '<p class="sub">Калибровка — это сверка ваших вероятностей с фактами. Запишите прогноз: что, по-вашему, произойдёт, с какой вероятностью и к какой дате. Когда срок придёт, отметьте «сбылось» или «не сбылось» — сайт покажет точность ваших оценок (Brier).</p>' +
+    var openDec = (state.decisions || []).filter(function (d) { return d.status === 'open' && d.question; })[0] || (state.decisions || []).filter(function (d) { return d.status === 'open'; })[0];
+    var whatCard = '<div class="card" style="margin-bottom:12px"><div class="tlab">Что прогнозировать</div>' +
+      '<p class="small" style="margin:4px 0 6px">Не погоду и не новости, а <b>исход вашего решения или ближайшего шага</b>: то, что можно проверить фактом «да / нет» в конкретную дату и что изменит ваши действия.</p>' +
+      '<ul class="ulist small" style="margin:0 0 8px">' +
+      '<li>«Клиент оплатит пилот до 1 февраля» — 60%.</li>' +
+      '<li>«Статья выйдет до конца месяца» — 70%.</li>' +
+      '<li>«На тест уйдёт меньше недели» — 50%.</li></ul>' +
+      (openDec
+        ? '<div class="minstep" style="margin:6px 0 0"><b>Из вашего решения «' + esc(openDec.title) + '»:</b> ' +
+          esc(openDec.question ? '«' + openDec.question + '» — ответ будет «да» к ' + (openDec.due || 'сроку') : 'результат «' + (openDec.artifact || 'к сроку') + '» получится к сроку') + '.' +
+          '<div class="row" style="margin-top:6px"><button class="btn sm" onclick="APP.prefillFc(\'' + esc(openDec.id) + '\')">Заполнить прогноз из решения</button></div></div>'
+        : '<p class="note">Сначала запишите решение — под него и появится первый прогноз. <button class="linkbtn" onclick="APP.openSub(\'decision\',\'questions\')">Открыть решения →</button></p>') +
+      '</div>';
+    return '<p class="sub">Калибровка — сверка ваших вероятностей с фактами. Прогнозируйте исход своего решения или ближайшего шага: что произойдёт, с какой вероятностью и к какой дате. Когда срок придёт, отметьте «сбылось» или «не сбылось» — сайт покажет точность ваших оценок (Brier).</p>' +
+      whatCard +
       '<div class="fcform">' +
-      '<input id="fc_title" aria-label="Что, по-вашему, произойдёт" placeholder="Что, по-вашему, произойдёт? Напр. «Статья выйдет до конца месяца»">' +
+      '<input id="fc_title" aria-label="Что, по-вашему, произойдёт" placeholder="Напр. «Клиент оплатит пилот до 1 февраля»">' +
       '<input id="fc_prob" type="number" min="1" max="99" aria-label="Насколько вы уверены, %" placeholder="Уверенность, %">' +
       '<input id="fc_date" type="date" aria-label="Когда проверить" value="' + isoPlusDays(30) + '">' +
       '<select id="fc_dec" aria-label="К какому решению">' + decOpts + '</select>' +
@@ -3827,6 +3841,17 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     },
     setFnFocus: function (i) {
       state.fnFocus = String(i); save(); render(true);
+    },
+    prefillFc: function (id) {
+      var d = (state.decisions || []).filter(function (x) { return x.id === id; })[0];
+      if (!d) return;
+      var tEl = $('fc_title'), pEl = $('fc_prob'), dEl = $('fc_date'), decEl = $('fc_dec');
+      if (!tEl) return;
+      if (!tEl.value.trim()) tEl.value = d.question ? (d.question + ' — да') : ('«' + (d.artifact || d.title) + '» получится к сроку');
+      if (pEl && !pEl.value) pEl.value = '60';
+      if (dEl) dEl.value = (d.due && /^\d{4}-\d{2}-\d{2}$/.test(d.due)) ? d.due : isoPlusDays(30);
+      if (decEl) decEl.value = String(d.id);
+      tEl.focus();
     },
     addForecast: function () {
       var tEl = $('fc_title'), pEl = $('fc_prob'), dEl = $('fc_date');
