@@ -2898,8 +2898,15 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
           (v ? '<span class="small muted">' + esc(v === 'y' ? hintsY[i] : hintsN[i]) + '</span>' : '') +
           '</div></div>';
       }).join('') +
-      (sug ? '<p class="small" style="margin:10px 0 4px">Судя по ответам, подходит: <b>' + esc(sug) + '</b>.</p>' : '') +
-      '<p class="small muted" style="margin:10px 0 6px">Ваше решение по этому источнику:</p>' +
+      (sug ? '<p class="small" style="margin:10px 0 4px">Судя по ответам, подходит: <b>' + esc(sug) + '</b>. <span class="small muted">Нажмите этот вариант ниже, чтобы выбрать его.</span></p>' : '') +
+      '<div style="background:var(--panel2);border-radius:10px;padding:10px 12px;margin:10px 0 6px">' +
+      '<p class="small" style="margin:0 0 4px"><b>Что сделать с этим источником?</b> Выберите один вариант — это и есть итог триажа.</p>' +
+      '<ul class="ulist small muted" style="margin:0;padding-left:18px">' +
+      '<li><b>Пропустить</b> — не читать, в архив. Норма для большинства.</li>' +
+      '<li><b>Заметка (1 строка)</b> — коротко записать, зачем может понадобиться.</li>' +
+      '<li><b>Глубоко (≤2–3/нед)</b> — читать целиком, если это меняет решение; не больше 2–3 раз в неделю.</li>' +
+      '<li><b>Действовать сейчас</b> — применить сразу и записать следующий шаг.</li>' +
+      '</ul></div>' +
       '<div class="row">' + DATA.triage.actions.map(function (a) {
         var on = p.action === a;
         var blocked = red > 0 && (a === 'Глубоко (≤2–3/нед)' || a === 'Действовать сейчас');
@@ -2908,8 +2915,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       (p.action ? '<div class="fb ' + (p.action === 'Пропустить' || p.action === 'Заметка (1 строка)' ? 'mid' : 'good') + '"><b>' + esc(p.action) + '.</b> ' + esc(TRIAGE_FB[p.action] || '') + '</div>' : '') +
       '<div class="tribar" style="margin-top:10px"><span class="tritime" id="triTime2">01:30</span>' +
       '<button class="btn sm" onclick="APP.startTriageP()">Старт 90 сек</button>' +
-      '<span class="small muted" id="triMsg2">Таймер триажа: 90 секунд; не решили — «Пропустить».</span></div>' +
-      '<p class="note">Тот же таймер есть во вкладке «Как читать».</p></div>';
+      '<span class="small muted" id="triMsg2">Таймер триажа: 90 секунд; не решили — выберите «Пропустить». Сам таймер ничего не выбирает.</span></div>' +
+      '<p class="note">Таймер не обязателен: это просто ограничение на раздумья. Решение всегда за вами.</p></div>';
   }
   function pathStep5(p) {
     var rd = p.read || {};
@@ -3613,17 +3620,17 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       var t = 90; var el = $(tid), msg = $(mid);
       if (!el) return;
       function upd() { el.textContent = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
-      upd(); if (msg) msg.textContent = 'Идёт таймер: решайте по каждому входящему пункту.';
+      upd(); if (msg) msg.textContent = 'Идёт таймер: решайте по каждому входящему пункту; время вышло — пропускайте.';
       triTimer = setInterval(function () {
         t--;
-        if (t <= 0) { clearInterval(triTimer); triTimer = null; el.textContent = '00:00'; if (msg) msg.textContent = 'Время! Не решил — значит «пропустить».'; return; }
+        if (t <= 0) { clearInterval(triTimer); triTimer = null; el.textContent = '00:00'; if (msg) msg.textContent = 'Время вышло. Если не решили — выберите «Пропустить».'; return; }
         upd();
       }, 1000);
     },
     _resetTriage: function (tid, mid) {
       clearInterval(triTimer); triTimer = null;
       var el = $(tid); if (el) el.textContent = '01:30';
-      var m = $(mid); if (m) m.textContent = 'Таймер: 90 секунд на выпуск; не решил — по умолчанию «пропустить».';
+      var m = $(mid); if (m) m.textContent = 'Таймер триажа: 90 секунд; не решили — выберите «Пропустить». Сам таймер ничего не выбирает.';
     },
     setEarnCat: function (c) { state.earnCat = c; save(); render(true); },
     setEarnFilter: function (k, v) {
