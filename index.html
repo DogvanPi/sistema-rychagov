@@ -398,6 +398,36 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 .abrow .aname{display:flex;gap:8px;align-items:center;font-size:14px}
 .abrow input[type=range]{width:100%;accent-color:var(--accent)}
 @media(max-width:640px){.abrow{grid-template-columns:1fr 70px} .abrow .aname{grid-column:1/-1}}
+
+/* UX-аудит 31.12.2026: контраст тёмной темы, фокус, тач-зоны, поля и ошибки */
+[data-theme="dark"] .btn.primary,
+[data-theme="dark"] .btn.primary:hover { color: #08130f; }
+[data-theme="dark"] .logo { color: #08130f; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.fld { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fld > label { font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.3; }
+.fld.wide { grid-column: 1 / -1; }
+.fld input, .fld select, .fld textarea { width: 100%; }
+.ferr { color: var(--no); font-size: 12.5px; line-height: 1.3; min-height: 0; }
+.ferr:not(:empty) { margin-top: 2px; }
+.dcform .fld input, .fcform .fld input, .fcform .fld select { font: inherit; font-size: 14px; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.dcform .fld input[aria-invalid="true"], .fcform .fld input[aria-invalid="true"] { border-color: var(--no); }
+.fcform { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fcform .fld.wide { grid-column: 1 / -1; }
+.fcform .fld.wide .btn { justify-self: start; }
+@media (max-width: 760px) {
+  .iconbtn { width: 44px; height: 44px; }
+  .mx { width: 44px; height: 44px; }
+  .segbtn { min-height: 44px; padding: 8px 14px; }
+  .pchip { min-height: 44px; padding: 8px 13px; font-size: 13px; }
+  .btn, .btn.sm { min-height: 44px; }
+  .linkbtn { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 3px; }
+  .note-acts { gap: 4px 10px; }
+  .fcform { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
@@ -1469,7 +1499,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     { id: 'what', name: 'Фундамент', lead: 'Рычаги, которые платят почти всегда: на что опираются ваши ставки. Тест — если не знаете направление.', subs: [['levers', 'Рычаги'], ['test', 'Тест'], ['audit', 'Что уже работает'], ['earn', 'Заработок']] },
     { id: 'decision', name: 'Ставки', lead: 'Ваши ставки: решение → вопрос → результат → срок → проверка', subs: [['questions', 'Мои ставки'], ['plan', 'План 90 дней']] },
     { id: 'search', name: 'Как искать', lead: 'Обучение под свой вопрос: путь поиска → справочник → дайджест → копилка', subs: [['rules', 'Путь поиска'], ['ref', 'Справочник'], ['digest', 'Дайджест'], ['notes', 'Копилка']] },
-    { id: 'check', name: 'Сверка', lead: 'Сверка — это про ваши прогнозы и решения, у которых наступил срок: сбылось ли и что получилось. Это нужно, чтобы видеть, где вы ошибаетесь, и принимать точнее.', subs: [['due', 'Что пора сверить'], ['calibration', 'Калибровка'], ['review', 'Итоги']] }
+    { id: 'check', name: 'Сверка', lead: 'Сверка — это про ваши прогнозы и ставки, у которых наступил срок: сбылось ли и что получилось. Это нужно, чтобы видеть, где вы ошибаетесь, и принимать точнее.', subs: [['due', 'Что пора сверить'], ['calibration', 'Калибровка'], ['review', 'Итоги']] }
   ];
   var ABILITIES = [
     ['ai', 'ИИ-грамотность', 'Что делегировать, что понимать и проверять.'],
@@ -1740,14 +1770,14 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         '<p class="vtitle"><b>Сначала решение — потом источники</b></p>' +
         '<p class="small muted">Запишите одну ставку и вопрос, на который не можете ответить сейчас. Под них — источники, дайджест и прогнозы. Всё, что не относится к вопросу, — пропускайте.</p>' +
         '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'what\',\'test\')">Пройти тест: что делать</button>' +
-        '<button class="btn sm" onclick="APP.openSub(\'decision\',\'questions\')">Записать ставку</button>' +
+        '<button class="btn sm" onclick="APP.openNewBet()">Записать ставку</button>' +
         '<button class="btn sm ghost" onclick="APP.openSub(\'search\',\'rules\')">Правила системы</button></div></div>';
     }
     var bits = [];
     if (d.question) bits.push('Вопрос: ' + esc(d.question)); else bits.push('Вопрос пока не сформулирован — добавьте его к решению.');
     if (d.artifact) bits.push('Результат к сроку: ' + esc(d.artifact));
     if (d.due) bits.push('Срок проверки: ' + esc(d.due));
-    return '<div class="card goalcard" style="margin-bottom:12px"><div class="tlab">Ваше решение</div>' +
+    return '<div class="card goalcard" style="margin-bottom:12px"><div class="tlab">Ваша ставка</div>' +
       '<p class="vtitle"><b>' + esc(d.title) + '</b></p>' +
       '<p class="small muted" style="margin-bottom:8px">' + bits.join(' · ') + '</p>' +
       '<div class="row"><button class="btn sm" onclick="APP.openSub(\'decision\',\'questions\')">Открыть ставку</button>' +
@@ -1764,12 +1794,12 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     if (!hasAnswers() && !ds.length && !fc.length && !digestDone && planDone() === 0) {
       return { title: 'Пройти тест: что делать', text: 'Четыре вопроса о вашей ситуации подскажут, на что тратить время и с какого рычага начать.', btn: 'Пройти тест', go: "APP.openSub('what','test')" };
     }
-    if (!d) return { title: 'Записать ставку и вопрос', text: 'Что вы выбираете и на какой вопрос пока нет ответа? Одна ставка задаёт фокус поиску и всему остальному.', btn: 'Открыть ставки', go: "APP.openSub('decision','questions')" };
-    if (!d.question) return { title: 'Сформулировать вопрос к ставке', text: 'Без вопроса источники не из чего выбирать. Напишите, на что именно вы не можете ответить сейчас.', btn: 'Открыть ставку', go: "APP.openSub('decision','questions')" };
+    if (!d) return { title: 'Записать ставку и вопрос', text: 'Что вы выбираете и на какой вопрос пока нет ответа? Одна ставка задаёт фокус поиску и всему остальному.', btn: 'Открыть ставки', go: "APP.openNewBet()" };
+    if (!d.question) return { title: 'Сформулировать вопрос к ставке', text: 'Без вопроса источники не из чего выбирать. Напишите, на что именно вы не можете ответить сейчас.', btn: 'Открыть ставку', go: "APP.openNewBet()" };
     if (dueFc.length || dueDec.length) {
       var parts = [];
-      if (dueFc.length) parts.push('прогнозов: ' + dueFc.length);
-      if (dueDec.length) parts.push('решений: ' + dueDec.length);
+      if (dueFc.length) parts.push('прогнозов ' + dueFc.length);
+      if (dueDec.length) parts.push('ставок ' + dueDec.length);
       return { title: 'Пора сверить: ' + parts.join(', '), text: 'Наступил срок — отметьте, что получилось на самом деле и что это меняет.', btn: 'Открыть сверку', go: "APP.openSub('check','due')" };
     }
     if (!digestDone) return { title: 'Найти источник и разобрать один пункт', text: 'Под ваш вопрос — 4–6 источников разных ролей. Один пункт дайджеста: что это меняет и стоит ли читать дальше.', btn: 'Начать поиск', go: "APP.openSub('search','rules')" };
@@ -1905,7 +1935,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         '<p class="lead">Вы принимаете решения в море информации. Сайт помогает выбрать фундамент — рычаги, которые платят почти всегда, — записать ставку и проверить её фактами.</p>' +
         '<p class="small muted" style="margin-top:8px">Фундамент → Ставка → Разведка и обучение → Сверка. Данные хранятся только в вашем браузере.</p>' +
         '<div class="herobtns">' +
-        '<button class="btn primary" onclick="APP.openSub(\'decision\',\'questions\')">Записать первую ставку →</button>' +
+        '<button class="btn primary" onclick="APP.openNewBet()">Записать первую ставку →</button>' +
         '<button class="btn" onclick="APP.loadDemo()">Посмотреть пример</button>' +
         '<button class="btn ghost" onclick="APP.openOnboard()">Как это работает</button>' +
         '</div>' +
@@ -2429,6 +2459,11 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   }
 
   /* ---------- решения на 90 дней ---------- */
+  function setFieldError(errId, inputId, msg) {
+    var e = $(errId), inp = $(inputId);
+    if (e) e.textContent = msg || '';
+    if (inp) inp.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  }
   function openDecisions() { return (state.decisions || []).filter(function (d) { return d.status === 'open'; }).length; }
 
   function viewQuestions() {
@@ -2464,7 +2499,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         '<dt>Срок проверки</dt><dd>' + esc(d.due || '—') + (dleft !== null ? ' <span class="muted small">(' + (dleft >= 0 ? 'осталось ' + dleft + ' дн.' : 'срок прошёл') + ')</span>' : '') + '</dd>' +
         resultHtml + learnHtml + audHtml + linkedHtml + '</dl>' +
         actions + '</div>';
-    }).join('') : '<p class="muted">Пока нет ни одного решения. Начните с одного: что вы решаете и какой вопрос нужно прояснить?</p>';
+    }).join('') : '';
 
     var form = '';
     if (active.length >= 3) {
@@ -2472,18 +2507,26 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     } else {
       form = '<div class="card" style="margin-top:14px"><h3 style="margin-top:2px">Новая ставка</h3>' +
         '<div class="dcform">' +
-        '<input id="dc_title" aria-label="Ставка" placeholder="Ставка: что выбираете? Напр. «Запускаю пилот с одной клиникой»">' +
-        '<input id="dc_question" aria-label="Вопрос" placeholder="Вопрос: на что пока нет ответа? Напр. «Заплатит ли клиника за пилот?»" value="' + esc(state.dcDraftQ || '') + '">' +
-        '<input id="dc_artifact" aria-label="Результат к сроку" placeholder="Результат к сроку (необязательно): заметка, тест, прототип, оффер">' +
-        '<input id="dc_due" type="date" aria-label="Когда проверить (необязательно)" value="' + isoPlusDays(30) + '">' +
-        '<button class="btn primary" onclick="APP.addDecision()">Записать ставку</button></div>' +
+        '<div class="fld wide"><label for="dc_title">Ставка</label><input id="dc_title" placeholder="Напр. «Запускаю пилот с одной клиникой»" autocomplete="off"><div class="ferr" id="dc_title_err" role="alert"></div></div>' +
+        '<div class="fld wide"><label for="dc_question">Вопрос, на который пока нет ответа</label><input id="dc_question" placeholder="Напр. «Заплатит ли клиника за пилот?»" value="' + esc(state.dcDraftQ || '') + '" autocomplete="off"><div class="ferr" id="dc_question_err" role="alert"></div></div>' +
+        '<div class="fld"><label for="dc_artifact">Результат к сроку <span class="muted">(необязательно)</span></label><input id="dc_artifact" placeholder="Заметка, тест, прототип, оффер"></div>' +
+        '<div class="fld"><label for="dc_due">Когда проверить <span class="muted">(необязательно)</span></label><input id="dc_due" type="date" value="' + isoPlusDays(30) + '"></div>' +
+        '<div class="fld wide"><button class="btn primary" onclick="APP.addDecision()">Записать ставку</button></div></div>' +
         '<details class="basissrc" style="margin-top:8px"><summary>Уточнить: чему научиться и кому это нужно</summary><div class="dcform" style="margin-top:8px">' +
-        '<input id="dc_learn" aria-label="Чему нужно научиться" placeholder="Чему нужно научиться, чтобы проверить или сделать?">' +
-        '<input id="dc_audience" aria-label="Кому это нужно" placeholder="Кому это нужно / кто даст обратную связь?">' +
+        '<div class="fld"><label for="dc_learn">Чему нужно научиться</label><input id="dc_learn" placeholder="Что нужно понять или уметь для проверки?"></div>' +
+        '<div class="fld"><label for="dc_audience">Кому это нужно</label><input id="dc_audience" placeholder="Кто получит результат / даст обратную связь?"></div>' +
         '</div></details>' +
         '<p class="note">Обязательны только <b>ставка</b> и <b>вопрос</b>. Остальное можно дополнить позже. «Закрыть ставку» — когда результат есть; «Отложить» — сознательно отпустить.</p></div>';
     }
-    return '<h2 style="margin-top:6px">Мои ставки</h2>' +
+    var head = '<h2 style="margin-top:6px">Мои ставки</h2>';
+    if (!ds.length) {
+      return head +
+        '<p class="sub">Запишите одну ставку и вопрос, на который пока нет ответа. Это займёт меньше минуты; остальное — позже.</p>' +
+        (state.free ? '<div class="quote">Вопрос, который вы хотели проверить: «' + esc(state.free) + '». Превратите его в одну ставку ниже.</div>' : '') +
+        (form || '') +
+        '<p class="note" style="margin-top:8px"><button class="linkbtn" onclick="APP.openSub(\'what\',\'test\')">Не знаете направление? Пройти тест: что делать →</button></p>';
+    }
+    return head +
       '<p class="sub">С этого начинается система: 1–3 активных ставки. Под каждую — вопрос, на который вы не можете ответить сейчас, и результат, который проверите к сроку. Это ваш фокус; всё остальное — фон.</p>' +
       '<div class="card" style="margin-bottom:12px"><b>Нет ставки → нет чтения.</b> <span class="small muted">Сначала выпишите ставку и вопрос, а уже потом подбирайте источники под них — по ролям, а не «что попалось».</span>' +
       '<div class="row"><button class="btn sm" onclick="APP.openLeverPicker()">Как выбрать рычаг</button><button class="btn sm ghost" onclick="APP.openSub(\'search\',\'rules\')">Путь поиска</button><button class="btn sm ghost" onclick="APP.openAiGuide()">ИИ: отдать или понять</button></div></div>' +
@@ -2688,12 +2731,12 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     }).join('') : '<p class="muted">Пусто. Сюда — всё, что зацепило в дайджесте или видео: одна строка, не сортируя.</p>';
     return '<p class="sub">Копилка — вход для широкого чтения и разговоров: <b>вопросы</b>, которые хочется проверить, и <b>заметки</b> на одну строку. Вопрос можно превратить в ставку.</p>' +
       '<div class="card" style="margin-bottom:12px"><div class="tlab">Новый вопрос</div>' +
-      '<textarea id="q_text" rows="2" aria-label="Новый вопрос" placeholder="Что зацепило или что хочется проверить? Напр. «Почему одни люди меняют мнение, а другие нет?»"></textarea>' +
+      '<textarea id="q_text" rows="2" aria-label="Новый вопрос" placeholder="Что зацепило или что хочется проверить? Напр. «Почему одни люди меняют мнение, а другие нет?»"></textarea><div class="ferr" id="q_text_err" role="alert"></div>' +
       '<div class="row"><input id="q_src" aria-label="Откуда вопрос" placeholder="Откуда: ссылка, книга, разговор (необязательно)" style="flex:1 1 180px">' +
       '<button class="btn sm primary" onclick="APP.addQuestion()">Добавить вопрос</button></div></div>' +
       '<div class="card" style="padding-top:6px;padding-bottom:6px;margin-bottom:12px">' + qHtml + '</div>' +
       '<div class="card"><div class="tlab">Новая заметка</div>' +
-      '<textarea id="nt_text" rows="2" aria-label="Новая заметка в копилку" placeholder="Что зацепило? 1–2 фразы + ссылка, если есть"></textarea>' +
+      '<textarea id="nt_text" rows="2" aria-label="Новая заметка в копилку" placeholder="Что зацепило? 1–2 фразы + ссылка, если есть"></textarea><div class="ferr" id="nt_text_err" role="alert"></div>' +
       '<div class="row"><select id="nt_dec" aria-label="К какой ставке">' + decOpts + '</select>' +
       '<button class="btn sm primary" onclick="APP.addNote()">В копилку</button></div></div>' +
       '<div class="card" style="padding-top:6px;padding-bottom:6px">' + notesHtml + '</div>';
@@ -2975,9 +3018,9 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       '<div class="card" style="margin-bottom:12px"><div class="tlab">Что и зачем сверять</div>' +
       '<ul class="ulist small" style="margin:4px 0 8px">' +
       '<li><b>Прогноз</b> — ожидание исхода вашего решения или шага, с вероятностью и датой. Напр. «Клиент оплатит пилот до 1 февраля — 60%». Когда дата пришла, отметьте: <b>сбылось</b> или <b>не сбылось</b>.</li>' +
-      '<li><b>Решение</b> — ваш выбор. У него есть срок проверки и результат к сроку. Когда срок пришёл, запишите, <b>что получилось на самом деле</b>, и закройте решение.</li>' +
+      '<li><b>Ставка</b> — ваш выбор. У неё есть срок проверки и результат к сроку. Когда срок пришёл, запишите, <b>что получилось на самом деле</b>, и закройте ставку.</li>' +
       '</ul>' +
-      '<p class="small muted" style="margin:0 0 4px"><b>Зачем:</b> вы видите, где ваши ожидания расходятся с фактами, и в следующий раз оцениваете точнее. Brier в «Калибровке» показывает, насколько точны ваши «60%».</p>' +
+      '<p class="small muted" style="margin:0 0 4px"><b>Зачем:</b> вы видите, где ваши ожидания расходятся с фактами, и в следующий раз оцениваете точнее. Точность вероятностей (Brier) в «Калибровке» показывает, насколько точны ваши «60%».</p>' +
       '<p class="small muted" style="margin:0"><b>Что не сверяем:</b> новости, прочитанные статьи и «сколько всего узнал» — это не проверяется; смотрите только свои сроки.</p></div>';
     if (!dueFc.length && !dueDec.length) {
       html += '<div class="card goalcard" style="margin-bottom:12px"><div class="tlab">Что пора сверить</div>' +
@@ -3048,11 +3091,11 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     return '<p class="sub">Калибровка — сверка ваших вероятностей с фактами. Прогнозируйте исход своего решения или ближайшего шага: что произойдёт, с какой вероятностью и к какой дате. Когда срок придёт, отметьте «сбылось» или «не сбылось» — сайт покажет точность ваших оценок (Brier).</p>' +
       whatCard + evidenceCard +
       '<div class="fcform">' +
-      '<input id="fc_title" aria-label="Что, по-вашему, произойдёт" placeholder="Напр. «Клиент оплатит пилот до 1 февраля»">' +
-      '<input id="fc_prob" type="number" min="1" max="99" aria-label="Насколько вы уверены, %" placeholder="Уверенность, %">' +
-      '<input id="fc_date" type="date" aria-label="Когда проверить" value="' + isoPlusDays(30) + '">' +
-      '<select id="fc_dec" aria-label="К какому решению">' + decOpts + '</select>' +
-      '<button class="btn primary" onclick="APP.addForecast()">Записать прогноз</button></div>' +
+      '<div class="fld wide"><label for="fc_title">Что произойдёт</label><input id="fc_title" placeholder="Напр. «Клиент оплатит пилот до 1 февраля»"><div class="ferr" id="fc_title_err" role="alert"></div></div>' +
+      '<div class="fld"><label for="fc_prob">Вероятность, %</label><input id="fc_prob" type="number" min="1" max="99" placeholder="60"></div>' +
+      '<div class="fld"><label for="fc_date">Когда проверить</label><input id="fc_date" type="date" value="' + isoPlusDays(30) + '"></div>' +
+      '<div class="fld"><label for="fc_dec">К какой ставке</label><select id="fc_dec">' + decOpts + '</select></div>' +
+      '<div class="fld wide"><button class="btn primary" onclick="APP.addForecast()">Записать прогноз</button></div></div>' +
       (brier !== null ? '<div class="brier"><span>Точность прогнозов:</span><b>' + brier.toFixed(3) + '</b><span class="muted small">чем меньше, тем лучше · 0 — всё точно · 0.25 — уровень монетки · проверено: ' + resolved.length + '</span></div>' : '') +
       fclist;
   }
@@ -3186,7 +3229,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var openD = (state.decisions || []).filter(function (d) { return d.status === 'open' && d.question; })[0];
     return '<div class="card pathcard"><div class="tlab">Шаг 1 из 5</div><h2 style="margin:0 0 6px">Вопрос, на который ищете ответ</h2>' +
       '<p class="small muted" style="margin:0 0 8px">Сначала решение — потом источник: без вопроса поиск превращается в чтение всего подряд.</p>' +
-      '<textarea id="path_q" rows="2" class="wint" placeholder="Напр. «Заплатят ли 1–2 человека из 10 за автоматизацию отчётов?»" oninput="APP.pathQ(this.value)">' + esc(p.q) + '</textarea>' +
+      '<textarea id="path_q" rows="2" class="wint" aria-label="Вопрос, на который ищете ответ" placeholder="Напр. «Заплатят ли 1–2 человека из 10 за автоматизацию отчётов?»" oninput="APP.pathQ(this.value)">' + esc(p.q) + '</textarea>' +
       (openD && p.q.trim() !== (openD.question || '').trim() ? '<div class="row" style="margin-top:8px"><button class="btn sm" onclick="APP.pathQFromDec()">Взять вопрос из решения</button></div>' : '') +
       '<div id="path_qfb">' + pathQfb(p) + '</div>' +
       '</div>';
@@ -3308,7 +3351,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       (p.saved
         ? '<div class="fb good" style="margin-top:8px"><b>Вывод записан</b> в «Копилку» и добавлен в повторение («Сегодня → Пора вспомнить»). Путь по этому вопросу закрыт.</div>' +
           '<div class="row" style="margin-top:8px">' + resetBtn + '</div>'
-        : '<textarea id="path_concl" rows="2" class="wint" style="margin-top:8px" placeholder="Одна строка: что меняется в решении" oninput="APP.pathConcl(this.value)">' + esc(p.concl) + '</textarea>' +
+        : '<textarea id="path_concl" rows="2" class="wint" aria-label="Вывод: что меняется в решении" style="margin-top:8px" placeholder="Одна строка: что меняется в решении" oninput="APP.pathConcl(this.value)">' + esc(p.concl) + '</textarea>' +
           '<div class="row" style="margin-top:8px"><button class="btn sm primary" onclick="APP.pathSave()">Записать вывод в копилку</button>' +
           resetBtn + '</div>') +
       '<p class="small" style="margin:12px 0 4px"><b>Объясни другому</b> — 2–3 фразы своими словами, как для друга. Не получается — значит, ещё не понял: вернитесь к шагу 2. Объяснение станет карточкой для повторения.</p>' +
@@ -3759,6 +3802,14 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     openOnboard: function () {
       obSet = 'onboard'; obStep = 0; renderOnboard();
     },
+    openNewBet: function () {
+      APP.openSub('decision', 'questions');
+      var el = $('dc_title');
+      if (el) {
+        try { el.scrollIntoView({ block: 'center' }); } catch (e) {}
+        try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} }
+      }
+    },
     openGuide: function () {
       obSet = 'guide'; obStep = 0; state.onboardDone = true; save(); renderOnboard();
     },
@@ -3780,7 +3831,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     onboardFinish: function (dest) {
       state.onboardDone = true;
       hideModal();
-      if (dest === 'bet' || dest === 'questions') APP.openSub('decision', 'questions');
+      if (dest === 'bet' || dest === 'questions') APP.openNewBet();
       else if (dest === 'test') APP.openSub('what', 'test');
       else if (dest === 'demo') APP.loadDemo();
       else { save(); render(); }
@@ -4091,8 +4142,9 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     addForecast: function () {
       var tEl = $('fc_title'), pEl = $('fc_prob'), dEl = $('fc_date');
       if (!tEl) return;
+      setFieldError('fc_title_err', 'fc_title', '');
       var title = tEl.value.trim();
-      if (!title) { tEl.focus(); return; }
+      if (!title) { setFieldError('fc_title_err', 'fc_title', 'Напишите, что произойдёт, — одну проверяемую фразу.'); tEl.focus(); return; }
       var p = parseInt(pEl.value, 10); if (!(p >= 1 && p <= 99)) p = 50;
       var ddEl = $('fc_dec'); var dId = ddEl ? ddEl.value : '';
       state.forecasts.push({ id: Date.now(), title: title, p: p, date: dEl.value, dId: dId || '', done: null, created: new Date().toISOString().slice(0, 10) });
@@ -4162,7 +4214,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     feedHide: function (id) { state.feedHidden[id] = true; save(); render(true); },
     addNote: function () {
       var t = $('nt_text'), d = $('nt_dec'); if (!t) return;
-      var text = t.value.trim(); if (!text) { t.focus(); return; }
+      setFieldError('nt_text_err', 'nt_text', '');
+      var text = t.value.trim(); if (!text) { setFieldError('nt_text_err', 'nt_text', 'Напишите 1–2 фразы, что зацепило.'); t.focus(); return; }
       state.notes.push({ id: 'n' + Date.now(), text: text, dId: d ? d.value : '', ts: Date.now(), done: false });
       save(); render(true);
     },
@@ -4173,7 +4226,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     delNote: function (id) { state.notes = (state.notes || []).filter(function (x) { return x.id !== id; }); save(); render(true); },
     addQuestion: function () {
       var t = $('q_text'), src = $('q_src'); if (!t) return;
-      var text = t.value.trim(); if (!text) { t.focus(); return; }
+      setFieldError('q_text_err', 'q_text', '');
+      var text = t.value.trim(); if (!text) { setFieldError('q_text_err', 'q_text', 'Напишите вопрос одной фразой.'); t.focus(); return; }
       state.questions.push({ id: 'q' + Date.now(), text: text, source: src ? src.value.trim() : '', status: 'spark', ts: Date.now() });
       save(); render(true);
     },
@@ -4212,9 +4266,11 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     addDecision: function () {
       var t = $('dc_title'), q = $('dc_question'), a = $('dc_artifact'), d = $('dc_due'), l = $('dc_learn'), au = $('dc_audience');
       if (!t) return;
-      var title = t.value.trim(); if (!title) { t.focus(); return; }
+      setFieldError('dc_title_err', 'dc_title', '');
+      setFieldError('dc_question_err', 'dc_question', '');
+      var title = t.value.trim(); if (!title) { setFieldError('dc_title_err', 'dc_title', 'Напишите, что вы выбираете — одну фразу.'); t.focus(); return; }
       var question = q ? q.value.trim() : '';
-      if (!question) { if (q) q.focus(); return; }
+      if (!question) { setFieldError('dc_question_err', 'dc_question', 'Сформулируйте вопрос, на который пока нет ответа.'); if (q) q.focus(); return; }
       if (openDecisions() >= 3) return;
       state.decisions.push({ id: 'd' + Date.now(), title: title, question: question, artifact: a ? a.value.trim() : '', due: d ? d.value : '', learn: l ? l.value.trim() : '', audience: au ? au.value.trim() : '', status: 'open' });
       if (state.qPromoteId) {
