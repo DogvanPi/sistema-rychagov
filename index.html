@@ -734,9 +734,9 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 
   triage: {
     questions: [
-      'К какому моему активному вопросу это относится? (нет → архив)',
-      'Может ли изменить решение в ближайшие 30 дней? (нет → заметка «на потом»)',
-      'Какова цена пропуска? (обратимая → пропускай)'
+      'Относится ли это к вашему активному вопросу?',
+      'Может ли это изменить ваше решение в ближайшее время?',
+      'Дорого ли будет это пропустить?'
     ],
     actions: ['Пропустить', 'Заметка (1 строка)', 'Глубоко (≤2–3/нед)', 'Действовать сейчас']
   },
@@ -2867,18 +2867,34 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   function pathStep4(p) {
     var red = pathRed(p), tri = p.tri || {};
     var keys = ['q0', 'q1', 'q2'];
-    var hintsY = ['Да — этот источник про ваш вопрос.', 'Да — может изменить решение.', 'Да — пропускать дорого: действуйте.'];
-    var hintsN = ['Нет — не про ваш активный вопрос: в архив («Пропустить»).', 'Нет — не изменит решение за 30 дней: «Заметка».', 'Нет — цена пропуска невелика: можно «Пропустить».'];
+    var opts = [
+      [['y', 'Да, к моему вопросу'], ['n', 'Нет, в архив']],
+      [['y', 'Да, может изменить'], ['n', 'Нет, не изменит']],
+      [['y', 'Да, дорого'], ['n', 'Нет, недорого']]
+    ];
+    var hintsY = [
+      'Этот источник про ваш вопрос — читайте дальше.',
+      'Может изменить решение — стоит потратить время.',
+      'Пропускать дорого: лучше действовать сейчас.'
+    ];
+    var hintsN = [
+      'Не про ваш активный вопрос: в архив («Пропустить»).',
+      'В ближайшее время решение не изменится: хватит «Заметки».',
+      'Пропуск почти ничего не стоит: цена пропуска невелика — можно «Пропустить».'
+    ];
     var sug = pathTriageSuggest(p);
     return '<div class="card pathcard"><div class="tlab">Шаг 4 из 5</div><h2 style="margin:0 0 6px">Нужен ли он вам сейчас</h2>' +
-      '<p class="small muted" style="margin:0 0 8px">Шаг 3 проверил, можно ли верить. Здесь — только польза для вашего решения: «' + esc((p.q || '').trim()) + '»</p>' +
+      '<p class="small muted" style="margin:0 0 8px">Шаг 3 проверил, можно ли верить. Здесь — только польза для вашего решения. Ответьте на три вопроса; сомневаетесь — выбирайте «Пропустить».</p>' +
+      ((p.q || '').trim() ? '<div class="minstep"><b>Ваш вопрос</b>' + esc(p.q.trim()) + '</div>' : '') +
       (red > 0 ? '<div class="fb bad" style="margin-bottom:8px">Шаг 3: <b>красный флаг</b> — пока доступны только «Пропустить» и «Заметка».</div>'
         : '<div class="fb good" style="margin-bottom:8px">Шаг 3: <b>проверка пройдена</b> — решайте, нужен ли источник сейчас.</div>') +
       DATA.triage.questions.map(function (q, i) {
         var k = keys[i] || ('q' + i), v = tri[k] || '';
-        return '<div style="margin-bottom:10px"><div style="margin-bottom:4px"><b>' + (i + 1) + '.</b> ' + esc(String(q).split(' (')[0]) + '</div>' +
-          '<div class="row"><button class="btn sm' + (v === 'y' ? ' primary' : ' ghost') + '" onclick="APP.pathTri(\'' + k + '\',\'y\')">Да</button>' +
-          '<button class="btn sm' + (v === 'n' ? ' primary' : ' ghost') + '" onclick="APP.pathTri(\'' + k + '\',\'n\')">Нет</button>' +
+        var pair = opts[i] || [['y', 'Да'], ['n', 'Нет']];
+        return '<div style="margin-bottom:12px"><div style="margin-bottom:4px"><b>' + (i + 1) + '.</b> ' + esc(String(q)) + '</div>' +
+          '<div class="row">' + pair.map(function (o) {
+            return '<button class="btn sm' + (v === o[0] ? ' primary' : ' ghost') + '" onclick="APP.pathTri(\'' + k + '\',\'' + o[0] + '\')">' + esc(o[1]) + '</button>';
+          }).join('') +
           (v ? '<span class="small muted">' + esc(v === 'y' ? hintsY[i] : hintsN[i]) + '</span>' : '') +
           '</div></div>';
       }).join('') +
