@@ -1,5 +1,5 @@
 /* Система рычагов — service worker: сеть в приоритете, кэш как запасной. */
-const CACHE = 'rychagi-v1';
+const CACHE = 'rychagi-v2';
 const ASSETS = ['./index.html', './feed.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
