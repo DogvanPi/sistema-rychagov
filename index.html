@@ -389,6 +389,9 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 .pathcard h2{line-height:1.25}
 
 .prompt{white-space:pre-wrap;font:13px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;overflow-x:auto}
+.srsrow{padding:8px 0;border-bottom:1px solid var(--line)}
+.srsrow:last-child{border-bottom:0}
+.srsq{font-weight:600;margin-bottom:2px;line-height:1.35}
 </style>
 </head>
 <body>
@@ -1608,7 +1611,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   var SRS_DAYS = [1, 3, 7, 21, 60];
   function todayIso() { return new Date().toISOString().slice(0, 10); }
   function srsState() { if (!Array.isArray(state.srs)) state.srs = []; return state.srs; }
-  function srsDue() { var t = todayIso(); return srsState().filter(function (c) { return c && c.due && c.due <= t; }); }
+  function srsDue() { var t = todayIso(); return srsState().filter(function (c) { return c && c.due && c.due <= t; }).sort(function (a, b) { return (a.due || '') < (b.due || '') ? -1 : ((a.due || '') > (b.due || '') ? 1 : 0); }); }
   function srsNextDue() {
     var t = todayIso();
     var fut = srsState().filter(function (c) { return c && c.due && c.due > t; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
@@ -1625,18 +1628,34 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     }
     var c = due[0];
     var shown = state.srsShow === c.id;
-    var h = '<div class="card result" style="margin-bottom:14px"><div class="tlab">Пора вспомнить · осталось ' + due.length + '</div>' +
+    var h = '<div class="card result" style="margin-bottom:14px"><div class="tlab">Пора вспомнить · осталось: ' + due.length + '</div>' +
       '<p style="margin:6px 0 8px"><b>' + esc(c.q) + '</b></p>' +
       '<p class="small muted" style="margin:0 0 8px">Вспомните ответ без подсказки, потом сверьте.</p>';
     if (!shown) {
-      h += '<div class="row"><button class="btn sm primary" onclick="APP.srsReveal()">Показать ответ</button></div>';
+      h += '<div class="row"><button class="btn sm primary" onclick="APP.srsReveal()">Показать ответ</button>' +
+        '<button class="btn sm ghost" onclick="APP.srsDel(\'' + c.id + '\')">Убрать карточку</button></div>';
     } else {
       h += '<div class="fb mid" style="margin-top:0"><b>Ваш ответ тогда:</b><br>' + esc(c.a) + '</div>' +
         '<div class="row" style="margin-top:8px"><button class="btn sm primary" onclick="APP.srsMark(1)">Помню</button>' +
-        '<button class="btn sm ghost" onclick="APP.srsMark(0)">Не помню</button></div>' +
+        '<button class="btn sm ghost" onclick="APP.srsMark(0)">Не помню</button>' +
+        '<button class="btn sm ghost" onclick="APP.srsDel(\'' + c.id + '\')">Убрать</button></div>' +
         '<p class="note">«Помню» → следующее повторение позже (3 → 7 → 21 → 60 дней). «Не помню» → ещё раз завтра.</p>';
     }
     return h + '</div>';
+  }
+  function srsListCard() {
+    var all = srsState();
+    if (!all.length) return '';
+    var t = todayIso();
+    var rows = all.slice().sort(function (a, b) { return (a.due || '') < (b.due || '') ? -1 : ((a.due || '') > (b.due || '') ? 1 : 0); }).map(function (c) {
+      var src = c.src === 'explain' ? 'объяснение' : (c.src === 'concl' ? 'вывод' : (c.src === 'digest' ? 'дайджест' : 'заметка'));
+      var dueTxt = (c.due && c.due <= t) ? '<b class="good">сегодня</b>' : esc(c.due || '—');
+      return '<div class="srsrow"><div class="srsq">' + esc(c.q) + '</div>' +
+        '<div class="small muted">до ' + dueTxt + ' · ' + src + '</div>' +
+        '<div class="row"><button class="btn sm ghost" onclick="APP.srsSooner(\'' + c.id + '\')">На сегодня</button>' +
+        '<button class="btn sm ghost" onclick="APP.srsDel(\'' + c.id + '\')">Удалить</button></div></div>';
+    }).join('');
+    return '<details class="basissrc" style="margin-bottom:14px"><summary>Карточки повторения (' + all.length + ')</summary><div style="margin-top:8px">' + rows + '</div></details>';
   }
   function pathUnfinishedCard() {
     var p = state.path;
@@ -1645,6 +1664,12 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     if (!q || p.saved) return '';
     var step = typeof p.step === 'number' ? Math.min(Math.max(p.step, 1), 5) : 1;
     var names = ['Вопрос', 'Источник', 'Проверка', 'Триаж', 'Вывод'];
+    if (step === 1 && p.autoFilled) {
+      return '<div class="card" style="margin-bottom:14px"><div class="tlab">Ваш вопрос из теста</div>' +
+        '<p class="vtitle"><b>«' + esc(q.length > 90 ? q.slice(0, 87) + '…' : q) + '»</b></p>' +
+        '<p class="small muted">Разобрать его по шагам: источник → проверка → вывод?</p>' +
+        '<div class="row"><button class="btn sm" onclick="APP.openSub(\'search\',\'rules\')">Начать поиск →</button></div></div>';
+    }
     return '<div class="card" style="margin-bottom:14px"><div class="tlab">Незакрытый поиск</div>' +
       '<p class="vtitle"><b>Шаг ' + step + ' из 5 · ' + names[step - 1] + '</b></p>' +
       '<p class="small muted">Вопрос: «' + esc(q.length > 80 ? q.slice(0, 77) + '…' : q) + '»</p>' +
@@ -1692,7 +1717,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     return demoBar() +
       '<div class="sechead"><h1 class="sectitle">Сегодня</h1><p class="seclead">Главное на сегодня: ваше решение, вопрос и один следующий шаг. Остальное — фон.</p></div>' +
       decisionCardToday() +
-      srsReviewCard() + pathUnfinishedCard() +
+      srsReviewCard() + srsListCard() + pathUnfinishedCard() +
       '<div class="tgrid">' + fcard +
       '<div class="card tcard"><div class="tlab">Что сделать сейчас</div>' +
       '<p class="vtitle"><b>' + esc(na.title) + '</b></p><p class="small muted">' + esc(na.text) + '</p>' +
@@ -2335,7 +2360,10 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         '<dt>Что меняет</dt><dd>' + esc(d.changes || '—') + '</dd>' +
         '<dt>Контр-аргумент</dt><dd>' + esc(d.counter || '—') + '</dd>' +
         '<dt>Функция</dt><dd>' + esc(fname) + '</dd></dl>' +
-        '<div class="row"><button class="btn sm ghost" onclick="APP.delDigest(\'' + d.id + '\')">Удалить</button></div></div>';
+        '<div class="row">' + (srsState().some(function (c) { return c.src === 'digest' && c.q === ('Что может изменить «' + (d.summary || '') + '» у вас?'); })
+          ? '<button class="btn sm ghost" disabled style="opacity:.55">В повторении</button>'
+          : '<button class="btn sm" onclick="APP.digestToSrs(\'' + d.id + '\')">В повторение</button>') +
+        '<button class="btn sm ghost" onclick="APP.delDigest(\'' + d.id + '\')">Удалить</button></div></div>';
     }).join('');
   }
 
@@ -2729,7 +2757,9 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     if (typeof p.msg !== 'string') p.msg = '';
     if (typeof p.lastConcl !== 'string') p.lastConcl = '';
     if (!p.tri || typeof p.tri !== 'object') p.tri = {};
-    if (!p.prefilled) { p.prefilled = true; if (!(p.q || '').trim()) { var fr = (state.free || '').trim(); if (fr) p.q = fr; } }
+    if (typeof p.autoFilled !== 'boolean') p.autoFilled = false;
+    if (typeof p.confirmReset !== 'boolean') p.confirmReset = false;
+    if (!p.prefilled) { p.prefilled = true; if (!(p.q || '').trim()) { var fr = (state.free || '').trim(); if (fr) { p.q = fr; p.autoFilled = true; } } }
     return p;
   }
   function pathFilled(p, n) {
@@ -2860,10 +2890,15 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         return '<button class="btn sm' + (on ? ' primary' : ' ghost') + '"' + (blocked ? ' disabled style="opacity:.45"' : '') + ' onclick="APP.pathAction(\'' + a + '\')">' + esc(a) + '</button>';
       }).join('') + '</div>' +
       (p.action ? '<div class="fb ' + (p.action === 'Пропустить' || p.action === 'Заметка (1 строка)' ? 'mid' : 'good') + '"><b>' + esc(p.action) + '.</b> ' + esc(TRIAGE_FB[p.action] || '') + '</div>' : '') +
-      '<p class="note">Таймер на 90 секунд — во вкладке «Как читать». Не решили за 90 секунд — по умолчанию «Пропустить».</p></div>';
+      '<div class="tribar" style="margin-top:10px"><span class="tritime" id="triTime2">01:30</span>' +
+      '<button class="btn sm" onclick="APP.startTriageP()">Старт 90 сек</button>' +
+      '<span class="small muted" id="triMsg2">Таймер триажа: 90 секунд; не решили — «Пропустить».</span></div>' +
+      '<p class="note">Тот же таймер есть во вкладке «Как читать».</p></div>';
   }
   function pathStep5(p) {
     var rd = p.read || {};
+    var resetBtn = '<button class="btn sm ' + (p.confirmReset ? 'primary' : 'ghost') + '" onclick="APP.pathResetAsk()">' + (p.confirmReset ? 'Точно начать новый поиск?' : 'Начать новый поиск') + '</button>' +
+      (p.confirmReset ? '<button class="btn sm ghost" onclick="APP.pathResetCancel()">Отмена</button>' : '');
     return '<div class="card pathcard"><div class="tlab">Шаг 5 из 5</div><h2 style="margin:0 0 6px">Прочитать и записать вывод</h2>' +
       '<ol class="ulist small">' + DATA.passes.map(function (x) { return '<li><b>' + esc(x.n) + ' (' + esc(x.t) + '):</b> ' + esc(x.d) + '</li>'; }).join('') + '</ol>' +
       [['p1', 'Прошёл проход 1 (5–10 минут): читать или нет — решено'], ['p2', 'Прошёл проход 2 или пересказал по памяти'], ['p3', 'Знаю, что это меняет в моём решении']].map(function (it) {
@@ -2873,10 +2908,10 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       }).join('') +
       (p.saved
         ? '<div class="fb good" style="margin-top:8px"><b>Вывод записан</b> в «Копилку» и добавлен в повторение («Сегодня → Пора вспомнить»). Путь по этому вопросу закрыт.</div>' +
-          '<div class="row" style="margin-top:8px"><button class="btn sm primary" onclick="APP.pathReset()">Начать новый поиск</button></div>'
+          '<div class="row" style="margin-top:8px">' + resetBtn + '</div>'
         : '<textarea id="path_concl" rows="2" class="wint" style="margin-top:8px" placeholder="Одна строка: что меняется в решении" oninput="APP.pathConcl(this.value)">' + esc(p.concl) + '</textarea>' +
           '<div class="row" style="margin-top:8px"><button class="btn sm primary" onclick="APP.pathSave()">Записать вывод в копилку</button>' +
-          '<button class="btn sm ghost" onclick="APP.pathReset()">Начать новый поиск</button></div>') +
+          resetBtn + '</div>') +
       '<p class="small" style="margin:12px 0 4px"><b>Объясни другому</b> — 2 фразы, как для друга (teach-to-learn): объяснение станет карточкой для повторения.</p>' +
       (p.explSaved
         ? '<div class="fb good">Объяснение сохранено как карточка для повторения — вернётся в «Сегодня → Пора вспомнить». <button class="btn sm ghost" onclick="APP.pathExplAgain()">Изменить</button></div>'
@@ -3397,7 +3432,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     pathNext: function () { var p = pathState(); pathNav((p.step || 1) + 1, p); save(); render(true); },
     pathQ: function (v) {
       var p = pathState(); var nv = String(v || '');
-      if (nv !== p.q) { p.q = nv; p.msg = ''; pathTouch(p); save(); }
+      if (nv !== p.q) { p.q = nv; p.autoFilled = false; p.msg = ''; pathTouch(p); save(); }
       var el = typeof document !== 'undefined' ? document.getElementById('path_qfb') : null;
       if (el) el.innerHTML = pathQfb(p);
       var me = typeof document !== 'undefined' ? document.getElementById('path_msg') : null;
@@ -3405,7 +3440,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     },
     pathQFromDec: function () {
       var d = (state.decisions || []).filter(function (x) { return x.status === 'open' && x.question; })[0];
-      if (d) { var p = pathState(); p.q = d.question; p.msg = ''; pathTouch(p); save(); render(true); }
+      if (d) { var p = pathState(); p.q = d.question; p.autoFilled = false; p.msg = ''; pathTouch(p); save(); render(true); }
     },
     pathRoleIdx: function (i) {
       var r = rolesAll()[+i]; if (!r) return;
@@ -3456,7 +3491,20 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       srsCard('Что вы выяснили по вопросу «' + (pq || 'ваш вопрос') + '»?', 'Вывод: ' + tx, 'concl');
       p.saved = true; p.lastConcl = tx; p.concl = ''; p.msg = ''; save(); render(true);
     },
-    pathReset: function () { state.path = { step: 1, q: '', role: '', checks: {}, action: '', read: {}, concl: '', saved: false, expl: '', explSaved: false, msg: '', tri: {}, prefilled: true, lastConcl: '' }; save(); render(true); },
+    pathReset: function () { state.path = { step: 1, q: '', role: '', checks: {}, action: '', read: {}, concl: '', saved: false, expl: '', explSaved: false, msg: '', tri: {}, prefilled: true, lastConcl: '', autoFilled: false, confirmReset: false }; save(); render(true); },
+    pathResetAsk: function () { var p = pathState(); if (p.confirmReset) { APP.pathReset(); return; } p.confirmReset = true; save(); render(true); },
+    pathResetCancel: function () { var p = pathState(); p.confirmReset = false; save(); render(true); },
+    srsDel: function (id) { state.srs = srsState().filter(function (c) { return c.id !== id; }); if (state.srsShow === id) state.srsShow = ''; save(); render(true); },
+    srsSooner: function (id) { var c = srsState().filter(function (x) { return x.id === id; })[0]; if (!c) return; c.due = todayIso(); save(); render(true); },
+    digestToSrs: function (id) {
+      var d = (state.digest || []).filter(function (x) { return x.id === id; })[0]; if (!d) return;
+      var q = 'Что может изменить «' + (d.summary || d.source || 'пункт дайджеста') + '» у вас?';
+      if (srsState().some(function (c) { return c.q === q; })) return;
+      var a = (d.changes || '').trim() || (d.summary || '');
+      if (d.source) a += ' · ' + d.source;
+      srsCard(q, a, 'digest');
+      save(); render(true);
+    },
     srsReveal: function () { var due = srsDue(); if (!due.length) return; state.srsShow = due[0].id; save(); render(true); },
     srsMark: function (ok) {
       var due = srsDue(); if (!due.length) return;
@@ -3540,9 +3588,13 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       else if (sc >= 1.2) { cls = 'warn'; txt = 'В очередь (≤3 позиций)'; }
       $('prioOut').innerHTML = '<div class="verdict ' + cls + '">' + txt + ' · оценка ' + sc.toFixed(2) + '</div>';
     },
-    startTriage: function () {
+    startTriage: function () { APP._startTriage('triTime', 'triMsg'); },
+    resetTriage: function () { APP._resetTriage('triTime', 'triMsg'); },
+    startTriageP: function () { APP._startTriage('triTime2', 'triMsg2'); },
+    resetTriageP: function () { APP._resetTriage('triTime2', 'triMsg2'); },
+    _startTriage: function (tid, mid) {
       clearInterval(triTimer);
-      var t = 90; var el = $('triTime'), msg = $('triMsg');
+      var t = 90; var el = $(tid), msg = $(mid);
       if (!el) return;
       function upd() { el.textContent = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
       upd(); if (msg) msg.textContent = 'Идёт таймер: решайте по каждому входящему пункту.';
@@ -3552,10 +3604,10 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         upd();
       }, 1000);
     },
-    resetTriage: function () {
+    _resetTriage: function (tid, mid) {
       clearInterval(triTimer); triTimer = null;
-      var el = $('triTime'); if (el) el.textContent = '01:30';
-      var m = $('triMsg'); if (m) m.textContent = 'Таймер: 90 секунд на выпуск; не решил — по умолчанию «пропустить».';
+      var el = $(tid); if (el) el.textContent = '01:30';
+      var m = $(mid); if (m) m.textContent = 'Таймер: 90 секунд на выпуск; не решил — по умолчанию «пропустить».';
     },
     setEarnCat: function (c) { state.earnCat = c; save(); render(true); },
     setEarnFilter: function (k, v) {
