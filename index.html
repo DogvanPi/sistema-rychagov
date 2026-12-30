@@ -1372,7 +1372,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   var KEY = 'leverage_base_v1';
   var ANKETA_VER = 5;
   var state = {
-    tab: 'overview', subs: {}, demo: false, theme: 'light', tplSourcesHidden: false, onboardDone: false, answers: null, free: '', wiz: null, wizStep: 0, wizDeep: false, wizActive: false,
+    tab: 'overview', subs: {}, demo: false, theme: 'light', tplSourcesHidden: false, onboardDone: false, dcClosing: '', answers: null, free: '', wiz: null, wizStep: 0, wizDeep: false, wizActive: false,
     audit: {}, plan: {}, forecasts: [], decisions: [], notes: [], sources: {}, extraSources: [], srcFilter: 'all', sourceReview: '', feedHidden: {}, feedKind: 'all', digest: [], fnFocus: '', earnCat: 'all', earnSkill: 'all', earnKind: 'all', earnSpeed: 'all', hypo: { way: '', a: {}, d: {} }, reviews: [], lvFilter: 'all', lvSearch: ''
   };
   try {
@@ -1402,6 +1402,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   if (typeof state.demo !== 'boolean') state.demo = false;
   if (typeof state.pick !== 'string') state.pick = '';
   if (typeof state.onboardDone !== 'boolean') state.onboardDone = false;
+  if (typeof state.dcClosing !== 'string') state.dcClosing = '';
   /* Анкета v2 (разбор «чем заниматься»): старые ответы несовместимы — сбрасываем один раз. */
   if (state.anketaVer !== ANKETA_VER) {
     if (state.answers) { state.answers = null; state.free = ''; }
@@ -1622,6 +1623,10 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   function decisionsDue() {
     var t = todayIso();
     return (state.decisions || []).filter(function (d) { return d.status === 'open' && d.due && d.due <= t; });
+  }
+  function decTitle(id) {
+    var d = (state.decisions || []).filter(function (x) { return x.id === id; })[0];
+    return d ? d.title : '';
   }
 
   function renderOnboard() {
@@ -2322,16 +2327,30 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       var dleft = d.due ? Math.ceil((new Date(d.due) - Date.now()) / 864e5) : null;
       var st = d.status === 'done' ? 'ok' : (d.status === 'drop' ? '' : 'warn');
       var stTxt = d.status === 'done' ? 'готово ✓' : (d.status === 'drop' ? 'отложено' : 'в работе');
+      var closing = state.dcClosing === d.id;
+      var linked = (state.forecasts || []).filter(function (f) { return f.dId === d.id; });
+      var linkedHtml = linked.length ? '<dt>Прогнозы</dt><dd class="small">' + linked.map(function (f) {
+        var res = f.done === 1 ? 'сбылось' : (f.done === 0 ? 'не сбылось' : 'ждёт');
+        return esc(f.title) + ' — ' + f.p + '% · до ' + esc(f.date || '—') + ' · ' + res;
+      }).join('<br>') + '</dd>' : '';
+      var resultHtml = d.result ? '<dt>Что получилось</dt><dd>' + esc(d.result) + '</dd>' : '';
+      var actions = closing
+        ? '<div class="minstep" style="margin:8px 0 0"><b>Что получилось?</b>' +
+          '<textarea id="dc_result" rows="2" class="wint" style="margin-top:6px" placeholder="Факт: что получилось на самом деле? Напр. «2 из 10 ответили да, один оплатил»">' + esc(d.result || '') + '</textarea>' +
+          '<div class="row" style="margin-top:6px"><button class="btn sm primary" onclick="APP.finishDecision(\'' + d.id + '\')">Сохранить результат и закрыть</button>' +
+          '<button class="btn sm ghost" onclick="APP.cancelDecisionResult()">Отмена</button></div></div>'
+        : '<div class="row">' +
+          (d.status === 'open'
+            ? '<button class="btn sm" onclick="APP.closeDecision(\'' + d.id + '\')">Готово ✓</button><button class="btn sm ghost" onclick="APP.setDecision(\'' + d.id + '\',\'drop\')">Отложить</button>'
+            : '<button class="btn sm ghost" onclick="APP.setDecision(\'' + d.id + '\',\'open\')">Вернуть в работу</button>') +
+          '<button class="btn sm ghost" onclick="APP.delDecision(\'' + d.id + '\')">Удалить</button></div>';
       return '<div class="card dc"><div class="dc-head"><span class="tag ' + st + '">' + stTxt + '</span><b>' + esc(d.title) + '</b></div>' +
         '<dl class="dc-fields">' +
         '<dt>Вопрос</dt><dd>' + esc(d.question || '— пока не сформулирован') + '</dd>' +
         '<dt>Результат к сроку</dt><dd>' + esc(d.artifact || '— пока не описан') + '</dd>' +
-        '<dt>Срок проверки</dt><dd>' + esc(d.due || '—') + (dleft !== null ? ' <span class="muted small">(' + (dleft >= 0 ? 'осталось ' + dleft + ' дн.' : 'срок прошёл') + ')</span>' : '') + '</dd></dl>' +
-        '<div class="row">' +
-        (d.status === 'open'
-          ? '<button class="btn sm" onclick="APP.setDecision(\'' + d.id + '\',\'done\')">Готово ✓</button><button class="btn sm ghost" onclick="APP.setDecision(\'' + d.id + '\',\'drop\')">Отложить</button>'
-          : '<button class="btn sm ghost" onclick="APP.setDecision(\'' + d.id + '\',\'open\')">Вернуть в работу</button>') +
-        '<button class="btn sm ghost" onclick="APP.delDecision(\'' + d.id + '\')">Удалить</button></div></div>';
+        '<dt>Срок проверки</dt><dd>' + esc(d.due || '—') + (dleft !== null ? ' <span class="muted small">(' + (dleft >= 0 ? 'осталось ' + dleft + ' дн.' : 'срок прошёл') + ')</span>' : '') + '</dd>' +
+        resultHtml + linkedHtml + '</dl>' +
+        actions + '</div>';
     }).join('') : '<p class="muted">Пока нет ни одного решения. Начните с одного: что вы решаете и какой вопрос нужно прояснить?</p>';
 
     var form = '';
@@ -2375,6 +2394,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       out.push('- Вопрос: ' + (d.question || '—'));
       out.push('- Артефакт: ' + (d.artifact || '—'));
       out.push('- Срок: ' + (d.due || '—'));
+      out.push('- Результат: ' + (d.result || '—'));
       out.push('');
     });
     var openNotes = (state.notes || []).filter(function (n) { return !n.done; });
@@ -2688,7 +2708,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     if (ds.length) {
       o.push('## Решения');
       ds.forEach(function (d) {
-        o.push('- [' + (d.status === 'done' ? 'x' : ' ') + '] ' + d.title + (d.status === 'drop' ? ' (отпущено)' : '') + ' — артефакт: ' + (d.artifact || '—') + ', срок: ' + (d.due || '—'));
+        o.push('- [' + (d.status === 'done' ? 'x' : ' ') + '] ' + d.title + (d.status === 'drop' ? ' (отпущено)' : '') + ' — артефакт: ' + (d.artifact || '—') + ', срок: ' + (d.due || '—') + ', результат: ' + (d.result || '—'));
       });
       o.push('');
     }
@@ -2787,7 +2807,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     if (dueFc.length) {
       html += '<h3 style="margin-top:4px">Прогнозы: срок пришёл</h3>' + dueFc.map(function (f) {
         return '<div class="fc" style="margin-bottom:8px"><div><div class="fctitle">' + esc(f.title) + '</div>' +
-          '<div class="fcmeta">вероятность ' + f.p + '% · проверить до ' + esc(f.date || '—') + '</div></div>' +
+          '<div class="fcmeta">вероятность ' + f.p + '% · проверить до ' + esc(f.date || '—') + (f.dId && decTitle(f.dId) ? ' · решение: «' + esc(decTitle(f.dId)) + '»' : '') + '</div></div>' +
           '<div class="fcacts"><button class="btn sm" onclick="APP.resolveFc(' + f.id + ',1)">сбылось</button>' +
           '<button class="btn sm ghost" onclick="APP.resolveFc(' + f.id + ',0)">не сбылось</button></div></div>';
       }).join('');
@@ -2796,8 +2816,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       html += '<h3>Решения: срок проверки</h3>' + dueDec.map(function (d) {
         return '<div class="card" style="margin-bottom:8px"><b>' + esc(d.title) + '</b>' +
           '<p class="small muted" style="margin:4px 0 8px">Вопрос: ' + esc(d.question || '—') + ' · Результат: ' + esc(d.artifact || '—') + ' · Срок: ' + esc(d.due || '—') + '</p>' +
-          '<div class="row"><button class="btn sm" onclick="APP.openSub(\'decision\',\'questions\')">Открыть решение</button>' +
-          '<button class="btn sm ghost" onclick="APP.setDecision(\'' + esc(d.id) + '\',\'done\')">Отметить готовым ✓</button></div></div>';
+          '<div class="row"><button class="btn sm" onclick="APP.closeDecision(\'' + esc(d.id) + '\',true)">Записать результат</button>' +
+          '<button class="btn sm ghost" onclick="APP.openSub(\'decision\',\'questions\')">Открыть решение</button></div></div>';
       }).join('');
     }
     html += '<div class="row" style="margin-top:10px"><button class="btn sm" onclick="APP.openSub(\'check\',\'calibration\')">Все прогнозы и Brier</button>' +
@@ -2812,7 +2832,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var fclist = fc.map(function (f) {
       var dleft = Math.ceil((new Date(f.date || Date.now()) - Date.now()) / 864e5);
       var st = f.done === 1 ? 'win' : (f.done === 0 ? 'fail' : '');
-      var meta = 'вероятность ' + f.p + '% · проверить до ' + esc(f.date || '—');
+      var meta = 'вероятность ' + f.p + '% · проверить до ' + esc(f.date || '—') + (f.dId && decTitle(f.dId) ? ' · решение: «' + esc(decTitle(f.dId)) + '»' : '');
       if (f.done === null || f.done === undefined) meta += isFinite(dleft) ? (' (' + (dleft >= 0 ? 'осталось ' + dleft + ' дн.' : 'срок прошёл') + ')') : '';
       else meta += f.done === 1 ? ' · сбылось ✓' : ' · не сбылось ✗';
       return '<div class="fc ' + st + '"><div><div class="fctitle">' + esc(f.title) + '</div><div class="fcmeta">' + meta + '</div></div>' +
@@ -2821,11 +2841,13 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         '<button class="btn sm ghost" title="Удалить" onclick="APP.delFc(' + f.id + ')">✕</button></div></div>';
     }).join('');
     if (!fclist) fclist = '<p class="muted small">Пока прогнозов нет. Запишите один: что, по-вашему, произойдёт и насколько вы уверены?</p>';
+    var decOpts = '<option value="">— без решения —</option>' + (state.decisions || []).map(function (d) { return '<option value="' + esc(d.id) + '">' + esc(d.title) + '</option>'; }).join('');
     return '<p class="sub">Прогноз — это короткое предположение с вероятностью и датой. Запишите, что, по-вашему, произойдёт, а когда придёт срок — отметьте, сбылось или нет. Так вы учитесь точнее оценивать свои планы.</p>' +
       '<div class="fcform">' +
       '<input id="fc_title" aria-label="Что, по-вашему, произойдёт" placeholder="Что, по-вашему, произойдёт? Напр. «Статья выйдет до конца месяца»">' +
       '<input id="fc_prob" type="number" min="1" max="99" aria-label="Насколько вы уверены, %" placeholder="Уверенность, %">' +
       '<input id="fc_date" type="date" aria-label="Когда проверить" value="' + isoPlusDays(30) + '">' +
+      '<select id="fc_dec" aria-label="К какому решению">' + decOpts + '</select>' +
       '<button class="btn primary" onclick="APP.addForecast()">Записать прогноз</button></div>' +
       (brier !== null ? '<div class="brier"><span>Точность прогнозов:</span><b>' + brier.toFixed(3) + '</b><span class="muted small">чем меньше, тем лучше · 0 — всё точно · 0.25 — уровень монетки · проверено: ' + resolved.length + '</span></div>' : '') +
       fclist;
@@ -3425,7 +3447,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     state.notes = []; state.sources = {}; state.extraSources = []; state.sourceReview = ''; state.feedHidden = {};
     state.hypo = { way: '', a: {}, d: {} }; state.earnSkill = 'all'; state.earnKind = 'all'; state.earnSpeed = 'all'; state.earnCat = 'all';
     state.digest = []; state.fnFocus = ''; state.reviews = []; state.wiz = null; state.wizStep = 0; state.wizDeep = false; state.wizActive = false; state.demo = false; state.subs = {}; state.tab = 'today'; state.onboardDone = false;
-    state.tplSourcesHidden = false; state.pick = ''; state.path = null; state.srs = []; state.srsShow = '';
+    state.tplSourcesHidden = false; state.pick = ''; state.path = null; state.srs = []; state.srsShow = ''; state.dcClosing = '';
   }
 
   function sanitizeImport(d) {
@@ -3800,7 +3822,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       var title = tEl.value.trim();
       if (!title) { tEl.focus(); return; }
       var p = parseInt(pEl.value, 10); if (!(p >= 1 && p <= 99)) p = 50;
-      state.forecasts.push({ id: Date.now(), title: title, p: p, date: dEl.value, done: null, created: new Date().toISOString().slice(0, 10) });
+      var ddEl = $('fc_dec'); var dId = ddEl ? ddEl.value : '';
+      state.forecasts.push({ id: Date.now(), title: title, p: p, date: dEl.value, dId: dId || '', done: null, created: new Date().toISOString().slice(0, 10) });
       save(); render(true);
     },
     resolveFc: function (id, ok) {
@@ -3905,6 +3928,24 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       var d = (state.decisions || []).filter(function (x) { return x.id === id; })[0];
       if (!d) return; d.status = st; save(); render(true);
     },
+    closeDecision: function (id, goToQuestions) {
+      var d = (state.decisions || []).filter(function (x) { return x.id === id; })[0];
+      if (!d || d.status !== 'open') return;
+      state.dcClosing = String(id); save();
+      if (goToQuestions) {
+        state.tab = 'decision'; state.subs = state.subs || {}; state.subs.decision = 'questions';
+        afterNav();
+      } else render(true);
+    },
+    finishDecision: function (id) {
+      var d = (state.decisions || []).filter(function (x) { return x.id === id; })[0];
+      if (!d) return;
+      var el = $('dc_result'), txt = el ? el.value.trim() : '';
+      if (!txt) { if (el) el.focus(); return; }
+      d.result = txt; d.status = 'done'; d.closedAt = todayIso(); state.dcClosing = '';
+      save(); render(true);
+    },
+    cancelDecisionResult: function () { state.dcClosing = ''; save(); render(true); },
     delDecision: function (id) { state.decisions = (state.decisions || []).filter(function (x) { return x.id !== id; }); save(); render(true); },
     planMd: function () { return buildPlanMd(); },
     reviewMd: function () { return buildReviewMd(); },
