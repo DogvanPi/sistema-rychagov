@@ -428,6 +428,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .note-acts { gap: 4px 10px; }
   .fcform { grid-template-columns: 1fr; }
 }
+
+.chg { padding: 10px 0 4px; }
+.chg + .chg { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 14px; }
+.chg h3 { margin: 2px 0 8px; }
+.chg .ulist { margin: 0; }
 </style>
 </head>
 <body>
@@ -454,6 +459,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       <button class="linkbtn" onclick="document.getElementById('impFile').click()">Загрузить копию (JSON)</button>
       <input type="file" id="impFile" accept=".json,application/json" style="display:none" onchange="APP.importAll(this)">
       <button class="linkbtn" onclick="APP.openGuide()">Как пользоваться</button>
+      <button class="linkbtn" onclick="APP.openChangelog()">Что нового</button>
       <button class="linkbtn" onclick="APP.resetAll()">Сбросить всё</button>
     </span>
   </div>
@@ -1441,6 +1447,36 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     { id: 'tg30', kind: 'Telegram', grp: 'Falcon', name: '@Falcon_Results' }
   ]
 };
+
+
+DATA.changelog = [
+  {
+    date: '31 декабря 2026',
+    title: 'Первый шаг проще, интерфейс спокойнее',
+    items: [
+      'На главной — один понятный призыв: «Записать первую ставку». Онбординг занимает три коротких шага, подробный гид остался в справке.',
+      'Если ставок ещё нет, форма новой ставки открывается сразу под заголовком — без лишних вводных карточек. При переходе с главной курсор уже в поле «Ставка».',
+      'У полей появились подписи, а ошибки объясняют, что именно заполнить: «Напишите, что вы выбираете», «Сформулируйте вопрос».',
+      '«Дайджест» стал короче: показываем 8 пунктов ленты, остальные — по кнопке «Показать ещё». Формат пункта и форма добавления свёрнуты.',
+      '«Рычаги» показывают 8 карточек с кнопкой «Показать ещё», а «Заработок» и «Правила» стали компактнее: разделы раскрываются по клику.',
+      'На «Сегодня» сверху — следующий шаг и ваша ставка; «Навык недели» и блок про ИИ стали компактнее и не отодвигают главное.',
+      'В тёмной теме кнопки стали контрастнее, на телефоне — крупнее тач-зоны, с клавиатуры видно, где фокус.',
+      'В интерфейсе стало больше «ставок» и меньше «решений»; плитка «Сверка» понятно считает прогнозы и ставки.',
+      'Данные по-прежнему остаются в вашем браузере; если копию JSON давно не скачивали, «Сегодня» напомнит сделать бэкап.'
+    ]
+  },
+  {
+    date: '30 декабря 2026',
+    title: 'Новая структура: пять разделов и ставки',
+    items: [
+      'Навигация стала проще: «Сегодня · Фундамент · Ставки · Как искать · Сверка».',
+      '«Мои ставки» — основа: одна ставка, один вопрос и срок. Вопросы из «Копилки» превращаются в ставку одной кнопкой.',
+      'В «Калибровке» объяснено, что прогнозировать, а прогноз можно заполнить из своей ставки; прогнозы привязаны к ставкам.',
+      'В «О проекте» — кому подходит, на чём основано, чего сайт не обещает и как хранятся данные.',
+      'Демо-режим показывает пример целиком: ставки, прогнозы, дайджест, навык недели и копилку.'
+    ]
+  }
+];
 </script>
 <script>(function () {
   'use strict';
@@ -3863,7 +3899,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         '<p class="small"><b>Чего не обещаем:</b> «беспроигрышных» рычагов, гарантированного дохода и замены врачу, юристу или финансовому советнику. Рычаг — ставка с положительным ожиданием и низким риском катастрофы.</p>' +
         '<p class="note"><b>Приватность:</b> без регистрации и сервера; данные только в этом браузере (localStorage), без аналитики и трекеров. Скачивайте копию JSON в подвале — при очистке браузера данные можно потерять.</p>' +
         '<div class="row"><button class="btn sm primary" onclick="APP.openGuide()">Как пользоваться →</button>' +
+        '<button class="btn sm ghost" onclick="APP.openChangelog()">Что нового</button>' +
         '<button class="btn sm ghost" onclick="APP.closeModal();APP.openSub(\'decision\',\'questions\')">Записать ставку</button></div>');
+    },
+    openChangelog: function () {
+      var list = (DATA.changelog || []).map(function (g) {
+        return '<div class="chg"><div class="tlab">' + esc(g.date) + '</div><h3 style="margin-top:2px">' + esc(g.title) + '</h3><ul class="ulist">' +
+          (g.items || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+      }).join('');
+      showModal('<button class="mx" onclick="APP.closeModal()" aria-label="Закрыть">✕</button>' +
+        '<div class="kicker">Что нового</div><h2>Что изменилось</h2>' +
+        '<p class="sub">Здесь только то, что меняет ваш опыт. Без технических деталей.</p>' +
+        (list || '<p class="muted">Пока без записей.</p>') +
+        '<div class="row"><button class="btn sm primary" onclick="APP.openGuide()">Как пользоваться →</button>' +
+        '<button class="btn sm ghost" onclick="APP.closeModal()">Закрыть</button></div>');
     },
     loadDemo: function () {
       function dPlus(n) { return new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); }
