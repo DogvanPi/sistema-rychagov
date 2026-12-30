@@ -732,7 +732,6 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   triage: {
     questions: [
       'К какому моему активному вопросу это относится? (нет → архив)',
-      'Это первоисточник или пересказ? (пересказ → найти первоисточник)',
       'Может ли изменить решение в ближайшие 30 дней? (нет → заметка «на потом»)',
       'Какова цена пропуска? (обратимая → пропускай)'
     ],
@@ -2682,7 +2681,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     'Нейросеть': ['mid', 'Черновик карты, а не источник: попросите ключевые работы, споры и обзоры, а потом откройте каждую ссылку и первоисточник. Промт ниже.']
   };
   var TRIAGE_FB = {
-    'Пропустить': 'Норма: большинство источников должно умирать здесь. Не жалейте.',
+    'Пропустить': 'Источник может быть и надёжным — просто для вашего решения он сейчас не нужен. Норма: большинство источников должно умирать здесь.',
     'Заметка (1 строка)': 'Одна строка: о чём и почему может понадобиться. Всё.',
     'Глубоко (≤2–3/нед)': 'Глубже — только если это меняет решение: иначе час уйдёт на развлечение.',
     'Действовать сейчас': 'Если источник сразу меняет действие — запишите вывод и следующий шаг.'
@@ -2728,7 +2727,9 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     if (typeof p.expl !== 'string') p.expl = '';
     if (typeof p.explSaved !== 'boolean') p.explSaved = false;
     if (typeof p.msg !== 'string') p.msg = '';
-    if (!p.q) { var fr = (state.free || '').trim(); if (fr) p.q = fr; }
+    if (typeof p.lastConcl !== 'string') p.lastConcl = '';
+    if (!p.tri || typeof p.tri !== 'object') p.tri = {};
+    if (!p.prefilled) { p.prefilled = true; if (!(p.q || '').trim()) { var fr = (state.free || '').trim(); if (fr) p.q = fr; } }
     return p;
   }
   function pathFilled(p, n) {
@@ -2750,9 +2751,20 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
   function pathNav(n, p) {
     n = Math.max(1, Math.min(5, +n || 1));
     var mx = pathMaxAllowed(p);
-    if (n > mx) { p.msg = pathGateMsg(p, mx) || ''; }
+    if (n > mx) { p.step = mx; p.msg = pathGateMsg(p, mx) || ''; }
     else { p.step = n; p.msg = ''; }
     return p;
+  }
+  var PATH_REOPEN_MSG = 'Вы изменили поиск после сохранения — путь снова открыт: проверьте шаги и сохраните вывод заново.';
+  function pathRed(p) {
+    var set = p.role ? PATH_CHK_ROLE[p.role] : null;
+    var items = set ? set.items : PATH_CHK;
+    var r = 0;
+    items.forEach(function (c) { if (p.checks && p.checks[c[0]] && c[1] === 'r') r++; });
+    return r;
+  }
+  function pathTouch(p) {
+    if (p.saved) { p.saved = false; p.concl = p.lastConcl || ''; p.explSaved = false; p.msg = PATH_REOPEN_MSG; }
   }
   function pathBar(p) {
     return '<div class="pbar">' + PATH_STEPS.map(function (t, i) {
@@ -2760,14 +2772,17 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       return '<button class="pchip' + (on ? ' on' : '') + (done ? ' done' : '') + '" onclick="APP.pathGo(' + n + ')">' + n + ' · ' + esc(t) + '</button>';
     }).join('') + '</div>';
   }
+  function pathQfb(p) {
+    return p.q.trim() ? '<div class="fb good"><b>Вопрос записан.</b> Один вопрос — один поиск: остальное фон.</div>'
+      : '<div class="fb mid">Пока вопроса нет — поиску не на что опереться. Одна фраза, на которую можно ответить «да» или «нет».</div>';
+  }
   function pathStep1(p) {
     var openD = (state.decisions || []).filter(function (d) { return d.status === 'open' && d.question; })[0];
     return '<div class="card pathcard"><div class="tlab">Шаг 1 из 5</div><h2 style="margin:0 0 6px">Вопрос, на который ищете ответ</h2>' +
       '<p class="small muted" style="margin:0 0 8px">Сначала решение — потом источник: без вопроса поиск превращается в чтение всего подряд.</p>' +
       '<textarea id="path_q" rows="2" class="wint" placeholder="Напр. «Заплатят ли 1–2 человека из 10 за автоматизацию отчётов?»" oninput="APP.pathQ(this.value)">' + esc(p.q) + '</textarea>' +
       (openD && p.q.trim() !== (openD.question || '').trim() ? '<div class="row" style="margin-top:8px"><button class="btn sm" onclick="APP.pathQFromDec()">Взять вопрос из решения</button></div>' : '') +
-      (p.q.trim() ? '<div class="fb good"><b>Вопрос записан.</b> Один вопрос — один поиск: остальное фон.</div>'
-        : '<div class="fb mid">Пока вопроса нет — поиску не на что опереться. Одна фраза, на которую можно ответить «да» или «нет».</div>') +
+      '<div id="path_qfb">' + pathQfb(p) + '</div>' +
       '</div>';
   }
   function pathStep2(p) {
@@ -2798,8 +2813,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var hint = set ? set.hint : 'Отметьте, что верно для этого источника. Зелёные признаки — можно читать; красные — ищите независимое подтверждение.';
     var g = 0, r = 0;
     items.forEach(function (c) { if (p.checks[c[0]]) { if (c[1] === 'g') g++; else r++; } });
-    return '<div class="card pathcard"><div class="tlab">Шаг 3 из 5</div><h2 style="margin:0 0 6px">Проверка источника' + (p.role ? ': ' + esc(p.role) : '') + '</h2>' +
-      '<p class="small muted" style="margin:0 0 8px">' + esc(hint) + '</p>' +
+    return '<div class="card pathcard"><div class="tlab">Шаг 3 из 5</div><h2 style="margin:0 0 6px">Можно ли этому верить</h2>' +
+      '<p class="small muted" style="margin:0 0 8px">Проверка источника' + (p.role ? ': ' + esc(p.role) : '') + '. ' + esc(hint) + '</p>' +
       items.map(function (c) {
         var on = !!p.checks[c[0]];
         return '<button class="wopt' + (on ? ' on' : '') + '" style="margin-bottom:6px" onclick="APP.pathChk(\'' + c[0] + '\')" aria-pressed="' + (on ? 'true' : 'false') + '">' +
@@ -2807,18 +2822,42 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
           (c[1] === 'g' ? '<span class="good">✓</span> ' : '<span class="bad">⛔</span> ') + esc(c[2]) + '</span></span></button>';
       }).join('') +
       '<div class="fb ' + (r > 0 ? 'bad' : (g >= 2 ? 'good' : 'mid')) + '">' +
-      (r > 0 ? '<b>Красный флаг.</b> Такой источник не годится как основание — ищите независимую проверку или первоисточник.'
-        : (g >= 2 ? '<b>Проходит (' + g + ' из 3 зелёных).</b> Можно переходить к триажу.'
+      (r > 0 ? '<b>Красный флаг.</b> Как основание не годится — нужен первоисточник или независимое подтверждение. На шаге 4 останутся только «Пропустить» и «Заметка».'
+        : (g >= 2 ? '<b>Источник надёжен (' + g + ' из 3 зелёных).</b> Шаг 4 решит, нужен ли он вам сейчас.'
           : 'Пока настороже: найдите минимум 2 зелёных признака — ссылки на данные, ограничения, независимость.')) + '</div></div>';
   }
+  function pathTriageSuggest(p) {
+    var t = p.tri || {};
+    if (!t.q0 || !t.q1 || !t.q2) return '';
+    if (t.q0 === 'n') return 'Пропустить';
+    if (t.q1 === 'n') return 'Заметка (1 строка)';
+    if (t.q2 === 'n') return 'Пропустить';
+    return 'Действовать сейчас';
+  }
   function pathStep4(p) {
-    return '<div class="card pathcard"><div class="tlab">Шаг 4 из 5</div><h2 style="margin:0 0 6px">Триаж за 90 секунд</h2>' +
-      '<p class="small muted" style="margin:0 0 4px">Четыре вопроса к источнику:</p><ol class="ulist small">' +
-      DATA.triage.questions.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>' +
+    var red = pathRed(p), tri = p.tri || {};
+    var keys = ['q0', 'q1', 'q2'];
+    var hintsY = ['Да — этот источник про ваш вопрос.', 'Да — может изменить решение.', 'Да — пропускать дорого: действуйте.'];
+    var hintsN = ['Нет — не про ваш активный вопрос: в архив («Пропустить»).', 'Нет — не изменит решение за 30 дней: «Заметка».', 'Нет — цена пропуска невелика: можно «Пропустить».'];
+    var sug = pathTriageSuggest(p);
+    return '<div class="card pathcard"><div class="tlab">Шаг 4 из 5</div><h2 style="margin:0 0 6px">Нужен ли он вам сейчас</h2>' +
+      '<p class="small muted" style="margin:0 0 8px">Шаг 3 проверил, можно ли верить. Здесь — только польза для вашего решения: «' + esc((p.q || '').trim()) + '»</p>' +
+      (red > 0 ? '<div class="fb bad" style="margin-bottom:8px">Шаг 3: <b>красный флаг</b> — пока доступны только «Пропустить» и «Заметка».</div>'
+        : '<div class="fb good" style="margin-bottom:8px">Шаг 3: <b>проверка пройдена</b> — решайте, нужен ли источник сейчас.</div>') +
+      DATA.triage.questions.map(function (q, i) {
+        var k = keys[i] || ('q' + i), v = tri[k] || '';
+        return '<div style="margin-bottom:10px"><div style="margin-bottom:4px"><b>' + (i + 1) + '.</b> ' + esc(String(q).split(' (')[0]) + '</div>' +
+          '<div class="row"><button class="btn sm' + (v === 'y' ? ' primary' : ' ghost') + '" onclick="APP.pathTri(\'' + k + '\',\'y\')">Да</button>' +
+          '<button class="btn sm' + (v === 'n' ? ' primary' : ' ghost') + '" onclick="APP.pathTri(\'' + k + '\',\'n\')">Нет</button>' +
+          (v ? '<span class="small muted">' + esc(v === 'y' ? hintsY[i] : hintsN[i]) + '</span>' : '') +
+          '</div></div>';
+      }).join('') +
+      (sug ? '<p class="small" style="margin:10px 0 4px">Судя по ответам, подходит: <b>' + esc(sug) + '</b>.</p>' : '') +
       '<p class="small muted" style="margin:10px 0 6px">Ваше решение по этому источнику:</p>' +
       '<div class="row">' + DATA.triage.actions.map(function (a) {
         var on = p.action === a;
-        return '<button class="btn sm' + (on ? ' primary' : ' ghost') + '" onclick="APP.pathAction(\'' + a + '\')">' + esc(a) + '</button>';
+        var blocked = red > 0 && (a === 'Глубоко (≤2–3/нед)' || a === 'Действовать сейчас');
+        return '<button class="btn sm' + (on ? ' primary' : ' ghost') + '"' + (blocked ? ' disabled style="opacity:.45"' : '') + ' onclick="APP.pathAction(\'' + a + '\')">' + esc(a) + '</button>';
       }).join('') + '</div>' +
       (p.action ? '<div class="fb ' + (p.action === 'Пропустить' || p.action === 'Заметка (1 строка)' ? 'mid' : 'good') + '"><b>' + esc(p.action) + '.</b> ' + esc(TRIAGE_FB[p.action] || '') + '</div>' : '') +
       '<p class="note">Таймер на 90 секунд — во вкладке «Как читать». Не решили за 90 секунд — по умолчанию «Пропустить».</p></div>';
@@ -2832,14 +2871,17 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         return '<button class="wopt' + (on ? ' on' : '') + '" style="margin-bottom:6px" onclick="APP.pathRead(\'' + it[0] + '\')" aria-pressed="' + (on ? 'true' : 'false') + '">' +
           '<span class="wbox">' + (on ? '✓' : '') + '</span><span class="wopt-body"><span class="wopt-label">' + esc(it[1]) + '</span></span></button>';
       }).join('') +
-      '<textarea id="path_concl" rows="2" class="wint" style="margin-top:8px" placeholder="Одна строка: что меняется в решении" oninput="APP.pathConcl(this.value)">' + esc(p.concl) + '</textarea>' +
-      '<div class="row" style="margin-top:8px"><button class="btn sm primary" onclick="APP.pathSave()">Записать вывод в копилку</button>' +
-      '<button class="btn sm ghost" onclick="APP.pathReset()">Начать новый поиск</button></div>' +
-      (p.saved ? '<div class="fb good"><b>Вывод записан</b> в «Копилку» и добавлен в повторение («Сегодня → Пора вспомнить»). Путь по этому вопросу закрыт.</div>' : '') +
+      (p.saved
+        ? '<div class="fb good" style="margin-top:8px"><b>Вывод записан</b> в «Копилку» и добавлен в повторение («Сегодня → Пора вспомнить»). Путь по этому вопросу закрыт.</div>' +
+          '<div class="row" style="margin-top:8px"><button class="btn sm primary" onclick="APP.pathReset()">Начать новый поиск</button></div>'
+        : '<textarea id="path_concl" rows="2" class="wint" style="margin-top:8px" placeholder="Одна строка: что меняется в решении" oninput="APP.pathConcl(this.value)">' + esc(p.concl) + '</textarea>' +
+          '<div class="row" style="margin-top:8px"><button class="btn sm primary" onclick="APP.pathSave()">Записать вывод в копилку</button>' +
+          '<button class="btn sm ghost" onclick="APP.pathReset()">Начать новый поиск</button></div>') +
       '<p class="small" style="margin:12px 0 4px"><b>Объясни другому</b> — 2 фразы, как для друга (teach-to-learn): объяснение станет карточкой для повторения.</p>' +
-      '<textarea id="path_expl" rows="2" class="wint" placeholder="Напр.: «Сон 7–8 часов даёт энергию, без него блок 60 минут не получается»" oninput="APP.pathExpl(this.value)">' + esc(p.expl) + '</textarea>' +
-      '<div class="row" style="margin-top:6px"><button class="btn sm" onclick="APP.pathExplSave()">Сохранить объяснение</button></div>' +
-      (p.explSaved ? '<div class="fb good">Объяснение сохранено как карточка для повторения — вернётся в «Сегодня → Пора вспомнить».</div>' : '') +
+      (p.explSaved
+        ? '<div class="fb good">Объяснение сохранено как карточка для повторения — вернётся в «Сегодня → Пора вспомнить». <button class="btn sm ghost" onclick="APP.pathExplAgain()">Изменить</button></div>'
+        : '<textarea id="path_expl" rows="2" class="wint" placeholder="Напр.: «Сон 7–8 часов даёт энергию, без него блок 60 минут не получается»" oninput="APP.pathExpl(this.value)">' + esc(p.expl) + '</textarea>' +
+          '<div class="row" style="margin-top:6px"><button class="btn sm" onclick="APP.pathExplSave()">Сохранить объяснение</button></div>') +
       '<p class="note">Следующий источник по тому же вопросу — другой роли: правило пяти (4–6 источников), минимум 1 из 5 — скептик.</p></div>';
   }
   function viewRules() {
@@ -2851,7 +2893,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var body = p.step === 1 ? pathStep1(p) : (p.step === 2 ? pathStep2(p) : (p.step === 3 ? pathStep3(p) : (p.step === 4 ? pathStep4(p) : pathStep5(p))));
     return '<p class="sub">Шаг 3 — как искать под свой вопрос. Главный критерий — <b>меняет ли это ваше решение</b>. Один поиск по шагам: вопрос → источник → проверка → триаж → вывод.</p>' +
       pathBar(p) + body +
-      (p.msg ? '<div class="fb mid" style="margin-bottom:10px">' + esc(p.msg) + '</div>' : '') +
+      '<div class="fb mid" id="path_msg" style="margin-bottom:10px' + (p.msg ? '' : ';display:none') + '">' + esc(p.msg) + '</div>' +
       '<div class="row" style="margin-bottom:14px">' +
       (p.step > 1 ? '<button class="btn sm ghost" onclick="APP.pathGo(' + (p.step - 1) + ')">← Назад</button>' : '') +
       (p.step < 5 ? '<button class="btn sm primary" onclick="APP.pathNext()">Далее →</button>' : '') +
@@ -2871,8 +2913,8 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var mlevel = { high: ['высокая', 'good'], mid: ['средняя', 'mid'], low: ['низкая', 'bad'], myth: ['миф', 'myth'] };
     return '<p class="sub">Подробности к шагам 3–5 пути поиска. <button class="btn sm ghost" onclick="APP.openSub(\'search\',\'rules\')">← Шаги поиска</button></p>' +
 
-      '<div class="card" style="margin-bottom:14px"><div class="tlab">Шаг 3 · Проверка источника</div>' +
-      '<h3 style="margin-top:4px">Триаж: 4 вопроса за 90 секунд</h3><div class="tri">' +
+      '<div class="card" style="margin-bottom:14px"><div class="tlab">Триаж и проверка — подробнее к шагам 3–4</div>' +
+      '<h3 style="margin-top:4px">Триаж: 3 вопроса за 90 секунд</h3><div class="tri">' +
       '<ol>' + DATA.triage.questions.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>' +
       '<p class="small muted">Итог по каждому пункту — только одно из четырёх: ' + DATA.triage.actions.map(function (a) { return '<span class="chip">' + esc(a) + '</span>'; }).join(' ') + '</p>' +
       '<div class="tribar"><span class="tritime" id="triTime">01:30</span>' +
@@ -2893,14 +2935,14 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       '<p class="small"><b>Метрики вместо «покрытия поля»:</b> сколько решений улучшилось · сколько дорогих ошибок не произошло · насколько вы откалиброваны (Brier).</p>' +
       '</div></details></div>' +
 
-      '<div class="card" style="margin-bottom:14px"><div class="tlab">Шаг 4 · Чтение</div>' +
+      '<div class="card" style="margin-bottom:14px"><div class="tlab">Как читать источник — после триажа</div>' +
       '<h3 style="margin-top:4px">Три прохода по статье (Keshav, 2007)</h3><ol class="ulist small">' +
       DATA.passes.map(function (p) { return '<li><b>' + esc(p.n) + ' (' + esc(p.t) + '):</b> ' + esc(p.d) + '</li>'; }).join('') + '</ol>' +
       '<p class="small" style="margin-top:8px"><b>Инспекционное чтение (Adler):</b> оглавление → введение → заключение → графики → первая страница ключевых глав. 15 минут — и решаете.</p>' +
       '<details class="basissrc" style="margin-top:10px"><summary>Протокол чтения источника (подробно)</summary><ol class="ulist small" style="margin-top:8px">' +
       DATA.readingSteps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join('') + '</ol></details></div>' +
 
-      '<div class="card" style="margin-bottom:14px"><div class="tlab">Шаг 5 · Учить и применять</div>' +
+      '<div class="card" style="margin-bottom:14px"><div class="tlab">Учить и применять — подробнее к шагу 5</div>' +
       '<h3 style="margin-top:4px">Как учить: техники по силе доказательств</h3><div class="mlist">' +
       DATA.methods.map(function (m) {
         return '<div class="mitem"><span>' + esc(m.name) + '<br><span class="small muted">' + esc(m.note) + '</span></span><span class="tag ' + mlevel[m.level][1] + '">' + mlevel[m.level][0] + '</span></div>';
@@ -3142,6 +3184,10 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       else notes.push('«' + k + '» пропущено: ожидался объект');
     });
     ['free', 'sourceReview', 'fnFocus'].forEach(function (k) { if (typeof d[k] === 'string') out[k] = d[k]; });
+    if (typeof d.pick === 'string') out.pick = d.pick;
+    if (d.path && typeof d.path === 'object' && !Array.isArray(d.path)) out.path = d.path;
+    var sr = list('srs');
+    if (sr) out.srs = sr.filter(function (c) { return typeof c.q === 'string' && typeof c.a === 'string'; });
     if (d.theme === 'light' || d.theme === 'dark') out.theme = d.theme;
     if (typeof d.tplSourcesHidden === 'boolean') out.tplSourcesHidden = d.tplSourcesHidden;
     if (typeof d.onboardDone === 'boolean') out.onboardDone = d.onboardDone;
@@ -3349,16 +3395,28 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     },
     pathGo: function (n) { var p = pathState(); pathNav(n, p); save(); render(true); },
     pathNext: function () { var p = pathState(); pathNav((p.step || 1) + 1, p); save(); render(true); },
-    pathQ: function (v) { var p = pathState(); p.q = String(v || ''); p.msg = ''; save(); },
+    pathQ: function (v) {
+      var p = pathState(); var nv = String(v || '');
+      if (nv !== p.q) { p.q = nv; p.msg = ''; pathTouch(p); save(); }
+      var el = typeof document !== 'undefined' ? document.getElementById('path_qfb') : null;
+      if (el) el.innerHTML = pathQfb(p);
+      var me = typeof document !== 'undefined' ? document.getElementById('path_msg') : null;
+      if (me) { me.style.display = p.msg ? '' : 'none'; me.textContent = p.msg || ''; }
+    },
     pathQFromDec: function () {
       var d = (state.decisions || []).filter(function (x) { return x.status === 'open' && x.question; })[0];
-      if (d) { pathState().q = d.question; save(); render(true); }
+      if (d) { var p = pathState(); p.q = d.question; p.msg = ''; pathTouch(p); save(); render(true); }
     },
     pathRoleIdx: function (i) {
       var r = rolesAll()[+i]; if (!r) return;
       var p = pathState();
-      if (p.role !== r.role) { p.role = r.role; p.checks = {}; }
-      p.msg = '';
+      if (p.role !== r.role) {
+        var had = !!(p.role || pathFilled(p, 3) || p.action || p.saved);
+        var reopen = p.saved;
+        if (reopen) pathTouch(p);
+        p.role = r.role; p.checks = {}; p.action = ''; p.read = {}; p.tri = {};
+        p.msg = reopen ? PATH_REOPEN_MSG : (had ? 'Роль изменена — проверка, триаж и чтение сброшены: чек-лист зависит от роли.' : '');
+      } else { p.msg = ''; }
       save(); render(true);
     },
     copyPrompt: function () {
@@ -3369,25 +3427,36 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
         else { var rg = document.createRange(); rg.selectNodeContents(el); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rg); }
       } catch (e) {}
     },
-    pathChk: function (id) { var p = pathState(); p.checks[id] = !p.checks[id]; p.msg = ''; save(); render(true); },
-    pathAction: function (a) { var p = pathState(); p.action = a; p.msg = ''; save(); render(true); },
+    pathChk: function (id) { var p = pathState(); p.checks[id] = !p.checks[id]; p.msg = ''; pathTouch(p); save(); render(true); },
+    pathAction: function (a) {
+      var p = pathState();
+      if (pathRed(p) > 0 && (a === 'Глубоко (≤2–3/нед)' || a === 'Действовать сейчас')) {
+        p.msg = 'Красный флаг на шаге 3: сначала первоисточник или независимая проверка — пока доступны только «Пропустить» и «Заметка».';
+        save(); render(true); return;
+      }
+      p.action = a; p.msg = ''; pathTouch(p); save(); render(true);
+    },
+    pathTri: function (k, v) { var p = pathState(); p.tri[k] = p.tri[k] === v ? '' : v; p.msg = ''; pathTouch(p); save(); render(true); },
     pathRead: function (id) { var p = pathState(); p.read[id] = !p.read[id]; save(); render(true); },
     pathExpl: function (v) { var p = pathState(); p.expl = String(v || ''); save(); },
+    pathExplAgain: function () { var p = pathState(); p.explSaved = false; save(); render(true); },
     pathExplSave: function () {
-      var p = pathState(); var tx = (p.expl || '').trim(); if (tx.length < 10) return;
+      var p = pathState(); if (p.explSaved) return;
+      var tx = (p.expl || '').trim(); if (tx.length < 10) return;
       srsCard('Объясните своими словами: ' + ((p.q || '').trim() || 'ваш вывод'), tx, 'explain');
       p.expl = ''; p.explSaved = true; p.msg = ''; save(); render(true);
     },
     pathConcl: function (v) { var p = pathState(); p.concl = String(v || ''); p.saved = false; save(); },
     pathSave: function () {
-      var p = pathState(); var tx = (p.concl || '').trim(); if (!tx) return;
+      var p = pathState(); if (p.saved) return;
+      var tx = (p.concl || '').trim(); if (!tx) return;
       state.notes = state.notes || [];
       state.notes.unshift({ id: 'n' + Date.now(), text: 'Вывод: ' + tx, dId: '', ts: Date.now(), done: false });
       var pq = (p.q || '').trim().replace(/[?？]+$/, '');
       srsCard('Что вы выяснили по вопросу «' + (pq || 'ваш вопрос') + '»?', 'Вывод: ' + tx, 'concl');
-      p.saved = true; p.concl = ''; p.msg = ''; save(); render(true);
+      p.saved = true; p.lastConcl = tx; p.concl = ''; p.msg = ''; save(); render(true);
     },
-    pathReset: function () { state.path = { step: 1, q: '', role: '', checks: {}, action: '', read: {}, concl: '', saved: false, expl: '', explSaved: false, msg: '' }; save(); render(true); },
+    pathReset: function () { state.path = { step: 1, q: '', role: '', checks: {}, action: '', read: {}, concl: '', saved: false, expl: '', explSaved: false, msg: '', tri: {}, prefilled: true, lastConcl: '' }; save(); render(true); },
     srsReveal: function () { var due = srsDue(); if (!due.length) return; state.srsShow = due[0].id; save(); render(true); },
     srsMark: function (ok) {
       var due = srsDue(); if (!due.length) return;
