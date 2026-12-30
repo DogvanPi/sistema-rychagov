@@ -1412,7 +1412,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 
   var NAV = [
     { id: 'today', name: 'Сегодня', lead: 'Главное на сегодня: решение, вопрос и один следующий шаг' },
-    { id: 'what', name: 'Что делать', lead: 'Сначала выберите, на что тратить время: тест, как выбрать, рычаги и что уже работает', subs: [['test', 'Тест'], ['pick', 'Как выбрать'], ['levers', 'Рычаги'], ['audit', 'Что уже работает'], ['earn', 'Заработок']] },
+    { id: 'what', name: 'Что делать', lead: 'Новичку: тест → аудит → один рычаг. «Как выбрать» и «Рычаги» — справочники.', subs: [['test', 'Тест'], ['pick', 'Как выбрать'], ['levers', 'Рычаги'], ['audit', 'Что уже работает'], ['earn', 'Заработок']] },
     { id: 'decision', name: 'Решение', lead: 'Выбор превращается в решение: решение → вопрос → результат → срок', subs: [['questions', 'Решения и вопросы'], ['plan', 'План 90 дней']] },
     { id: 'search', name: 'Как искать', lead: 'Обучение под свой вопрос: правила → как читать → откуда брать → что записывать', subs: [['rules', 'Правила'], ['reading', 'Как читать'], ['sources', 'Источники'], ['digest', 'Дайджест'], ['notes', 'Копилка'], ['materials', 'Материалы']] },
     { id: 'check', name: 'Сверка', lead: 'Сверяем ожидания с фактами: что пора проверить, были ли правы прогнозы, что показали итоги', subs: [['due', 'Что пора сверить'], ['calibration', 'Калибровка'], ['review', 'Итоги']] }
@@ -2602,7 +2602,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       (DATA.leverPrinciples || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
       '<p class="small muted">Tier S — делать первым; Tier A — высокий рычаг, если подходит ситуация; анти-рычаги — переоценённое и ловушки. ★★★ сильная эмпирика · ★★ сходящиеся данные или теория · ★ эвристика и практика.</p></div></details>';
     return '<p class="sub">15 рычагов и 6 анти-рычагов: что умножает результат, а что только кажется полезным. Нажмите на карточку — суть, научная опора, минимальный шаг и ритм.</p>' +
-      '<div class="row" style="margin-bottom:10px"><button class="btn sm" onclick="APP.openLeverPicker()">Как выбрать свой рычаг</button><button class="btn sm ghost" onclick="APP.openSub(\'search\',\'rules\')">Правила поиска</button></div>' +
+      '<div class="row" style="margin-bottom:10px"><button class="btn sm" onclick="APP.openLeverPicker()">Как выбрать свой рычаг</button><button class="btn sm ghost" onclick="APP.openSub(\'what\',\'audit\')">Аудит: что уже работает</button></div>' +
       principles +
       '<details class="acc"><summary>Карта: 4 контура и 15 рычагов</summary><div class="accbody"><p class="small muted">Клик по узлу — суть, научная опора и минимальный шаг.</p>' + mapBlock() + '</div></details>' +
       '<div class="seg" id="lvSeg">' + seg + '</div>' +
@@ -2624,7 +2624,10 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       '<div class="card" style="padding:8px 18px">' + rows + '</div>' +
       '<div class="grid c2" style="margin-top:16px">' +
       '<div class="card"><h3 style="margin-top:4px">Где вы сейчас</h3><div id="radarBox"></div><p class="note" style="text-align:center">Средний уровень по четырём группам (0–3)</p></div>' +
-      '<div class="card"><h3 style="margin-top:4px">Что можно усилить первым</h3><p class="small muted" style="margin-top:0">Три действия, которые сейчас дадут больше всего пользы.</p><div id="audRecs"></div></div></div>';
+      '<div class="card"><h3 style="margin-top:4px">Что можно усилить первым</h3><p class="small muted" style="margin-top:0">Три действия, которые сейчас дадут больше всего пользы.</p><div id="audRecs"></div></div></div>' +
+      '<div class="row" style="margin-top:12px"><button class="btn sm primary" onclick="APP.openSub(\'what\',\'pick\')">Как выбрать рычаг</button>' +
+      '<button class="btn sm" onclick="APP.openSub(\'decision\',\'questions\')">Записать решение</button>' +
+      '<button class="btn sm ghost" onclick="APP.openSub(\'what\',\'levers\')">К рычагам</button></div>';
   }
 
   function isoPlusDays(n) { return new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); }
@@ -3152,12 +3155,12 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       (p.step > 1 ? '<button class="btn sm ghost" onclick="APP.pathGo(' + (p.step - 1) + ')">← Назад</button>' : '') +
       (p.step < 5 ? '<button class="btn sm primary" onclick="APP.pathNext()">Далее →</button>' : '') +
       '</div>' +
-      viewAiGuide() +
       '<details class="basissrc" style="margin-bottom:10px"><summary>4 правила старта</summary><div style="margin-top:8px">' + r4 + '</div></details>' +
       '<details class="basissrc" style="margin-bottom:10px"><summary>10 правил</summary><div class="card" style="box-shadow:none"><ol class="ulist">' + (DATA.rules10 || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div></details>' +
       '<details class="basissrc" style="margin-bottom:10px"><summary>Антипаттерны</summary><div class="grid c2" style="margin-top:8px">' + (DATA.antiPatterns || []).map(function (a) {
         return '<div class="card" style="box-shadow:none"><b>' + esc(a.name) + '</b><p class="small muted" style="margin:4px 0 0">' + esc(a.fix) + '</p></div>';
       }).join('') + '</div></details>' +
+      viewAiGuide() +
       '<div class="card"><b>Дальше по шагу 3</b><div class="row">' +
       '<button class="btn sm" onclick="APP.openSub(\'search\',\'reading\')">Как читать: триаж, проходы, техники</button>' +
       '<button class="btn sm" onclick="APP.openSub(\'search\',\'sources\')">Откуда брать: роли, стартеры, журнал</button>' +
@@ -3168,14 +3171,9 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var mlevel = { high: ['высокая', 'good'], mid: ['средняя', 'mid'], low: ['низкая', 'bad'], myth: ['миф', 'myth'] };
     return '<p class="sub">Подробности к шагам 3–5 пути поиска. <button class="btn sm ghost" onclick="APP.openSub(\'search\',\'rules\')">← Шаги поиска</button></p>' +
 
-      '<div class="card" style="margin-bottom:14px"><div class="tlab">Триаж и проверка — подробнее к шагам 3–4</div>' +
-      '<h3 style="margin-top:4px">Триаж: 3 вопроса за 90 секунд</h3><div class="tri">' +
-      '<ol>' + DATA.triage.questions.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>' +
-      '<p class="small muted">Итог по каждому пункту — только одно из четырёх: ' + DATA.triage.actions.map(function (a) { return '<span class="chip">' + esc(a) + '</span>'; }).join(' ') + '</p>' +
-      '<div class="tribar"><span class="tritime" id="triTime">01:30</span>' +
-      '<button class="btn sm primary" onclick="APP.startTriage()">Старт</button>' +
-      '<button class="btn sm ghost" onclick="APP.resetTriage()">Сброс</button>' +
-      '<span class="small muted" id="triMsg">Таймер: 90 секунд на выпуск; не решил — по умолчанию «пропустить».</span></div></div>' +
+      '<div class="card" style="margin-bottom:14px"><div class="tlab">Проверка источника — подробнее к шагам 3–4</div>' +
+      '<p class="small" style="margin:4px 0 8px"><b>Триаж</b> — в шаге 4 пути поиска: 3 вопроса, 90 секунд по желанию; сомневаетесь — «Пропустить».</p>' +
+      '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'search\',\'rules\')">Открыть путь поиска →</button></div>' +
       '<h3>4 вопроса к любому источнику</h3><ol class="ulist small">' +
       '<li>Какое моё решение изменится после него?</li>' +
       '<li>Какое свидетельство заставило бы меня передумать?</li>' +
@@ -3308,15 +3306,18 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     var steps = (F.steps || []).map(function (st, i) {
       return '<li class="dfstep"><b>' + (i + 1) + '. ' + esc(st.q) + '</b><div class="small muted">' + esc(st.a) + '</div></li>';
     }).join('');
-    return '<p class="sub">' + esc(F.lead || '') + '</p>' +
+    return '<div class="card" style="margin-bottom:12px"><b>С чего начать:</b> <span class="small muted">новичку — «Тест» → «Что уже работает» → один рычаг. Эта страница — справочник, если вы уже знаете, что выбирать.</span>' +
+      '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'what\',\'test\')">Пройти тест</button>' +
+      '<button class="btn sm" onclick="APP.openSub(\'what\',\'audit\')">Что уже работает</button></div></div>' +
+      '<p class="sub">' + esc(F.lead || '') + '</p>' +
       (F.formula ? '<div class="card minstep"><b>Формула рычага</b>' + esc(F.formula) + '</div>' : '') +
       '<div class="card"><ol class="ulist">' + steps + '</ol></div>' +
       (F.audit ? '<p class="note">' + esc(F.audit) + '</p>' : '') +
       '<div class="card"><b>Переоценённое — не тратить</b><ul class="ulist small">' + (F.no || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
       '<p class="note">' + esc(F.verdict || '') + '</p>' +
       '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'what\',\'test\')">Пройти тест: что делать →</button>' +
-      '<button class="btn sm" onclick="APP.openSub(\'what\',\'levers\')">К списку рычагов</button>' +
-      '<button class="btn sm ghost" onclick="APP.openSub(\'what\',\'audit\')">Что уже работает</button></div>';
+      '<button class="btn sm" onclick="APP.openSub(\'what\',\'audit\')">Что уже работает</button>' +
+      '<button class="btn sm ghost" onclick="APP.openSub(\'what\',\'levers\')">К списку рычагов</button></div>';
   }
 
   var SUBVIEWS = {
@@ -3853,7 +3854,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       var open = (state.decisions || []).filter(function (d) { return d.status === 'open'; }).length;
       if (open >= 3) { alert('Лимит 3 активных решения — закройте одно в «Решениях».'); return; }
       state.decisions.push({ id: 'd' + Date.now(), title: 'Проверить: ' + h.way, question: (h.a || {})['1'] || '', artifact: (h.a || {})['5'] || 'первая оплата или отказ', due: isoPlusDays(30), status: 'open' });
-      save(); APP.go('decisions');
+      save(); APP.openSub('decision','questions');
     },
     feedKind: function (k) { state.feedKind = k; save(); render(true); },
     feedToNote: function (id) {
