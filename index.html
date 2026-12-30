@@ -376,6 +376,17 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
 .pc-why{font-size:12.5px;color:var(--muted);line-height:1.35}
 .pickcard.on{border-color:var(--accent);background:var(--accentbg)}
 .pickcard.on .pc-why{color:var(--accent2)}
+
+/* путь поиска (шаг 3) */
+.pbar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;margin:6px 0 12px;-webkit-overflow-scrolling:touch}
+.pchip{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.pchip.on{border-color:var(--accent);background:var(--accentbg);color:var(--ink);font-weight:600}
+.pchip.done{color:var(--ink)}
+.fb{border-radius:11px;padding:10px 12px;margin-top:10px;font-size:13.5px;line-height:1.45;border:1px solid transparent}
+.fb.good{background:var(--accentbg);border-color:var(--accent)}
+.fb.bad{background:var(--bbg)}
+.fb.mid{background:var(--warnbg)}
+.pathcard h2{line-height:1.25}
 </style>
 </head>
 <body>
@@ -2600,53 +2611,182 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       reviewBlock();
   }
 
+  var PATH_STEPS = ['Вопрос', 'Источник', 'Проверка', 'Триаж', 'Вывод'];
+  var PATH_CHK = [
+    ['g1', 'g', 'Есть ссылки на первоисточник: DOI, данные, код'],
+    ['g2', 'g', 'Описаны ограничения и условия, при которых вывод неверен'],
+    ['g3', 'g', 'Автор публично признаёт ошибки и меняет мнение'],
+    ['r1', 'r', 'Продаёт то, что «доказывает» (партнёрские ссылки не раскрыты)'],
+    ['r2', 'r', 'Нет ссылок, методы и данные скрыты'],
+    ['r3', 'r', 'Один кейс как доказательство (n=1), без базовых ставок']
+  ];
+  var ROLE_FB = {
+    'Первичка': ['good', 'Лучший первый шаг: данные, код, эксперименты. Сначала ответ в первоисточнике — потом пересказы.'],
+    'Картограф': ['good', 'Хороший старт в новом поле: обзор даёт карту и экономит недели. Решения потом сверяйте по первичке.'],
+    'Измеритель': ['good', 'Подходит, когда вопрос «сколько / насколько быстро»: цифры и бенчмарки. Смотрите дату замера.'],
+    'Синтезатор': ['mid', 'Годится для контекста, но это отбор, а не доказательство: проверьте ключевые ссылки на первоисточники.'],
+    'Скептик': ['mid', 'Обязательный, но не первый: минимум 1 из 5 источников — скептик. Читайте после первички.'],
+    'Практик': ['mid', 'Полезно для «как руками», но опыт одного человека — не доказательство (n=1). Ищите проверку.']
+  };
+  var TRIAGE_FB = {
+    'Пропустить': 'Норма: большинство источников должно умирать здесь. Не жалейте.',
+    'Заметка (1 строка)': 'Одна строка: о чём и почему может понадобиться. Всё.',
+    'Глубоко (≤2–3/нед)': 'Глубже — только если это меняет решение: иначе час уйдёт на развлечение.',
+    'Действовать сейчас': 'Если источник сразу меняет действие — запишите вывод и следующий шаг.'
+  };
+  function pathState() {
+    var p = state.path;
+    if (!p || typeof p !== 'object') p = state.path = {};
+    if (typeof p.step !== 'number' || p.step < 1 || p.step > 5) p.step = 1;
+    if (typeof p.q !== 'string') p.q = '';
+    if (typeof p.role !== 'string') p.role = '';
+    if (!p.checks || typeof p.checks !== 'object') p.checks = {};
+    if (typeof p.action !== 'string') p.action = '';
+    if (!p.read || typeof p.read !== 'object') p.read = {};
+    if (typeof p.concl !== 'string') p.concl = '';
+    if (typeof p.saved !== 'boolean') p.saved = false;
+    if (!p.q) { var fr = (state.free || '').trim(); if (fr) p.q = fr; }
+    return p;
+  }
+  function pathBar(p) {
+    return '<div class="pbar">' + PATH_STEPS.map(function (t, i) {
+      var n = i + 1, on = p.step === n, done = n < p.step;
+      return '<button class="pchip' + (on ? ' on' : '') + (done ? ' done' : '') + '" onclick="APP.pathGo(' + n + ')">' + n + ' · ' + esc(t) + '</button>';
+    }).join('') + '</div>';
+  }
+  function pathStep1(p) {
+    var openD = (state.decisions || []).filter(function (d) { return d.status === 'open' && d.question; })[0];
+    return '<div class="card pathcard"><div class="tlab">Шаг 1 из 5</div><h2 style="margin:0 0 6px">Вопрос, на который ищете ответ</h2>' +
+      '<p class="small muted" style="margin:0 0 8px">Сначала решение — потом источник: без вопроса поиск превращается в чтение всего подряд.</p>' +
+      '<textarea id="path_q" rows="2" class="wint" placeholder="Напр. «Заплатят ли 1–2 человека из 10 за автоматизацию отчётов?»" oninput="APP.pathQ(this.value)">' + esc(p.q) + '</textarea>' +
+      (openD ? '<div class="row" style="margin-top:8px"><button class="btn sm" onclick="APP.pathQFromDec()">Взять из решения: «' + esc(openD.question.slice(0, 50)) + (openD.question.length > 50 ? '…' : '') + '»</button></div>' : '') +
+      (p.q.trim() ? '<div class="fb good"><b>Вопрос:</b> «' + esc(p.q.trim()) + '»<br><span class="small">Один вопрос — один поиск: остальное фон.</span></div>'
+        : '<div class="fb mid">Пока вопроса нет — поиску не на что опереться. Одна фраза, на которую можно ответить «да» или «нет».</div>') +
+      '</div>';
+  }
+  function pathStep2(p) {
+    var h = '<div class="card pathcard"><div class="tlab">Шаг 2 из 5</div><h2 style="margin:0 0 6px">Откуда брать первый источник</h2>' +
+      '<p class="small muted" style="margin:0 0 8px">Выберите роль, с которой начнёте. Правило пяти: на один вопрос — 4–6 источников разных ролей.</p>' +
+      '<div class="grid c2">' + DATA.roles.map(function (r, i) {
+        var on = p.role === r.role;
+        return '<button class="pickcard' + (on ? ' on' : '') + '" onclick="APP.pathRoleIdx(' + i + ')">' +
+          '<b>' + esc(r.role) + '</b><span class="pc-why">' + esc(r.why) + '</span></button>';
+      }).join('') + '</div>';
+    if (p.role) {
+      var fb = ROLE_FB[p.role] || ['mid', ''];
+      var rr = DATA.roles.filter(function (x) { return x.role === p.role; })[0] || {};
+      h += '<div class="fb ' + fb[0] + '"><b>' + esc(p.role) + ':</b> ' + esc(fb[1]) +
+        (rr.ex ? '<br><span class="small muted">Где искать: ' + esc(rr.ex) + '</span>' : '') + '</div>';
+    }
+    return h + '<p class="note">Конкретные площадки и стартеры по областям — во вкладке «Источники».</p></div>';
+  }
+  function pathStep3(p) {
+    var g = 0, r = 0;
+    PATH_CHK.forEach(function (c) { if (p.checks[c[0]]) { if (c[1] === 'g') g++; else r++; } });
+    return '<div class="card pathcard"><div class="tlab">Шаг 3 из 5</div><h2 style="margin:0 0 6px">Проверка источника</h2>' +
+      '<p class="small muted" style="margin:0 0 8px">Отметьте, что верно для этого источника. Зелёные признаки — можно читать; красные — ищите независимое подтверждение.</p>' +
+      PATH_CHK.map(function (c) {
+        var on = !!p.checks[c[0]];
+        return '<button class="wopt' + (on ? ' on' : '') + '" style="margin-bottom:6px" onclick="APP.pathChk(\'' + c[0] + '\')" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+          '<span class="wbox">' + (on ? '✓' : '') + '</span><span class="wopt-body"><span class="wopt-label">' +
+          (c[1] === 'g' ? '<span class="good">✓</span> ' : '<span class="bad">⛔</span> ') + esc(c[2]) + '</span></span></button>';
+      }).join('') +
+      '<div class="fb ' + (r > 0 ? 'bad' : (g >= 2 ? 'good' : 'mid')) + '">' +
+      (r > 0 ? '<b>Красный флаг.</b> Такой источник не годится как основание — ищите независимую проверку или первоисточник.'
+        : (g >= 2 ? '<b>Проходит (' + g + ' из 3 зелёных).</b> Можно переходить к триажу.'
+          : 'Пока настороже: найдите минимум 2 зелёных признака — ссылки на данные, ограничения, независимость.')) + '</div></div>';
+  }
+  function pathStep4(p) {
+    return '<div class="card pathcard"><div class="tlab">Шаг 4 из 5</div><h2 style="margin:0 0 6px">Триаж за 90 секунд</h2>' +
+      '<p class="small muted" style="margin:0 0 4px">Четыре вопроса к источнику:</p><ol class="ulist small">' +
+      DATA.triage.questions.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>' +
+      '<p class="small muted" style="margin:10px 0 6px">Ваше решение по этому источнику:</p>' +
+      '<div class="row">' + DATA.triage.actions.map(function (a) {
+        var on = p.action === a;
+        return '<button class="btn sm' + (on ? ' primary' : ' ghost') + '" onclick="APP.pathAction(\'' + a + '\')">' + esc(a) + '</button>';
+      }).join('') + '</div>' +
+      (p.action ? '<div class="fb ' + (p.action === 'Пропустить' || p.action === 'Заметка (1 строка)' ? 'mid' : 'good') + '"><b>' + esc(p.action) + '.</b> ' + esc(TRIAGE_FB[p.action] || '') + '</div>' : '') +
+      '<p class="note">Таймер на 90 секунд — во вкладке «Как читать». Не решили за 90 секунд — по умолчанию «Пропустить».</p></div>';
+  }
+  function pathStep5(p) {
+    var rd = p.read || {};
+    return '<div class="card pathcard"><div class="tlab">Шаг 5 из 5</div><h2 style="margin:0 0 6px">Прочитать и записать вывод</h2>' +
+      '<ol class="ulist small">' + DATA.passes.map(function (x) { return '<li><b>' + esc(x.n) + ' (' + esc(x.t) + '):</b> ' + esc(x.d) + '</li>'; }).join('') + '</ol>' +
+      [['p1', 'Прошёл проход 1 (5–10 минут): читать или нет — решено'], ['p2', 'Прошёл проход 2 или пересказал по памяти'], ['p3', 'Знаю, что это меняет в моём решении']].map(function (it) {
+        var on = !!rd[it[0]];
+        return '<button class="wopt' + (on ? ' on' : '') + '" style="margin-bottom:6px" onclick="APP.pathRead(\'' + it[0] + '\')" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+          '<span class="wbox">' + (on ? '✓' : '') + '</span><span class="wopt-body"><span class="wopt-label">' + esc(it[1]) + '</span></span></button>';
+      }).join('') +
+      '<textarea id="path_concl" rows="2" class="wint" style="margin-top:8px" placeholder="Одна строка: что меняется в решении" oninput="APP.pathConcl(this.value)">' + esc(p.concl) + '</textarea>' +
+      '<div class="row" style="margin-top:8px"><button class="btn sm primary" onclick="APP.pathSave()">Записать вывод в копилку</button>' +
+      '<button class="btn sm ghost" onclick="APP.pathReset()">Начать новый поиск</button></div>' +
+      (p.saved ? '<div class="fb good"><b>Вывод записан</b> в «Как искать → Копилка». Если он не меняет решение — это заметка «на потом».</div>' : '') +
+      '<p class="note">Следующий источник по тому же вопросу — другой роли: правило пяти (4–6 источников), минимум 1 из 5 — скептик.</p></div>';
+  }
   function viewRules() {
+    var p = pathState();
     var r4 = (DATA.rules4 || []).map(function (r) {
-      return '<div class="card rulecard"><div class="tlab">Правило ' + r.n + '</div><b>' + esc(r.title) + '</b>' +
+      return '<div class="card rulecard" style="box-shadow:none"><div class="tlab">Правило ' + r.n + '</div><b>' + esc(r.title) + '</b>' +
         '<p style="margin:6px 0 4px">' + esc(r.text) + '</p><p class="small muted" style="margin:0">' + esc(r.step) + '</p></div>';
     }).join('');
-    return '<p class="sub">Шаг 3 — как искать под свой вопрос: сначала правила, потом — как читать, откуда брать и что записывать. Главный критерий — <b>меняет ли это ваше решение</b>.</p>' +
-      '<h2>4 правила старта</h2>' + r4 +
-      '<h2>10 правил</h2><div class="card"><ol class="ulist">' + (DATA.rules10 || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div>' +
-      '<h2>Антипаттерны</h2><div class="grid c2">' + (DATA.antiPatterns || []).map(function (a) {
+    var body = p.step === 1 ? pathStep1(p) : (p.step === 2 ? pathStep2(p) : (p.step === 3 ? pathStep3(p) : (p.step === 4 ? pathStep4(p) : pathStep5(p))));
+    return '<p class="sub">Шаг 3 — как искать под свой вопрос. Главный критерий — <b>меняет ли это ваше решение</b>. Один поиск по шагам: вопрос → источник → проверка → триаж → вывод.</p>' +
+      pathBar(p) + body +
+      '<div class="row" style="margin-bottom:14px">' +
+      (p.step > 1 ? '<button class="btn sm ghost" onclick="APP.pathGo(' + (p.step - 1) + ')">← Назад</button>' : '') +
+      (p.step < 5 ? '<button class="btn sm primary" onclick="APP.pathGo(' + (p.step + 1) + ')">Далее →</button>' : '') +
+      '</div>' +
+      '<details class="basissrc" style="margin-bottom:10px"><summary>4 правила старта</summary><div style="margin-top:8px">' + r4 + '</div></details>' +
+      '<details class="basissrc" style="margin-bottom:10px"><summary>10 правил</summary><div class="card" style="box-shadow:none"><ol class="ulist">' + (DATA.rules10 || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div></details>' +
+      '<details class="basissrc" style="margin-bottom:10px"><summary>Антипаттерны</summary><div class="grid c2" style="margin-top:8px">' + (DATA.antiPatterns || []).map(function (a) {
         return '<div class="card" style="box-shadow:none"><b>' + esc(a.name) + '</b><p class="small muted" style="margin:4px 0 0">' + esc(a.fix) + '</p></div>';
-      }).join('') + '</div>' +
-      '<div class="card" style="margin-top:14px"><b>Дальше по шагу 3</b><div class="row">' +
-      '<button class="btn sm" onclick="APP.openSub(\'search\',\'reading\')">Как читать: функции, триаж, протокол</button>' +
+      }).join('') + '</div></details>' +
+      '<div class="card"><b>Дальше по шагу 3</b><div class="row">' +
+      '<button class="btn sm" onclick="APP.openSub(\'search\',\'reading\')">Как читать: триаж, проходы, техники</button>' +
       '<button class="btn sm" onclick="APP.openSub(\'search\',\'sources\')">Откуда брать: роли, стартеры, журнал</button>' +
       '<button class="btn sm" onclick="APP.openSub(\'search\',\'digest\')">Что записывать: дайджест</button></div></div>';
   }
 
   function viewKnowledge() {
     var mlevel = { high: ['высокая', 'good'], mid: ['средняя', 'mid'], low: ['низкая', 'bad'], myth: ['миф', 'myth'] };
-    return '<h2 style="margin-top:6px">Как читать: фильтры, протокол, техники</h2>' +
-      '<p class="sub">Шаг 3, часть вторая: как быстро отсеивать, читать и учиться. Раскройте нужный блок.</p>' +
+    return '<p class="sub">Подробности к шагам 3–5 пути поиска. <button class="btn sm ghost" onclick="APP.openSub(\'search\',\'rules\')">← Шаги поиска</button></p>' +
 
-      '<details class="acc" open><summary>Триаж: 4 вопроса за 90 секунд</summary><div class="accbody"><div class="tri">' +
+      '<div class="card" style="margin-bottom:14px"><div class="tlab">Шаг 3 · Проверка источника</div>' +
+      '<h3 style="margin-top:4px">Триаж: 4 вопроса за 90 секунд</h3><div class="tri">' +
       '<ol>' + DATA.triage.questions.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>' +
       '<p class="small muted">Итог по каждому пункту — только одно из четырёх: ' + DATA.triage.actions.map(function (a) { return '<span class="chip">' + esc(a) + '</span>'; }).join(' ') + '</p>' +
       '<div class="tribar"><span class="tritime" id="triTime">01:30</span>' +
       '<button class="btn sm primary" onclick="APP.startTriage()">Старт</button>' +
       '<button class="btn sm ghost" onclick="APP.resetTriage()">Сброс</button>' +
-      '<span class="small muted" id="triMsg">Таймер: 90 секунд на выпуск; не решил — по умолчанию «пропустить».</span></div></div></div></details>' +
-
-      '<details class="acc"><summary>Фундамент: VoI, 4 вопроса к источнику, 3 метрики</summary><div class="accbody">' +
-      '<p><b>VoI</b> = E[maxₐ U(a | новая информация)] − maxₐ U(a | старое знание). Информация ценна только через решение.</p>' +
-      '<h3>4 вопроса к любому источнику</h3><ol class="ulist">' +
+      '<span class="small muted" id="triMsg">Таймер: 90 секунд на выпуск; не решил — по умолчанию «пропустить».</span></div></div>' +
+      '<h3>4 вопроса к любому источнику</h3><ol class="ulist small">' +
       '<li>Какое моё решение изменится после него?</li>' +
       '<li>Какое свидетельство заставило бы меня передумать?</li>' +
       '<li>Кто выигрывает от того, что я в это поверю?</li>' +
       '<li>Воспроизводимо ли это?</li></ol>' +
-      '<h3>Метрики вместо «покрытия поля»</h3><ul class="ulist">' +
-      '<li>Сколько решений улучшилось</li><li>Сколько дорогих ошибок не произошло</li><li>Насколько вы откалиброваны (Brier)</li></ul>' +
-      '</div></details>' +
+      '<details class="basissrc" style="margin-top:10px"><summary>Флаги источника: зелёные и красные</summary><div class="grid c2" style="margin-top:8px">' +
+      '<div class="card" style="box-shadow:none"><b class="good">Зелёные флаги</b><ul class="ulist small">' + DATA.flags.green.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="card" style="box-shadow:none"><b class="bad">Красные флаги</b><ul class="ulist small">' + DATA.flags.red.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+      '</div><p class="small muted" style="margin-top:8px">Правило 1/5 — минимум 20% внимания скептикам. Правило пяти — на один вопрос 4–6 источников разных ролей. Снежный ком: 3–5 ключевых работ → ссылки назад и цитирующие вперёд.</p></details>' +
+      '<details class="basissrc" style="margin-top:10px"><summary>Фундамент: VoI и метрики</summary><div style="margin-top:8px">' +
+      '<p><b>VoI</b> = E[maxₐ U(a | новая информация)] − maxₐ U(a | старое знание). Информация ценна только через решение.</p>' +
+      '<p class="small"><b>Метрики вместо «покрытия поля»:</b> сколько решений улучшилось · сколько дорогих ошибок не произошло · насколько вы откалиброваны (Brier).</p>' +
+      '</div></details></div>' +
 
-      '<details class="acc"><summary>Шесть функций наблюдения</summary><div class="accbody"><div class="grid c2">' +
-      DATA.functions.map(function (f) { return '<div class="card" style="box-shadow:none"><b>' + esc(f.name) + '</b><p class="small muted" style="margin:4px 0 0">' + esc(f.desc) + '</p></div>'; }).join('') +
-      '</div></div></details>' +
+      '<div class="card" style="margin-bottom:14px"><div class="tlab">Шаг 4 · Чтение</div>' +
+      '<h3 style="margin-top:4px">Три прохода по статье (Keshav, 2007)</h3><ol class="ulist small">' +
+      DATA.passes.map(function (p) { return '<li><b>' + esc(p.n) + ' (' + esc(p.t) + '):</b> ' + esc(p.d) + '</li>'; }).join('') + '</ol>' +
+      '<p class="small" style="margin-top:8px"><b>Инспекционное чтение (Adler):</b> оглавление → введение → заключение → графики → первая страница ключевых глав. 15 минут — и решаете.</p>' +
+      '<details class="basissrc" style="margin-top:10px"><summary>Протокол чтения источника (подробно)</summary><ol class="ulist small" style="margin-top:8px">' +
+      DATA.readingSteps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join('') + '</ol></details></div>' +
 
-      '<details class="acc"><summary>Как выбирать, что изучать: формула приоритета</summary><div class="accbody">' +
-      '<p>Приоритет ≈ <code>P × I × D / H</code>: P — вероятность применить в 90 дней (0–3), I — сила выигрыша (1–5), D — срок жизни знания (1–3: метод 3, инструмент 1), H — часы на изучение.</p>' +
+      '<div class="card" style="margin-bottom:14px"><div class="tlab">Шаг 5 · Учить и применять</div>' +
+      '<h3 style="margin-top:4px">Как учить: техники по силе доказательств</h3><div class="mlist">' +
+      DATA.methods.map(function (m) {
+        return '<div class="mitem"><span>' + esc(m.name) + '<br><span class="small muted">' + esc(m.note) + '</span></span><span class="tag ' + mlevel[m.level][1] + '">' + mlevel[m.level][0] + '</span></div>';
+      }).join('') + '</div>' +
+      '<details class="basissrc" style="margin-top:10px"><summary>Стоит ли изучать: формула приоритета</summary><div style="margin-top:8px">' +
+      '<p class="small">Приоритет ≈ <code>P × I × D / H</code>: P — вероятность применить в 90 дней (0–3), I — сила выигрыша (1–5), D — срок жизни знания (1–3: метод 3, инструмент 1), H — часы на изучение.</p>' +
       '<div class="prio">' +
       '<label>P (0–3)<select id="pr_p"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label>' +
       '<label>I (1–5)<select id="pr_i"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>' +
@@ -2657,28 +2797,9 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       '<p class="note">Пороги: ≥3 — делать сейчас · 1.2–3 — очередь (≤3 позиций) · меньше 1.2 — отпустить.</p>' +
       '<p class="small">Правила: <b>1 вопрос → 1 артефакт за 30 дней</b> · два трека: «навсегда» (вероятность, статистика, причинность, письмо) и «по требованию» (тул, API) · WIP: ≤3 вопроса.</p>' +
       '</div></details>' +
-
-      '<details class="acc"><summary>Флаги источника и три прохода по статье</summary><div class="accbody">' +
-      '<p class="small">Роли источников — во вкладке «Источники». Здесь — как проверить сам источник.</p>' +
-      '<p class="small" style="margin-top:8px">Правило 1/5 — минимум 20% внимания скептикам. Правило пяти — на один вопрос 4–6 источников по ролям. Снежный ком (Wohlin, 2014): 3–5 ключевых работ → ссылки назад и цитирующие вперёд.</p>' +
-      '<div class="grid c2" style="margin-top:10px">' +
-      '<div class="card" style="box-shadow:none"><b class="good">Зелёные флаги</b><ul class="ulist small">' + DATA.flags.green.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
-      '<div class="card" style="box-shadow:none"><b class="bad">Красные флаги</b><ul class="ulist small">' + DATA.flags.red.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
-      '</div>' +
-      '<p class="small" style="margin-top:8px"><b>Инспекционное чтение (Adler):</b> оглавление → введение → заключение → графики → первая страница ключевых глав. 15 минут — и решаете.</p>' +
-      '<h3>Три прохода по статье (Keshav, 2007)</h3><ol class="ulist">' +
-      DATA.passes.map(function (p) { return '<li><b>' + p.n + ' (' + p.t + '):</b> ' + esc(p.d) + '</li>'; }).join('') + '</ol>' +
-      '</div></details>' +
-
-      '<details class="acc"><summary>Протокол чтения источника (7 шагов)</summary><div class="accbody"><ol class="ulist">' +
-      DATA.readingSteps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div></details>' +
-
-      '<details class="acc"><summary>Как учить: техники по силе доказательств</summary><div class="accbody"><div class="mlist">' +
-      DATA.methods.map(function (m) {
-        return '<div class="mitem"><span>' + esc(m.name) + '<br><span class="small muted">' + esc(m.note) + '</span></span><span class="tag ' + mlevel[m.level][1] + '">' + mlevel[m.level][0] + '</span></div>';
-      }).join('') + '</div></div></details>' +
-
-      '</ul></div></details>';
+      '<details class="basissrc" style="margin-top:10px"><summary>Шесть функций наблюдения</summary><div class="grid c2" style="margin-top:8px">' +
+      DATA.functions.map(function (f) { return '<div class="card" style="box-shadow:none"><b>' + esc(f.name) + '</b><p class="small muted" style="margin:4px 0 0">' + esc(f.desc) + '</p></div>'; }).join('') +
+      '</div></details></div>';
   }
 
   var HYPO_STEPS = [
@@ -2879,7 +3000,7 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
     state.notes = []; state.sources = {}; state.extraSources = []; state.sourceReview = ''; state.feedHidden = {};
     state.hypo = { way: '', a: {}, d: {} }; state.earnSkill = 'all'; state.earnKind = 'all'; state.earnSpeed = 'all'; state.earnCat = 'all';
     state.digest = []; state.fnFocus = ''; state.reviews = []; state.wiz = null; state.wizStep = 0; state.wizDeep = false; state.wizActive = false; state.demo = false; state.subs = {}; state.tab = 'today'; state.onboardDone = false;
-    state.tplSourcesHidden = false; state.pick = '';
+    state.tplSourcesHidden = false; state.pick = ''; state.path = null;
   }
 
   function sanitizeImport(d) {
@@ -3104,6 +3225,24 @@ a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
       state.pick = state.pick === id ? '' : id;
       save(); render(true);
     },
+    pathGo: function (n) { var p = pathState(); p.step = Math.max(1, Math.min(5, +n || 1)); save(); render(true); },
+    pathQ: function (v) { var p = pathState(); p.q = String(v || ''); save(); },
+    pathQFromDec: function () {
+      var d = (state.decisions || []).filter(function (x) { return x.status === 'open' && x.question; })[0];
+      if (d) { pathState().q = d.question; save(); render(true); }
+    },
+    pathRoleIdx: function (i) { var r = DATA.roles[+i]; if (!r) return; var p = pathState(); p.role = r.role; save(); render(true); },
+    pathChk: function (id) { var p = pathState(); p.checks[id] = !p.checks[id]; save(); render(true); },
+    pathAction: function (a) { var p = pathState(); p.action = a; save(); render(true); },
+    pathRead: function (id) { var p = pathState(); p.read[id] = !p.read[id]; save(); render(true); },
+    pathConcl: function (v) { var p = pathState(); p.concl = String(v || ''); p.saved = false; save(); },
+    pathSave: function () {
+      var p = pathState(); var tx = (p.concl || '').trim(); if (!tx) return;
+      state.notes = state.notes || [];
+      state.notes.unshift({ id: 'n' + Date.now(), text: 'Вывод: ' + tx, dId: '', ts: Date.now(), done: false });
+      p.saved = true; p.concl = ''; save(); render(true);
+    },
+    pathReset: function () { state.path = { step: 1, q: '', role: '', checks: {}, action: '', read: {}, concl: '', saved: false }; save(); render(true); },
     testToDecision: function () {
       if (!hasAnswers()) return;
       var res = computeProfile(state.answers);
