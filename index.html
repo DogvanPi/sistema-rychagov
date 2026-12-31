@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#0e7a65">
+<meta name="theme-color" content="#f2eee3">
 <title>Система рычагов — личная система решений</title>
 <meta name="description" content="Меньше читать. Точнее решать. Учиться на результатах: фундамент из рычагов, решения и вопросы, разведка источников и сверка прогнозов. Локально, без регистрации.">
 <link rel="canonical" href="https://dogvanpi.github.io/sistema-rychagov/">
@@ -433,6 +433,185 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .chg + .chg { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 14px; }
 .chg h3 { margin: 2px 0 8px; }
 .chg .ulist { margin: 0; }
+
+
+/* ============================================================
+   ЭТАП 1 · Визуальный фундамент «Полевой журнал»
+   Токены, типографика, шапка, кнопки, поля, карточки, модалки,
+   тёмная тема. Контент и логика не меняются.
+   ============================================================ */
+:root{
+  --bg:#f2eee3; --panel:#f8f5ec; --panel2:#e9e3d5; --ink:#191813; --muted:#6b6457; --line:rgba(25,24,19,.18);
+  --accent:#b83a20; --accent2:#962c17; --accentbg:#f3ddd4; --red:#b83a20;
+  --dot:rgba(25,24,19,.035);
+  --s:#8a5a12; --sbg:#f1e4cc; --a:#41546b; --abg:#e7ebee; --b:#8f1d2c; --bbg:#f2dadc;
+  --ok:#1f5f49; --okbg:#e1efe8; --warn:#7a5312; --warnbg:#f3e6cd; --no:#a33a22;
+  --radius:3px; --shadow:none;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono","SFMono-Regular",Consolas,monospace;
+}
+html[data-theme="dark"]{
+  --bg:#121416; --panel:#181b1d; --panel2:#202326; --ink:#ede7da; --muted:#a8a091; --line:rgba(237,231,218,.16);
+  --accent:#e56a4e; --accent2:#f08b72; --accentbg:#321b15; --red:#b83a20;
+  --dot:rgba(237,231,218,.035);
+  --s:#e2b465; --sbg:#322814; --a:#a9b9c9; --abg:#202832; --b:#ef8e86; --bbg:#3a1d1c;
+  --ok:#7cc9a8; --okbg:#153126; --warn:#e4b55c; --warnbg:#332a16; --no:#ef9a82;
+  --shadow:none;
+}
+body{
+  background:radial-gradient(var(--dot) .7px, transparent .8px) 0 0/9px 9px, var(--bg);
+  color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.55;
+}
+h1,h2,h3,.sectitle,.vtitle,.pathcard h2{font-family:var(--serif);font-weight:700;letter-spacing:-.02em}
+h1{font-size:clamp(34px,4.8vw,52px);line-height:1.03;letter-spacing:-.035em}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.08;letter-spacing:-.025em}
+h3{font-size:20px;line-height:1.15}
+.todayhero h1{font-size:clamp(36px,4.8vw,58px);line-height:1.02;letter-spacing:-.035em}
+.sectitle{font-size:clamp(32px,4vw,44px);line-height:1.02;letter-spacing:-.03em;margin:2px 0 6px}
+.sechead{margin:2px 0 14px}
+.seclead{font-size:14px;max-width:660px}
+.lead{font-size:16.5px;line-height:1.55;max-width:740px}
+.vtitle{font-size:19px;line-height:1.25}
+.kicker{font:10.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.tlab{font:10px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.small{font-size:13px}
+.muted{color:var(--muted)}
+
+/* Шапка */
+.top{background:color-mix(in srgb,var(--bg) 92%,transparent);border-bottom:1px solid var(--line);opacity:1;backdrop-filter:blur(8px)}
+.topin{max-width:1180px;margin:0 auto;padding:14px 28px;gap:28px;flex-wrap:nowrap}
+.brand{gap:11px}
+.logo{width:32px;height:32px;border-radius:2px;background:var(--ink);color:var(--bg);font:700 15px/1 var(--serif);letter-spacing:-.04em;display:grid;place-items:center}
+html[data-theme="dark"] .logo{background:var(--ink);color:var(--bg)}
+.brandtxt b{font:700 19px/1.05 var(--serif);letter-spacing:-.02em}
+.brandtxt small{font:9.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.tabs{gap:22px;align-items:center;padding:0;flex:1;flex-wrap:nowrap}
+.tab{border:0;background:none;color:var(--muted);font:14px/1.2 var(--sans);padding:4px 0;border-radius:0;cursor:pointer;position:relative;white-space:nowrap}
+.tab:hover{background:none;color:var(--ink)}
+.tab.on{background:none;color:var(--ink);font-weight:650}
+.tab.on:after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:2px;background:var(--accent)}
+.iconbtn{border:0;background:transparent;color:var(--muted);width:36px;height:36px;border-radius:2px;cursor:pointer;font-size:16px;flex:none;line-height:1}
+.iconbtn:hover{border:0;background:transparent;color:var(--ink)}
+.wrap{max-width:1180px;margin:0 auto;padding:30px 28px 64px}
+.foot{border-top:1px solid var(--line);margin-top:32px}
+.footin{max-width:1180px;margin:0 auto;padding:20px 28px;font-size:12px;color:var(--muted)}
+
+/* Кнопки */
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:3px;font:600 13.5px/1.1 var(--sans);padding:11px 17px;min-height:40px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;box-shadow:none;transition:background .15s,color .15s,border-color .15s}
+.btn:hover{background:color-mix(in srgb,var(--ink) 86%,var(--bg));border-color:var(--ink);color:var(--bg)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff8ef}
+.btn.primary:hover{background:var(--accent2);border-color:var(--accent2);color:#fff8ef}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn.ghost:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);border-color:var(--ink);color:var(--ink)}
+.btn.sm{font-size:12px;padding:8px 11px;min-height:34px;border-radius:2px}
+html[data-theme="dark"] .btn{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+html[data-theme="dark"] .btn:hover{background:color-mix(in srgb,var(--ink) 86%,var(--bg));color:var(--bg)}
+html[data-theme="dark"] .btn.primary{background:var(--red);border-color:var(--red);color:#fff8ef}
+html[data-theme="dark"] .btn.primary:hover{background:var(--accent2);border-color:var(--accent2);color:#fff8ef}
+html[data-theme="dark"] .btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+html[data-theme="dark"] .btn.ghost:hover{background:rgba(237,231,218,.08);color:var(--ink)}
+.linkbtn{border:0;background:none;color:var(--accent);cursor:pointer;font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:2px;padding:0}
+.linkbtn:hover{color:var(--accent2)}
+a.linkbtn{text-decoration:none;border-bottom:1px dotted var(--accent)}
+a.linkbtn:hover{border-bottom-style:solid}
+
+/* Подвкладки, сегменты, чипсы */
+.subtabs{display:flex;gap:20px;flex-wrap:wrap;padding:0;margin:4px 0 18px;border-bottom:1px solid var(--line)}
+.subtab{border:0;background:none;color:var(--muted);font:inherit;font-size:13.5px;padding:8px 0 10px;min-height:44px;display:inline-flex;align-items:center;border-radius:0;cursor:pointer;white-space:nowrap;flex:none;position:relative}
+.subtab:hover{border:0;color:var(--ink)}
+.subtab.on{background:none;color:var(--ink);border:0;font-weight:650}
+.subtab.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.segbtn{border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:12.5px;padding:7px 11px;border-radius:2px;cursor:pointer}
+.segbtn:hover{border-color:var(--ink);color:var(--ink)}
+.segbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pchip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:2px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.pchip.on{border-color:var(--accent);background:var(--accentbg);color:var(--ink);font-weight:600}
+.pchip.done{color:var(--ink)}
+
+/* Карточки, листы, аккордеоны */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:none}
+.hero{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:2px;padding:38px 36px 30px;box-shadow:none}
+.tsteps{gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:24px}
+.tsteps>div{background:none;border-radius:0;padding:14px 18px 14px 0;border-right:1px solid var(--line)}
+.tsteps>div:last-child{border-right:0}
+.tsteps b{font:600 13px/1.25 var(--sans)}
+.tsteps span{font-size:12px;color:var(--muted)}
+details.acc{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin:12px 0;padding:0 18px;box-shadow:none}
+details.acc>summary{cursor:pointer;padding:15px 0;font:600 15px/1.3 var(--sans);letter-spacing:0;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+details.acc>summary::after{content:"+";color:var(--accent);font-weight:400;font-size:18px}
+details.acc[open]>summary::after{content:"–"}
+.accbody{padding:0 0 17px;font-size:14.5px}
+.contour,.pickcard,.lcard,.wopt,.tri,.fc,.brier,.prio input,.prio select,.src-sc,.prompt,.qhelp,.nextstep,.howto,.card.rulecard,.card.tcard{box-shadow:none}
+.contour,.pickcard,.lcard,.tri,.fc{border-radius:3px}
+.tag{display:inline-block;font:10px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;border-radius:2px;padding:4px 7px;background:var(--accentbg);color:var(--accent2);font-weight:600}
+.badge{border-radius:2px}
+.quote{border-left:3px solid var(--accent);padding:2px 0 2px 14px;margin:12px 0;color:var(--muted);font:italic 16px/1.45 var(--serif)}
+.tab:focus-visible,.subtab:focus-visible,.segbtn:focus-visible,.pchip:focus-visible,.btn:focus-visible,.linkbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Поля и формы */
+.fld{gap:5px}
+.fld>label{font:10px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.fld>label .muted{letter-spacing:0}
+.dcform input,.fcform input,.fcform select,.search,.wint,#nt_text,#nt_dec,#src_kind,#src_name,.prio input,.prio select,.hinput{font:15px/1.3 var(--sans);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:2px;padding:11px 12px;box-shadow:none}
+.dcform input:focus,.fcform input:focus,.fcform select:focus,.search:focus,.wint:focus,#nt_text:focus,#nt_dec:focus,#src_kind:focus,#src_name:focus,.hinput:focus{border-color:var(--ink);outline:2px solid var(--accent);outline-offset:1px}
+.search{max-width:430px;margin-bottom:16px}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.75}
+.ferr{color:var(--no);font-size:12px;line-height:1.35}
+.btn[disabled]{opacity:.45;cursor:default}
+
+/* Модалки */
+.modal{background:rgba(25,24,19,.55);padding:18px}
+.modalbox{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:2px;max-width:680px;padding:28px 30px;box-shadow:0 24px 70px rgba(0,0,0,.32)}
+.modalbox h2{font-size:30px;line-height:1.06;letter-spacing:-.025em;margin:3px 0 8px}
+.modalbox h3{font-size:21px;line-height:1.15;margin:14px 0 6px}
+.mx{float:right;border:1px solid var(--line);background:transparent;color:var(--ink);width:36px;height:36px;border-radius:2px;cursor:pointer;font-size:15px;line-height:1}
+.mx:hover{border-color:var(--ink)}
+.obwhere,.minstep,.warnbox,.nextstep{border-radius:3px}
+.obdot{border-radius:0;height:3px}
+.obdots{gap:5px}
+
+/* Прочие поверхности */
+.brier{border-radius:3px}
+table.tbl th{font:10px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+table.tbl th,table.tbl td{padding:9px 10px;border-bottom:1px solid var(--line)}
+
+/* Мобильная навигация */
+.bnav{background:var(--panel);border-top:1px solid var(--line)}
+.bnavbtn{border-radius:0;font-size:11px;letter-spacing:.02em;color:var(--muted);background:transparent;min-height:50px}
+.bnavbtn.on{background:transparent;color:var(--ink);font-weight:700;box-shadow:inset 0 2px 0 var(--accent)}
+
+@media(max-width:900px){
+  .topin{flex-wrap:wrap;gap:8px 12px;padding:12px 18px}
+  .tabs{flex:1 1 100%;order:3;gap:18px;justify-content:flex-start;flex-wrap:wrap;padding-bottom:2px}
+  .brandtxt small{display:none}
+  .wrap{padding:22px 18px 64px}
+  .footin{padding:18px}
+  .hero{padding:28px 22px 24px}
+  .sectitle{font-size:clamp(30px,7vw,40px)}
+  .todayhero h1{font-size:clamp(32px,8vw,48px)}
+  .tsteps{grid-template-columns:1fr}
+  .tsteps>div{border-right:0;border-bottom:1px solid var(--line);padding:12px 0}
+  .tsteps>div:last-child{border-bottom:0}
+}
+@media(max-width:760px){
+  .topin{padding:12px 16px}
+  .brand{margin-right:auto}
+  .wrap{padding:20px 16px 70px}
+  .hero{padding:24px 18px 22px}
+  .btn,.btn.sm{min-height:44px}
+  .subtab,.segbtn,.pchip{min-height:44px}
+  .iconbtn,.mx{width:44px;height:44px}
+  .linkbtn{display:inline-flex;align-items:center;min-height:44px;padding:6px 3px}
+  .modalbox{padding:22px 18px}
+  .modalbox h2{font-size:26px}
+  .card{padding:16px}
+  .tsteps{gap:0}
+}
+
+/* Этап 1: кнопка в формах не растягивается на всю ширину */
+.dcform .fld .btn, .fcform .fld .btn { align-self: flex-start; justify-self: start; width: auto; }
 </style>
 </head>
 <body>
@@ -440,8 +619,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 <header class="top">
   <div class="topin">
     <div class="brand" onclick="APP.go('today')" title="На главную">
-      <span class="logo">◎</span>
-      <div class="brandtxt"><b>Система рычагов</b><small>личная система решений</small></div>
+      <span class="logo" aria-hidden="true">СР</span>
+      <div class="brandtxt"><b>Система рычагов</b><small>полевой журнал решений</small></div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Разделы"></nav>
     <button class="iconbtn" id="aboutBtn" onclick="APP.openAbout()" title="О проекте" aria-label="О проекте">?</button>
