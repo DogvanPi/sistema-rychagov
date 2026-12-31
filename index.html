@@ -722,6 +722,105 @@ table.tbl th,table.tbl td{padding:9px 10px;border-bottom:1px solid var(--line)}
   .bet-ticket .ticket-foot{gap:12px}
   .bet-ticket .ticket-facts{gap:18px}
 }
+
+
+/* ============================================================
+   ЭТАП 3 · Поиск, справочник, дайджест, фундамент, сверка
+   ============================================================ */
+/* Рычаги — индекс-строки вместо карточек */
+.lgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;border-top:1px solid var(--line);margin-top:4px}
+.lgrid .lcard{display:flex;flex-direction:column;gap:4px;align-items:stretch;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:15px 0 14px;box-shadow:none;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.lgrid .lcard:hover{transform:none;background:color-mix(in srgb,var(--ink) 3%,transparent);border-color:var(--line);padding-left:8px;padding-right:8px}
+.lgrid .lcard .lc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:2px}
+.lgrid .lcard .lc-name{font:700 20px/1.15 var(--serif);letter-spacing:-.015em;color:var(--ink)}
+.lgrid .lcard .lc-contour{font:10px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lgrid .lcard .lc-id{font:11px/1.2 var(--mono);color:var(--muted);font-weight:400}
+.lgrid .lcard .lc-one{font-size:13px;line-height:1.45;color:var(--muted)}
+.lgrid .lcard.anti{background:transparent;border-bottom:1px solid var(--line);border-left:3px solid var(--b);border-radius:0;padding-left:12px}
+.lgrid .lcard.anti:hover{background:transparent}
+.lgrid .lcard.anti b{font:700 18px/1.2 var(--serif);color:var(--b)}
+.lgrid .lcard.anti span{font-size:13px;line-height:1.45;color:var(--muted)}
+.badge.S{background:var(--sbg);color:var(--s)}
+
+/* Справочник: вкладки-подчёркивания, правила сеткой */
+.ref-tabs{display:flex;gap:20px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 18px;padding:0}
+.ref-tabs .segbtn{border:0;border-radius:0;background:none;padding:8px 0 10px;min-height:44px;color:var(--muted);font:inherit;font-size:13.5px;cursor:pointer;position:relative}
+.ref-tabs .segbtn:hover{color:var(--ink);border:0}
+.ref-tabs .segbtn.on{background:none;color:var(--ink);border:0;font-weight:650}
+.ref-tabs .segbtn.on:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent)}
+.rules-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin-bottom:18px}
+.rules-grid .rulecard{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0 12px;box-shadow:none;margin:0}
+.rules-grid .rulecard b{display:block;font:700 20px/1.15 var(--serif);letter-spacing:-.015em;margin:2px 0 6px}
+.rules-grid .rulecard p{font-size:13.5px;line-height:1.5}
+.ref-tabs + p, .ref-tabs ~ p:first-of-type{max-width:700px}
+
+/* Дайджест: основная колонка + боковая панель */
+.digest-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.85fr);gap:40px;align-items:start;margin-bottom:28px}
+.digest-main{min-width:0}
+.digest-main h3{font:700 25px/1.1 var(--serif);letter-spacing:-.02em;margin:0 0 8px}
+.digest-side{min-width:0}
+.digest-side details.acc{margin-top:0;margin-bottom:12px}
+.digest-item{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:18px 0 15px;box-shadow:none;margin:0}
+.digest-item:last-child{border-bottom:1px solid var(--line)}
+.digest-item .dc-head b{font:700 20px/1.2 var(--serif);letter-spacing:-.01em}
+.digest-item .dc-fields{display:grid;grid-template-columns:120px 1fr;gap:7px 14px;margin:10px 0 6px;padding:0;border:0;font-size:13.5px}
+.digest-item .dc-fields dt{font:10px/1.35 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.digest-item .dc-fields dd{margin:0}
+.feed-h{font:700 26px/1.1 var(--serif);letter-spacing:-.02em;margin:28px 0 8px}
+.feed-card{padding:0 18px!important}
+.feed-it{padding:15px 0}
+.feed-src{font:600 15px/1.3 var(--sans)}
+.feed-txt{font-size:13.5px;line-height:1.5}
+.feed-acts{gap:14px}
+
+/* Сверка: сроки как строки-действия */
+.due-guide{margin-top:2px}
+.due-list{display:flex;flex-direction:column;gap:24px;margin-top:6px}
+.due-group h3{font:700 23px/1.1 var(--serif);letter-spacing:-.02em;margin:0 0 6px}
+.due-item{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:18px;align-items:start;padding:15px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:-1px}
+.due-k{display:flex;flex-direction:column;gap:7px;align-items:flex-start}
+.due-date{font:10.5px/1.2 var(--mono);letter-spacing:.04em;color:var(--muted)}
+.due-body b{display:block;font:700 19px/1.2 var(--serif);letter-spacing:-.01em;margin-bottom:4px}
+.due-body p{margin:0}
+.due-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.fc{border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;padding:14px 0;margin:0 0 -1px;background:transparent;align-items:flex-start}
+.fc.win{border-left:3px solid var(--ok);padding-left:12px}
+.fc.fail{border-left:3px solid var(--line);padding-left:12px}
+.fc .fctitle{font:700 18px/1.2 var(--serif);letter-spacing:-.01em}
+.fc .fcmeta{font-size:12px;line-height:1.5;color:var(--muted)}
+
+/* Таблицы и каталоги */
+table.tbl{border-top:1px solid var(--line)}
+table.tbl th{background:transparent;padding:10px 10px 8px}
+table.tbl td{font-size:13.5px;line-height:1.45;padding:10px}
+table.tbl tr:hover td{background:color-mix(in srgb,var(--ink) 2.5%,transparent)}
+.tblwrap{-webkit-overflow-scrolling:touch}
+.srcgrp{font:10px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 4px}
+.wopt{border-radius:3px;background:var(--panel)}
+.wopt.on{border-color:var(--accent);background:var(--accentbg);color:var(--ink);font-weight:600}
+.wopt.on .wopt-sub{color:var(--muted);opacity:1}
+.wopt.on .wbox{background:var(--accent);border-color:var(--accent);color:#fff8ef}
+.pickcard{border-radius:3px}
+.selfrow{padding:9px 0}
+.qnum{font-family:var(--mono);border-radius:2px;background:transparent;border:1px solid var(--line)}
+
+@media(max-width:900px){
+  .digest-grid{grid-template-columns:1fr;gap:24px}
+  .rules-grid{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .subtabs,.ref-tabs{flex-wrap:nowrap;overflow-x:auto;gap:18px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .subtabs::-webkit-scrollbar,.ref-tabs::-webkit-scrollbar{display:none}
+  .lgrid{grid-template-columns:1fr;gap:0}
+  .digest-main h3{font-size:23px}
+  .feed-h{font-size:24px}
+  .due-item{grid-template-columns:1fr;gap:10px}
+  .due-k{flex-direction:row;align-items:center}
+  .due-acts{justify-content:flex-start}
+  .digest-item .dc-fields{grid-template-columns:1fr;gap:3px 0}
+  .digest-item .dc-fields dt{margin-top:8px}
+  .rules-grid .rulecard b{font-size:19px}
+}
 </style>
 </head>
 <body>
@@ -1739,6 +1838,17 @@ table.tbl th,table.tbl td{padding:9px 10px;border-bottom:1px solid var(--line)}
 
 
 DATA.changelog = [
+  {
+    date: '31 декабря 2026',
+    title: 'Порядок в поиске, справочнике и сверке',
+    items: [
+      '«Рычаги» стали индексом-строками: без рамок-карточек, с серифными названиями и коротким описанием — легче просматривать.',
+      '«Справочник» получил вкладки-подчёркивания; 4 правила старта собраны в сетку, а роли источников по умолчанию свёрнуты.',
+      '«Дайджест» разделён на две колонки: разобранные пункты слева, добавление и формат справа; у ленты один заголовок.',
+      '«Что пора сверить»: подсказка «Что и зачем сверять» свёрнута, а сроки стали строками с датой, сутью и кнопками действия.',
+      'Таблицы и каталоги стали воздушнее; на телефоне подвкладки листаются в одну строку.'
+    ]
+  },
   {
     date: '31 декабря 2026',
     title: 'Брифинг на «Сегодня» и лист решения',
@@ -3089,10 +3199,10 @@ DATA.changelog = [
         '<button class="linkbtn" onclick="APP.feedToNote(\'' + it.id + '\')">→ в копилку</button>' +
         '<button class="linkbtn" onclick="APP.feedHide(\'' + it.id + '\')">скрыть</button></div></div>';
     }).join('');
-    return '<h3 style="margin-top:10px">Лента дайджестов <span class="muted small">обновлён ' + esc(F.generated || '') + '</span></h3>' +
+    return '<h3 class="feed-h">Лента из дайджестов <span class="muted small">обновлён ' + esc(F.generated || '') + '</span></h3>' +
       '<p class="sub">Это пример потока — его можно не подключать и работать с дайджестом вручную. Показываем по ' + limit + ' пунктов; сортируйте сразу: «в копилку» — подумать, «скрыть» — пропустить.</p>' +
       '<div class="seg">' + seg + '</div>' +
-      '<div class="card" style="padding-top:4px;padding-bottom:4px">' + list + '</div>' +
+      '<div class="card feed-card">' + list + '</div>' +
       (shown.length > limit ? '<div class="row"><button class="btn sm ghost" id="feedMoreBtn" onclick="APP.feedExpand()">' + (expanded ? 'Свернуть ленту' : 'Показать ещё ' + (shown.length - limit)) + '</button></div>' : '');
   }
 
@@ -3132,10 +3242,8 @@ DATA.changelog = [
       (DATA.digestFormat || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div></details>';
     var fb = feedBlock();
     return '<p class="sub">Дайджест — это не чтение, а сортировка. На один выпуск — 5–8 пунктов, у каждого — первоисточник, суть, «что это меняет», контр-аргумент и вердикт «глубоко / пропустить».</p>' +
-      fmt +
-      '<h3>Мои разобранные пункты</h3>' + digestListHtml() +
-      form +
-      '<h3 style="margin-top:16px">Лента из дайджестов</h3>' +
+      '<div class="digest-grid"><div class="digest-main"><h3>Мои разобранные пункты</h3>' + digestListHtml() + '</div>' +
+      '<aside class="digest-side">' + form + fmt + '</aside></div>' +
       (fb || '<div class="card"><p class="muted" style="margin:0">Лента пока пуста: она собирается из дайджестов. Свои находки добавляйте в форму выше или в копилку.</p></div>');
   }
 
@@ -3220,7 +3328,7 @@ DATA.changelog = [
         ? 'Стартовый набор скрыт — в списке только ваши источники.'
         : 'В списке — стартовый набор-пример (' + (DATA.sources || []).filter(function (x) { return x.kind === 'YouTube'; }).length + ' YouTube + ' + (DATA.sources || []).filter(function (x) { return x.kind !== 'YouTube'; }).length + ' Telegram). Оценивайте как есть или очистите и добавьте свои.') +
       ' <button class="linkbtn" onclick="APP.toggleTemplateSources()">' + (state.tplSourcesHidden ? 'Вернуть шаблон' : 'Скрыть шаблон') + '</button></p>' +
-      '<details class="acc" open><summary>Роли источников: 4–6 под один вопрос</summary><div class="accbody">' +
+      '<details class="acc"><summary>Роли источников: 4–6 под один вопрос</summary><div class="accbody">' +
       '<p class="small">Под каждый вопрос — 4–6 источников по ролям, всего не больше 20 (ядро 5–7). Не меньше 1/5 внимания — скептикам и несогласным. Новый источник появляется — старый уходит.</p>' +
       '<div class="tblwrap"><table class="tbl"><tr><th>Роль</th><th>Зачем</th><th>Пример</th></tr>' +
       rolesAll().map(function (r) { return '<tr><td><b>' + esc(r.role) + '</b></td><td>' + esc(r.why) + '</td><td>' + esc(r.ex) + '</td></tr>'; }).join('') +
@@ -3459,13 +3567,13 @@ DATA.changelog = [
     var dueDec = decisionsDue();
     var upcoming = (state.forecasts || []).filter(function (f) { return (f.done === null || f.done === undefined) && f.date && f.date > today; }).sort(function (a, b) { return (a.date || '') < (b.date || '') ? -1 : 1; });
     var html = '<p class="sub">Здесь только то, у чего наступил срок: прогнозы и решения. Если сроков нет — сверять нечего.</p>' +
-      '<div class="card" style="margin-bottom:12px"><div class="tlab">Что и зачем сверять</div>' +
+      '<details class="acc due-guide"><summary>Что и зачем сверять</summary><div class="accbody">' +
       '<ul class="ulist small" style="margin:4px 0 8px">' +
       '<li><b>Прогноз</b> — ожидание исхода вашего решения или шага, с вероятностью и датой. Напр. «Клиент оплатит пилот до 1 февраля — 60%». Когда дата пришла, отметьте: <b>сбылось</b> или <b>не сбылось</b>.</li>' +
       '<li><b>Решение</b> — это выбор. У него есть срок проверки и результат к сроку. Когда срок пришёл, запишите, <b>что получилось на самом деле</b>, и завершите решение.</li>' +
       '</ul>' +
       '<p class="small muted" style="margin:0 0 4px"><b>Зачем:</b> вы видите, где ваши ожидания расходятся с фактами, и в следующий раз оцениваете точнее. Точность вероятностей (Brier) в «Калибровке» показывает, насколько точны ваши «60%».</p>' +
-      '<p class="small muted" style="margin:0"><b>Что не сверяем:</b> новости, прочитанные статьи и «сколько всего узнал» — это не проверяется; смотрите только свои сроки.</p></div>';
+      '<p class="small muted" style="margin:0"><b>Что не сверяем:</b> новости, прочитанные статьи и «сколько всего узнал» — это не проверяется; смотрите только свои сроки.</p></div></details>';
     if (!dueFc.length && !dueDec.length) {
       html += '<div class="card goalcard" style="margin-bottom:12px"><div class="tlab">Что пора сверить</div>' +
         '<p class="vtitle"><b>Сейчас сверять нечего</b></p>' +
@@ -3474,23 +3582,26 @@ DATA.changelog = [
         '<button class="btn sm ghost" onclick="APP.openSub(\'check\',\'review\')">Итоги</button></div></div>';
       return html;
     }
+    html += '<div class="due-list">';
     if (dueFc.length) {
-      html += '<h3 style="margin-top:4px">Прогнозы: срок пришёл</h3>' + dueFc.map(function (f) {
-        return '<div class="fc" style="margin-bottom:8px"><div><div class="fctitle">' + esc(f.title) + '</div>' +
-          '<div class="fcmeta">вероятность ' + f.p + '% · проверить до ' + esc(f.date || '—') + (f.dId && decTitle(f.dId) ? ' · решение: «' + esc(decTitle(f.dId)) + '»' : '') + '</div></div>' +
-          '<div class="fcacts"><button class="btn sm" onclick="APP.resolveFc(' + f.id + ',1)">сбылось</button>' +
+      html += '<div class="due-group"><h3>Прогнозы: срок пришёл</h3>' + dueFc.map(function (f) {
+        return '<div class="due-item"><div class="due-k"><span class="tag warn">Прогноз</span><span class="due-date">' + esc(prettyDateRu(f.date)) + '</span></div>' +
+          '<div class="due-body"><b>' + esc(f.title) + '</b>' +
+          '<p class="small muted">вероятность ' + f.p + '% · проверить до ' + esc(f.date || '—') + (f.dId && decTitle(f.dId) ? ' · решение: «' + esc(decTitle(f.dId)) + '»' : '') + '</p></div>' +
+          '<div class="due-acts"><button class="btn sm primary" onclick="APP.resolveFc(' + f.id + ',1)">сбылось</button>' +
           '<button class="btn sm ghost" onclick="APP.resolveFc(' + f.id + ',0)">не сбылось</button></div></div>';
-      }).join('');
+      }).join('') + '</div>';
     }
     if (dueDec.length) {
-      html += '<h3>Решения: срок проверки</h3>' + dueDec.map(function (d) {
-        return '<div class="card" style="margin-bottom:8px"><b>' + esc(d.title) + '</b>' +
-          '<p class="small muted" style="margin:4px 0 8px">Вопрос: ' + esc(d.question || '—') + ' · Результат: ' + esc(d.artifact || '—') + ' · Срок: ' + esc(d.due || '—') + '</p>' +
-          '<div class="row"><button class="btn sm" onclick="APP.closeDecision(\'' + esc(d.id) + '\',true)">Записать результат</button>' +
+      html += '<div class="due-group"><h3>Решения: срок проверки</h3>' + dueDec.map(function (d) {
+        return '<div class="due-item"><div class="due-k"><span class="tag warn">Решение</span><span class="due-date">' + esc(prettyDateRu(d.due)) + '</span></div>' +
+          '<div class="due-body"><b>' + esc(d.title) + '</b>' +
+          '<p class="small muted">Вопрос: ' + esc(d.question || '—') + ' · Результат: ' + esc(d.artifact || '—') + ' · Срок: ' + esc(d.due || '—') + '</p></div>' +
+          '<div class="due-acts"><button class="btn sm primary" onclick="APP.closeDecision(\'' + esc(d.id) + '\',true)">Записать результат</button>' +
           '<button class="btn sm ghost" onclick="APP.openSub(\'decision\',\'questions\')">Открыть решение</button></div></div>';
-      }).join('');
+      }).join('') + '</div>';
     }
-    html += '<div class="row" style="margin-top:10px"><button class="btn sm" onclick="APP.openSub(\'check\',\'calibration\')">Все прогнозы и Brier</button>' +
+    html += '</div><div class="row" style="margin-top:16px"><button class="btn sm" onclick="APP.openSub(\'check\',\'calibration\')">Все прогнозы и Brier</button>' +
       '<button class="btn sm ghost" onclick="APP.openSub(\'check\',\'review\')">Итоги месяца</button></div>';
     return html;
   }
@@ -3860,7 +3971,7 @@ DATA.changelog = [
         '<p style="margin:6px 0 4px">' + esc(r.text) + '</p><p class="small muted" style="margin:0">' + esc(r.step) + '</p></div>';
     }).join('');
     return '<p class="sub">Справочник правил наблюдения. Сам поиск по шагам — в <button class="linkbtn" onclick="APP.openSub(\'search\',\'rules\')">Путь поиска →</button></p>' +
-      '<h3>4 правила старта</h3>' + r4 +
+      '<h3>4 правила старта</h3><div class="rules-grid">' + r4 + '</div>' +
       '<details class="basissrc" style="margin-bottom:10px"><summary>10 правил</summary><div class="card" style="box-shadow:none"><ol class="ulist">' + (DATA.rules10 || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div></details>' +
       '<details class="basissrc" style="margin-bottom:10px"><summary>Антипаттерны</summary><div class="grid c2" style="margin-top:8px">' + (DATA.antiPatterns || []).map(function (a) {
         return '<div class="card" style="box-shadow:none"><b>' + esc(a.name) + '</b><p class="small muted" style="margin:4px 0 0">' + esc(a.fix) + '</p></div>';
@@ -4045,7 +4156,7 @@ DATA.changelog = [
     }).join('');
     var fns = { principles: viewPrinciples, reading: viewKnowledge, sources: viewSources, materials: viewMaterials };
     var fn = fns[state.refTab] || viewPrinciples;
-    return '<div class="seg" role="tablist" aria-label="Справочник" style="margin:0 0 12px">' + tabs + '</div>' + fn();
+    return '<div class="seg ref-tabs" role="tablist" aria-label="Справочник">' + tabs + '</div>' + fn();
   }
 
   var SUBVIEWS = {
