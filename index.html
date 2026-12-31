@@ -871,12 +871,6 @@ table.tbl tr:hover td{background:color-mix(in srgb,var(--ink) 2.5%,transparent)}
 .opora-verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:17px 0 10px;border-bottom:1px solid var(--line)}
 .opora-form>.fld{padding:12px 0 4px}
 .opora-editnote{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px}
-.criteria-box{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0}
-.criteria-box summary{padding:12px 0;min-height:44px;font:11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer}
-.criteria-box .accbody{padding:0 0 14px}
-.criteria-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.criteria-grid .wide{grid-column:1/-1}
-.criteria-grid select{width:100%}
 @media(max-width:820px){.opora-list{grid-template-columns:1fr}}
 @media(max-width:600px){
   .opora-top{flex-direction:column}
@@ -884,8 +878,7 @@ table.tbl tr:hover td{background:color-mix(in srgb,var(--ink) 2.5%,transparent)}
   .opora-top .btn{width:auto}
   .opora-step{grid-template-columns:26px 1fr;gap:6px}
   .opora-verdict{grid-template-columns:1fr}
-  .criteria-grid{grid-template-columns:1fr}
-  .opora-card h3{font-size:19px}
+    .opora-card h3{font-size:19px}
 }
 
 /* Первый запуск Fulcrum — «От красивого ответа к опоре» */
@@ -962,8 +955,6 @@ html[data-theme="dark"]{color-scheme:dark}
 .dcground-row b{font-weight:600}
 .dcground-row small{color:var(--muted)}
 .dcgrounds-empty{margin:8px 0 4px}
-.criteria-hint{margin:8px 0 12px;line-height:1.5}
-.criteria-hint .linkbtn{min-height:32px}
 .opora-linked{margin:8px 0 0;line-height:1.5}
 .opora-linked .mono{display:block;font:10px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
 .decision-grounds{margin:0;padding-left:18px}
@@ -1558,8 +1549,7 @@ html[data-theme="dark"]{color-scheme:dark}
       bullets: [
         'Четыре вопроса: что именно утверждается → откуда известно → что говорят данные помимо примера → что должно было бы вас переубедить.',
         'Вердикт: знаю / проверено · проверяю · гипотеза · миф; уверенность и дата пересмотра.',
-        'Миф — не контент ради контента, а след проверки: что оказалось опровергнуто.',
-        'Мои критерии выгоды: что для вас важно, красные линии, допустимый риск и горизонт.'
+        'Миф — не контент ради контента, а след проверки: что оказалось опровергнуто.'
       ],
       where: 'Где: Опора → «Мои опоры», «Вопросы» и «Проверить утверждение» (режимы «Быстро» и «Углубить»).'
     },
@@ -2049,6 +2039,14 @@ html[data-theme="dark"]{color-scheme:dark}
 DATA.changelog = [
   {
     date: '31 декабря 2026',
+    title: 'Убрали блок «Мои критерии выгоды»',
+    items: [
+      'Полностью убрали «Мои критерии выгоды» из «Опоры», формы решения и выгрузки плана.',
+      'Старые копии с этим блоком открываются без ошибок — поле просто игнорируется.'
+    ]
+  },
+  {
+    date: '31 декабря 2026',
     title: 'Быстрая запись «+ Записать» и спокойное «Сегодня»',
     items: [
       'В шапке появилась кнопка «+»: напишите мысль и сохраните её как заметку, вопрос или шаг — не выбирая тип заранее. Никаких вердиктов, процентов и дат.',
@@ -2235,7 +2233,7 @@ DATA.changelog = [
   var ANKETA_VER = 5;
   var state = {
     tab: 'overview', subs: {}, demo: false, theme: 'light', tplSourcesHidden: false, onboardDone: false, dcClosing: '', answers: null, free: '', wiz: null, wizStep: 0, wizDeep: false, wizActive: false,
-    audit: {}, abilities: {}, plan: {}, forecasts: [], decisions: [], notes: [], questions: [], dcDraftQ: '', qPromoteId: '', lastBackup: '', backupNudgeSnoozed: '', sources: {}, extraSources: [], srcFilter: 'all', sourceReview: '', feedHidden: {}, feedKind: 'all', digest: [], fnFocus: '', earnCat: 'all', earnSkill: 'all', earnKind: 'all', earnSpeed: 'all', hypo: { way: '', a: {}, d: {} }, reviews: [], lvFilter: 'all', lvSearch: '', lvShowAll: false, feedExpanded: false, refTab: 'principles', selDec: '', grounds: [], criteria: { values: [], redLines: [], risk: 'medium', horizon: 'year' }, updates: [], oporaFilter: 'all', groundEdit: '', groundMode: 'short', groundDraftClaim: '', dcGroundDraft: '', newDecMode: 'step', decFilter: 'all', stepUpgradeId: '', firstRun: null, firstRunDone: false
+    audit: {}, abilities: {}, plan: {}, forecasts: [], decisions: [], notes: [], questions: [], dcDraftQ: '', qPromoteId: '', lastBackup: '', backupNudgeSnoozed: '', sources: {}, extraSources: [], srcFilter: 'all', sourceReview: '', feedHidden: {}, feedKind: 'all', digest: [], fnFocus: '', earnCat: 'all', earnSkill: 'all', earnKind: 'all', earnSpeed: 'all', hypo: { way: '', a: {}, d: {} }, reviews: [], lvFilter: 'all', lvSearch: '', lvShowAll: false, feedExpanded: false, refTab: 'principles', selDec: '', grounds: [], updates: [], oporaFilter: 'all', groundEdit: '', groundMode: 'short', groundDraftClaim: '', dcGroundDraft: '', newDecMode: 'step', decFilter: 'all', stepUpgradeId: '', firstRun: null, firstRunDone: false
   };
   try {
     var raw = localStorage.getItem(KEY);
@@ -2274,11 +2272,7 @@ DATA.changelog = [
   if (typeof state.dcClosing !== 'string') state.dcClosing = '';
   if (!Array.isArray(state.grounds)) state.grounds = [];
   if (!Array.isArray(state.updates)) state.updates = [];
-  if (!state.criteria || typeof state.criteria !== 'object' || Array.isArray(state.criteria)) state.criteria = {};
-  if (!Array.isArray(state.criteria.values)) state.criteria.values = [];
-  if (!Array.isArray(state.criteria.redLines)) state.criteria.redLines = [];
-  if (['low', 'medium', 'high'].indexOf(state.criteria.risk) < 0) state.criteria.risk = 'medium';
-  if (['month', 'year', 'years'].indexOf(state.criteria.horizon) < 0) state.criteria.horizon = 'year';
+  if (state.criteria !== undefined) delete state.criteria;
   if (typeof state.oporaFilter !== 'string') state.oporaFilter = 'all';
   if (typeof state.groundEdit !== 'string') state.groundEdit = '';
   if (state.groundMode !== 'short' && state.groundMode !== 'full') state.groundMode = 'short';
@@ -3596,7 +3590,6 @@ DATA.changelog = [
         '<div class="fld"><label for="dc_learn">Чему нужно научиться</label><input id="dc_learn" placeholder="Что нужно понять или уметь для проверки?"></div>' +
         '<div class="fld"><label for="dc_audience">Кому это нужно</label><input id="dc_audience" placeholder="Кто получит результат / даст обратную связь?"></div>' +
         '</div></details>' +
-        criteriaHintHtml() +
         '<p class="note">Обязательны только <b>решение</b> и <b>вопрос</b>. Остальное можно дополнить позже. «Записать результат» — когда результат есть; «Отложить» — сознательно отпустить.</p></div>';
     }
     var filterFn = function (d) { return filter === 'all' ? true : (filter === 'step' ? d.kind === 'step' : d.kind !== 'step'); };
@@ -3731,13 +3724,6 @@ DATA.changelog = [
       if (d.errorCost || d.reversibility) out.push('- Цена ошибки / обратимость: ' + (labelOf(ERR_COST, d.errorCost) || '—') + ' · ' + (labelOf(REVERSIBILITY, d.reversibility) || '—'));
       out.push('');
     });
-    var cr = state.criteria || {};
-    if ((cr.values && cr.values.length) || (cr.redLines && cr.redLines.length)) {
-      out.push('## Критерии выгоды');
-      if (cr.values && cr.values.length) out.push('- Важно: ' + cr.values.join(', '));
-      if (cr.redLines && cr.redLines.length) out.push('- Красные линии: ' + cr.redLines.join(', '));
-      out.push('');
-    }
     var grs = state.grounds || [];
     if (grs.length) {
       out.push('## Опора (проверенные утверждения)');
@@ -4855,14 +4841,6 @@ DATA.changelog = [
     else state.updates.unshift(rec);
     return rec;
   }
-  function criteriaHintHtml() {
-    var c = state.criteria || {};
-    var vals = c.values || [], red = c.redLines || [];
-    if (!vals.length && !red.length) return '<p class="criteria-hint small muted">Критерии выгоды не заданы. <button class="linkbtn" onclick="APP.openSub(\'opora\',\'grounds\')">Задать в «Опере» →</button></p>';
-    return '<p class="criteria-hint small muted"><b>Ваши критерии выгоды:</b> ' + esc(vals.length ? vals.join(', ') : 'не заданы') +
-      (red.length ? ' · <b>красные линии:</b> ' + esc(red.join(', ')) : '') +
-      ' <button class="linkbtn" onclick="APP.openSub(\'opora\',\'grounds\')">Изменить</button></p>';
-  }
   function decisionGroundsHtml(d) {
     var ids = Array.isArray(d.groundIds) ? d.groundIds : [];
     var gs = ids.map(groundById).filter(Boolean);
@@ -4904,15 +4882,6 @@ DATA.changelog = [
     var chips = filters.map(function (x) {
       return '<button class="opora-fchip' + (f === x[0] ? ' on' : '') + '" onclick="APP.filterGrounds(\'' + x[0] + '\')">' + esc(x[1]) + ' <small>' + x[2] + '</small></button>';
     }).join('');
-    var c = state.criteria || {};
-    var crit = '<details class="acc criteria-box"' + (gs.length ? '' : ' open') + '><summary>Мои критерии выгоды</summary><div class="accbody">' +
-      '<p class="small muted">Что для вас «выгодно» — чтобы решения не оптимизировали абстрактную эффективность.</p>' +
-      '<div class="criteria-grid">' +
-      '<div class="fld wide"><label for="cr_values">Что мне важно <span class="muted">(через запятую)</span></label><input id="cr_values" value="' + esc((c.values || []).join(', ')) + '" placeholder="свобода, здоровье, смысл, деньги"></div>' +
-      '<div class="fld wide"><label for="cr_red">Чего я не хочу / красные линии</label><input id="cr_red" value="' + esc((c.redLines || []).join(', ')) + '" placeholder="не работать ночами, не врать клиенту"></div>' +
-      '<div class="fld"><label for="cr_risk">Риск</label><select id="cr_risk">' + groundOptions([['low', 'Низкий'], ['medium', 'Средний'], ['high', 'Высокий']], c.risk || 'medium') + '</select></div>' +
-      '<div class="fld"><label for="cr_horizon">Горизонт</label><select id="cr_horizon">' + groundOptions([['month', 'Месяц'], ['year', 'Год'], ['years', 'Годы']], c.horizon || 'year') + '</select></div>' +
-      '</div><div class="row"><button class="btn sm" onclick="APP.saveCriteria()">Сохранить критерии</button></div></div></details>';
     var body;
     if (!gs.length) {
       body = '<div class="card opora-empty"><b>Пока нет ни одной опоры.</b><p class="small muted">Начните с одного утверждения, которое сейчас важно для вашего решения. Достаточно одной строки, источника и честного статуса; данные и срок можно добавить позже.</p><div class="row"><button class="btn primary" onclick="APP.openSub(\'opora\',\'check\')">Проверить первое утверждение →</button><button class="btn ghost" onclick="APP.openSub(\'opora\',\'questions\')">Открытые вопросы →</button></div></div>';
@@ -4924,7 +4893,7 @@ DATA.changelog = [
     return '<div class="opora-top"><p class="sub">Опора — проверяемое утверждение, на которое можно ссылаться в решении. Короткая опора — это утверждение, источник и статус; полная добавляет данные, «что заставит передумать» и, если нужно, уверенность и дату пересмотра.</p>' +
       '<div class="row"><button class="btn primary" onclick="APP.openSub(\'opora\',\'check\')">Проверить утверждение →</button>' +
       '<button class="btn ghost" onclick="APP.openSub(\'opora\',\'questions\')">Вопросы →</button></div></div>' +
-      '<div class="opora-filter" role="tablist" aria-label="Фильтр опор">' + chips + '</div>' + body + crit;
+      '<div class="opora-filter" role="tablist" aria-label="Фильтр опор">' + chips + '</div>' + body;
   }
   function viewGroundCheck() {
     var editing = state.groundEdit ? groundById(state.groundEdit) : null;
@@ -5157,7 +5126,7 @@ DATA.changelog = [
     state.hypo = { way: '', a: {}, d: {} }; state.earnSkill = 'all'; state.earnKind = 'all'; state.earnSpeed = 'all'; state.earnCat = 'all';
     state.digest = []; state.fnFocus = ''; state.reviews = []; state.wiz = null; state.wizStep = 0; state.wizDeep = false; state.wizActive = false; state.demo = false; state.subs = {}; state.tab = 'today'; state.onboardDone = false;
     state.tplSourcesHidden = false; state.pick = ''; state.path = null; state.srs = []; state.srsShow = ''; state.dcClosing = ''; state.refTab = 'principles'; state.lvShowAll = false; state.feedExpanded = false; state.selDec = '';
-    state.grounds = []; state.updates = []; state.criteria = { values: [], redLines: [], risk: 'medium', horizon: 'year' }; state.oporaFilter = 'all'; state.groundEdit = ''; state.groundMode = 'short'; state.groundDraftClaim = ''; state.dcGroundDraft = ''; state.newDecMode = 'step'; state.decFilter = 'all'; state.stepUpgradeId = ''; state.firstRun = blankFirstRun(); state.firstRunDone = false;
+    state.grounds = []; state.updates = []; state.oporaFilter = 'all'; state.groundEdit = ''; state.groundMode = 'short'; state.groundDraftClaim = ''; state.dcGroundDraft = ''; state.newDecMode = 'step'; state.decFilter = 'all'; state.stepUpgradeId = ''; state.firstRun = blankFirstRun(); state.firstRunDone = false;
   }
 
   function sanitizeImport(d) {
@@ -5204,9 +5173,6 @@ DATA.changelog = [
       });
     }
     var up = list('updates'); if (up) out.updates = up.filter(function (u) { return u && typeof u === 'object'; });
-    if (d.criteria && typeof d.criteria === 'object' && !Array.isArray(d.criteria)) {
-      out.criteria = { values: Array.isArray(d.criteria.values) ? d.criteria.values.filter(function (x) { return typeof x === 'string'; }) : [], redLines: Array.isArray(d.criteria.redLines) ? d.criteria.redLines.filter(function (x) { return typeof x === 'string'; }) : [], risk: ['low', 'medium', 'high'].indexOf(d.criteria.risk) >= 0 ? d.criteria.risk : 'medium', horizon: ['month', 'year', 'years'].indexOf(d.criteria.horizon) >= 0 ? d.criteria.horizon : 'year' };
-    }
     if (typeof d.oporaFilter === 'string') out.oporaFilter = d.oporaFilter;
     if (typeof d.groundEdit === 'string') out.groundEdit = d.groundEdit;
     if (typeof d.dcGroundDraft === 'string') out.dcGroundDraft = d.dcGroundDraft;
@@ -5500,7 +5466,6 @@ DATA.changelog = [
         { id: 'g_demo1', claim: 'Сон 7–9 часов улучшает внимание и обучение', status: 'known', confidence: 80, sourceKind: 'review', source: 'Демо-пример: обзор исследований сна и когнитивных функций', baseRate: 'В исследованиях недосып стабильно ухудшает внимание и память', disconfirm: 'Если бы независимые исследования не находили связи между сном и вниманием', reviewAt: dPlus(90), evidence: 'Демо-пример для знакомства с разделом', history: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
         { id: 'g_demo2', claim: 'Соискатели готовы платить за AI-резюме', status: 'checking', confidence: 40, sourceKind: 'unknown', source: '', baseRate: 'Пока только 3 разговора — мало для вывода', disconfirm: 'Если 7 из 10 соискателей скажут, что не готовы платить', reviewAt: dPlus(30), evidence: 'Демо-пример: гипотеза проверяется за 30 дней', linkedDecisions: ['demo2'], linkedQuestions: [], history: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
       ];
-      state.criteria = { values: ['свобода', 'здоровье', 'смысл'], redLines: ['не работать ночами'], risk: 'medium', horizon: 'year' };
       state.abilities = { ai: 2, systems: 2, creative: 1, learning: 2, people: 1, clients: 1 };
       state.srs = [{ id: 's_demo1', q: 'О чём была демо-заметка?', a: 'Разбор отчёта Future of Jobs — что меняется в найме', due: dPlus(0), box: 0, src: 'note', ts: Date.now() }];
       state.srsShow = '';
@@ -5959,12 +5924,7 @@ DATA.changelog = [
       if (String(state.groundEdit) === String(id)) state.groundEdit = '';
       save(); render(true);
     },
-    saveCriteria: function () {
-      function arr(id) { var el = $(id); if (!el) return []; return el.value.split(/[,;\n]+/).map(function (x) { return x.trim(); }).filter(Boolean); }
-      var risk = $('cr_risk'), hor = $('cr_horizon');
-      state.criteria = { values: arr('cr_values'), redLines: arr('cr_red'), risk: risk && ['low', 'medium', 'high'].indexOf(risk.value) >= 0 ? risk.value : 'medium', horizon: hor && ['month', 'year', 'years'].indexOf(hor.value) >= 0 ? hor.value : 'year' };
-      save(); render(true);
-    },
+
     addNote: function () {
       var t = $('nt_text'), d = $('nt_dec'); if (!t) return;
       setFieldError('nt_text_err', 'nt_text', '');
