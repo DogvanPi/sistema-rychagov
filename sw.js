@@ -1,5 +1,5 @@
 /* Fulcrum — service worker: сеть в приоритете, кэш как запасной. */
-const CACHE = 'fulcrum-v15';
+const CACHE = 'fulcrum-v16';
 const ASSETS = ['./index.html', './feed.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
