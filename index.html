@@ -821,6 +821,15 @@ table.tbl tr:hover td{background:color-mix(in srgb,var(--ink) 2.5%,transparent)}
   .digest-item .dc-fields dt{margin-top:8px}
   .rules-grid .rulecard b{font-size:19px}
 }
+
+/* Этап 2: динамический заголовок «Сегодня» без лозунгов */
+.todayhead{padding:24px 0 20px}
+.todayhead h1{max-width:820px}
+.next p{font-size:15px;line-height:1.55;max-width:560px}
+@media(max-width:600px){
+  .todayhead{padding:18px 0 16px}
+  .todayhead h1{font-size:clamp(31px,9.4vw,42px);line-height:1.04}
+}
 </style>
 </head>
 <body>
@@ -1840,6 +1849,15 @@ table.tbl tr:hover td{background:color-mix(in srgb,var(--ink) 2.5%,transparent)}
 DATA.changelog = [
   {
     date: '31 декабря 2026',
+    title: '«Сегодня» без лозунгов',
+    items: [
+      'Заголовок на «Сегодня» теперь показывает ваш следующий шаг: «Пора сверить: 1 прогноз», «Найти источник и разобрать один пункт», «Записать первое решение» и так далее.',
+      'Убрали лозунги «Один шаг, а не десять» и «Брифинг на день» — экран говорит по делу, без назидания.',
+      'Блок «Следующий шаг» стал компактнее: описание и кнопка, без повторения заголовка.'
+    ]
+  },
+  {
+    date: '31 декабря 2026',
     title: 'План 90 дней переехал в «Итоги»',
     items: [
       'В «Решениях» больше нет второй вкладки: раздел стал одной страницей — список решений и выбранное решение.',
@@ -2346,6 +2364,21 @@ DATA.changelog = [
     var w = days[dt.getDay()];
     return w.charAt(0).toUpperCase() + w.slice(1) + ' · ' + dt.getDate() + ' ' + MONTHS_RU[dt.getMonth()] + ' ' + dt.getFullYear();
   }
+  function todayHeadParts(title) {
+    var s = String(title || '').trim().replace(/\.$/, '');
+    var i = s.indexOf(': ');
+    if (i > 0) return { big: s.slice(0, i + 1), em: s.slice(i + 2) + '.' };
+    var map = {
+      'Записать решение и вопрос': ['Записать', 'решение и вопрос.'],
+      'Сформулировать вопрос к решению': ['Сформулировать', 'вопрос к решению.'],
+      'Найти источник и разобрать один пункт': ['Найти источник', 'и разобрать один пункт.'],
+      'Записать один прогноз': ['Записать', 'один прогноз.'],
+      'Разобрать одну заметку из копилки': ['Разобрать', 'одну заметку из копилки.'],
+      'Разобрать один пункт дайджеста': ['Разобрать', 'один пункт дайджеста.']
+    };
+    if (map[s]) return { big: map[s][0], em: map[s][1] };
+    return { big: s + '.', em: '' };
+  }
   function srsState() { if (!Array.isArray(state.srs)) state.srs = []; return state.srs; }
   function srsDue() { var t = todayIso(); return srsState().filter(function (c) { return c && c.due && c.due <= t; }).sort(function (a, b) { return (a.due || '') < (b.due || '') ? -1 : ((a.due || '') > (b.due || '') ? 1 : 0); }); }
   function srsNextDue() {
@@ -2516,9 +2549,9 @@ DATA.changelog = [
         '<p class="small muted">' + esc((fv.decision && fv.decision.title) ? ('Первое решение: ' + fv.decision.title) : fv.main) + '</p>' +
         '<div class="row"><button class="btn sm" onclick="APP.openSub(\'what\',\'test\')">Открыть тест</button></div></div>';
     }
+    var hh = todayHeadParts(na.title);
     var nextBlock = '<section class="next"><div class="num">01</div>' +
       '<div class="section-label">Следующий шаг</div>' +
-      '<h2>' + esc(na.title) + '</h2>' +
       '<p>' + esc(na.text) + '</p>' +
       '<button class="btn" onclick="' + na.go + '">' + esc(na.btn) + ' <span aria-hidden="true">→</span></button></section>';
     var tiles = '<div class="summary-label"><span>Сводка</span></div><div class="tgrid">' + fcard +
@@ -2534,8 +2567,8 @@ DATA.changelog = [
       '<div class="row"><button class="btn sm" onclick="APP.openSub(\'what\',\'audit\')">Аудит рычагов</button></div></div>' +
       '</div>';
     return demoBar() +
-      '<div class="meta-line"><span>' + esc(todayRuLine()) + '</span><span>Один шаг, а не десять</span></div>' +
-      '<div class="todayhead"><h1>Сегодня у вас<br><em>один шаг.</em></h1><p class="headlead"><b>Брифинг на день.</b> Сначала — что проверить. Потом — всё остальное.</p></div>' +
+      '<div class="meta-line"><span>' + esc(todayRuLine()) + '</span></div>' +
+      '<div class="todayhead"><h1>' + esc(hh.big) + (hh.em ? '<br> <em>' + esc(hh.em) + '</em>' : '') + '</h1></div>' +
       '<div class="cols todaycols"><div class="todaymain">' + nextBlock + todayTicket() + skillWeekCard() + '</div>' + todayAside() + '</div>' +
       srsReviewCard() + srsListCard() + pathUnfinishedCard() + backupNudgeHtml() +
       tiles +
