@@ -977,6 +977,29 @@ html[data-theme="dark"]{color-scheme:dark}
 .update-row p{margin:0}
 .update-row .upd-before{color:var(--muted)}
 .update-row .upd-arrow{color:var(--accent);font-family:var(--mono)}
+
+/* Этап A: понятный вывод на шаге 4 и необязательные поля */
+.status-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 2px}
+.status-card{display:flex;align-items:flex-start;gap:9px;padding:11px 12px;border:1px solid var(--line);border-radius:3px;background:var(--panel);cursor:pointer;min-height:56px}
+.status-card:hover{border-color:var(--accent)}
+.status-card input{margin-top:3px;accent-color:var(--accent);flex:none}
+.status-card b{display:block;font:600 14.5px/1.3 var(--sans);color:var(--ink)}
+.status-card small{display:block;font-size:12px;line-height:1.4;color:var(--muted);margin-top:2px}
+.status-card:has(input:checked){border-color:var(--accent);background:var(--accentbg)}
+.fr-recap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 18px;padding:12px 14px;border:1px solid var(--line);border-radius:3px;background:var(--panel)}
+.fr-recap .mono{font:10px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fr-recap p{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--ink)}
+.fr-secondary{margin:6px 0 0}
+.fr-secondary .linkbtn{min-height:44px;color:var(--muted)}
+.fr-secondary .linkbtn:hover{color:var(--ink)}
+.opora-verdict-col{grid-template-columns:1fr 1fr}
+.opora-verdict-col .fld.wide{grid-column:1/-1}
+@media(max-width:600px){.status-cards{grid-template-columns:1fr}.fr-recap{grid-template-columns:1fr}}
+
+/* Fix radio cards: global .fld input styles must not stretch radios */
+.fld .status-card input[type="radio"]{width:14px;height:14px;padding:0;margin:3px 0 0;border:0;background:transparent;box-shadow:none;flex:none;border-radius:50%}
+.fld .status-card{width:100%;min-width:0}
+.fld .status-card span{min-width:0;flex:1}
 </style>
 </head>
 <body>
@@ -1996,6 +2019,16 @@ html[data-theme="dark"]{color-scheme:dark}
 DATA.changelog = [
   {
     date: '31 декабря 2026',
+    title: 'Понятнее шаг 4: вывод вместо «вердикта»',
+    items: [
+      'На шаге 4 первого запуска теперь видно ответы шага 3 — данные и то, что заставит вас передумать. Вывод стал продолжением проверки, а не отдельной анкетой.',
+      'Заголовок «Что вы теперь думаете?» и понятные варианты: «Можно опираться», «Стоит проверить», «Пока предположение», «Опровергнуто».',
+      'Уверенность и дата пересмотра — необязательные: пустая дата означает «не пересматривать». Если данных мало, можно сохранить утверждение как вопрос.',
+      'Формулировки стали проще: «Что заставит вас передумать?» и «Что говорят данные, кроме этого примера?».'
+    ]
+  },
+  {
+    date: '31 декабря 2026',
     title: 'Гид и тексты — под новую структуру',
     items: [
       '«Как это работает» теперь объясняет опору, решения, сверку, четыре двери и Библиотеку — без старых названий разделов.',
@@ -2216,7 +2249,12 @@ DATA.changelog = [
     clients: 'Задайте один вопрос реальному получателю или клиенту и запишите ответ.'
   };
   var REF_TABS = [['principles', 'Правила'], ['reading', 'Как читать'], ['sources', 'Источники'], ['materials', 'Материалы']];
-  var GROUND_STATUS = [['known', 'Знаю / проверено'], ['checking', 'Проверяю'], ['hypothesis', 'Гипотеза'], ['myth', 'Миф / опровергнуто']];
+  var GROUND_STATUS = [
+    ['known', 'Можно опираться', 'есть источник и данные — готов ссылаться в решении'],
+    ['checking', 'Стоит проверить', 'похоже на правду, нужен факт или тест'],
+    ['hypothesis', 'Пока предположение', 'данных мало, это догадка'],
+    ['myth', 'Опровергнуто', 'данные противоречат утверждению']
+  ];
   var GROUND_SOURCE = [['primary', 'Первичный источник / данные'], ['review', 'Обзор / метаанализ'], ['expert', 'Эксперт / книга'], ['personal', 'Личный опыт / проверка'], ['unknown', 'Пока не знаю']];
   var ERR_COST = [['low', 'Низкая — легко исправить'], ['medium', 'Средняя — заметные потери'], ['high', 'Высокая — можно потерять много']];
   var REVERSIBILITY = [['easy', 'Легко отменить'], ['hard', 'Трудно отменить'], ['irreversible', 'Необратимо']];
@@ -2412,11 +2450,11 @@ DATA.changelog = [
   function hasAnswers() { return !!(state.answers && typeof state.answers === 'object' && Object.keys(state.answers).length); }
   function isFreshUser() {
     return !hasAnswers() && !(state.decisions || []).length && !(state.forecasts || []).length &&
-      !(state.grounds || []).length &&
+      !(state.grounds || []).length && !(state.questions || []).length &&
       planDone() === 0 && !(state.notes || []).length && !Object.keys(state.audit || {}).some(function (k) { return +state.audit[k] > 0; });
   }
   function blankFirstRun() {
-    return { step: 0, entry: '', claim: '', decision: '', question: '', sourceKind: 'unknown', source: '', baseRate: '', disconfirm: '', status: 'checking', confidence: 70, reviewAt: '', evidence: '', due: '', artifact: '', saved: false, savedId: '' };
+    return { step: 0, entry: '', claim: '', decision: '', question: '', sourceKind: 'unknown', source: '', baseRate: '', disconfirm: '', status: 'checking', confidence: '', reviewAt: '', evidence: '', due: '', artifact: '', saved: false, savedId: '', savedType: '' };
   }
   function ensureFirstRun() {
     if (!state.firstRun || typeof state.firstRun !== 'object' || Array.isArray(state.firstRun)) state.firstRun = blankFirstRun();
@@ -2474,14 +2512,15 @@ DATA.changelog = [
       '</section>';
   }
   function firstRunCard(g) {
-    var conf = Math.max(0, Math.min(100, +g.confidence || 0));
+    var hasConf = g.confidence !== null && g.confidence !== undefined && g.confidence !== '' && !isNaN(+g.confidence);
+    var conf = hasConf ? Math.max(0, Math.min(100, +g.confidence)) : null;
     return '<div class="fr-result-card opora-card">' +
       '<div class="opora-card-top"><span class="opora-badge ' + esc(g.status || 'checking') + '">' + esc(groundStatusLabel(g.status)) + '</span>' +
-      '<span class="opora-date">' + (g.reviewAt ? 'пересмотр · ' + esc(prettyDateRu(g.reviewAt)) : 'без даты пересмотра') + '</span></div>' +
+      '<span class="opora-date">' + (g.reviewAt ? 'пересмотр · ' + esc(prettyDateRu(g.reviewAt)) : 'не пересматривать') + '</span></div>' +
       '<h3>' + esc(g.claim) + '</h3>' +
-      '<div class="opora-conf"><span class="mono">Уверенность</span><span class="opora-bar"><i style="width:' + conf + '%"></i></span><b>' + conf + '%</b></div>' +
+      (conf === null ? '<div class="opora-conf muted"><span class="mono">Уверенность</span><span>не оценивалась</span></div>' : '<div class="opora-conf"><span class="mono">Уверенность</span><span class="opora-bar"><i style="width:' + conf + '%"></i></span><b>' + conf + '%</b></div>') +
       '<p class="opora-source"><span class="mono">' + esc(groundSourceLabel(g.sourceKind)) + '</span> ' + esc(g.source || 'источник пока не указан') + '</p>' +
-      (g.disconfirm ? '<p class="small muted" style="margin:8px 0 0"><b>Что опровергло бы:</b> ' + esc(g.disconfirm) + '</p>' : '') +
+      (g.disconfirm ? '<p class="small muted" style="margin:8px 0 0"><b>Что заставит передумать:</b> ' + esc(g.disconfirm) + '</p>' : '') +
       '</div>';
   }
   function firstRunHtml() {
@@ -2527,8 +2566,8 @@ DATA.changelog = [
           '<p class="fr-lead">Не нужен идеальный источник. Важно честно назвать, на чём стоит утверждение — и что могло бы его опровергнуть.</p>' +
           '<div class="fld wide"><label for="fr_sourceKind">Тип источника</label><select id="fr_sourceKind">' + groundOptions(GROUND_SOURCE, fr.sourceKind || 'unknown') + '</select></div>' +
           '<div class="fld wide"><label for="fr_source">Где это написано или проверено</label><input id="fr_source" value="' + esc(fr.source) + '" placeholder="Ссылка, DOI, название обзора/книги или «личная проверка»" autocomplete="off"></div>' +
-          '<div class="fld wide"><label for="fr_base">Что говорят данные помимо одного примера?</label><textarea id="fr_base" rows="2" placeholder="Что известно о базовой частоте?">' + esc(fr.baseRate) + '</textarea></div>' +
-          '<div class="fld wide"><label for="fr_disconfirm">Что должно было бы вас переубедить?</label><textarea id="fr_disconfirm" rows="2" placeholder="Конкретный факт или результат">' + esc(fr.disconfirm) + '</textarea></div>';
+          '<div class="fld wide"><label for="fr_base">Что говорят данные, кроме этого примера?</label><textarea id="fr_base" rows="2" placeholder="Что известно в целом: исследования, статистика или ваш опыт?">' + esc(fr.baseRate) + '</textarea></div>' +
+          '<div class="fld wide"><label for="fr_disconfirm">Что заставит вас передумать?</label><textarea id="fr_disconfirm" rows="2" placeholder="Например: «если 7 из 10 клиентов откажутся»">' + esc(fr.disconfirm) + '</textarea></div>';
       }
     } else if (step === 3) {
       if (fr.entry === 'decision') {
@@ -2538,18 +2577,26 @@ DATA.changelog = [
           '<p class="small muted" style="margin:8px 0 0">Уверенность: ' + Math.max(0, Math.min(100, +fr.confidence || 70)) + '%' + (fr.artifact ? ' · результат: ' + esc(fr.artifact) : '') + '</p></div>' +
           '<div class="ferr" id="fr_save_err" role="alert"></div>';
       } else {
-        body = '<h1 class="fr-h1">Какой вердикт?</h1>' +
-          '<p class="fr-lead">Опора — это не «навсегда прав». Это честный статус: что вы знаете, что проверяете и что опровергло бы.</p>' +
+        body = '<h1 class="fr-h1">Что вы теперь думаете?</h1>' +
+          '<p class="fr-lead">Вы назвали данные и то, что заставит вас передумать. Какой вывод из этого?</p>' +
+          '<div class="fr-recap"><div><span class="mono">Данные</span><p>' + esc(fr.baseRate || '— не заполнено') + '</p></div><div><span class="mono">Переубедит</span><p>' + esc(fr.disconfirm || '— не заполнено') + '</p></div></div>' +
+          '<div class="fld wide"><label>Ваш вывод</label>' + groundStatusCards('fr_status', fr.status || 'checking') + '</div>' +
           '<div class="fr-grid2">' +
-          '<div class="fld"><label for="fr_status">Вердикт</label><select id="fr_status">' + groundOptions(GROUND_STATUS, fr.status || 'checking') + '</select></div>' +
-          '<div class="fld"><label for="fr_conf">Уверенность, %</label><input id="fr_conf" type="number" min="0" max="100" value="' + Math.max(0, Math.min(100, +fr.confidence || 70)) + '"></div>' +
+          '<div class="fld"><label for="fr_conf">Насколько вы уверены, % <span class="muted">(необязательно)</span></label><input id="fr_conf" type="number" min="0" max="100" placeholder="напр. 70" value="' + (fr.confidence === '' || fr.confidence === null || fr.confidence === undefined ? '' : Math.max(0, Math.min(100, +fr.confidence || 0))) + '"></div>' +
+          '<div class="fld"><label for="fr_review">Когда вернуться к вопросу?</label><input id="fr_review" type="date" value="' + esc(fr.reviewAt || '') + '"><div class="opora-help">Оставьте пустым — пересматривать не нужно.</div></div>' +
           '</div>' +
-          '<div class="fld wide"><label for="fr_review">Когда пересмотреть</label><input id="fr_review" type="date" value="' + esc(fr.reviewAt || isoPlusDays(30)) + '"></div>' +
-          '<div class="fld wide"><label for="fr_evidence">Что я проверил / почему так думаю <span class="muted">(необязательно)</span></label><textarea id="fr_evidence" rows="2">' + esc(fr.evidence) + '</textarea></div>' +
-          '<div class="ferr" id="fr_save_err" role="alert"></div>';
+          '<div class="ferr" id="fr_save_err" role="alert"></div>' +
+          '<div class="fr-secondary"><button class="linkbtn" onclick="APP.frSaveAsQuestion()">Данных мало? Сохранить как вопрос →</button></div>';
       }
     } else {
-      if (fr.entry === 'decision') {
+      if (fr.savedType === 'question') {
+        var qq = (state.questions || []).filter(function (x) { return String(x.id) === String(fr.savedId); })[0];
+        body = '<h1 class="fr-h1">Вопрос сохранён.</h1>' +
+          '<p class="fr-lead">Пока это не опора, а открытый вопрос — и это честно. Когда появятся данные, к нему можно вернуться в «Опора → Вопросы».</p>' +
+          (qq ? '<div class="fr-result-card opora-card"><div class="opora-card-top"><span class="opora-badge checking">Вопрос</span><span class="opora-date">проверка позже</span></div><h3>' + esc(qq.text) + '</h3>' + (qq.source ? '<p class="opora-source"><span class="mono">Откуда</span> ' + esc(qq.source) + '</p>' : '') + '</div>' : '') +
+          '<div class="fr-actions"><button class="btn primary" onclick="APP.firstRunFinish(\'today\')">Перейти к моему следующему шагу →</button>' +
+          '<button class="btn" onclick="APP.firstRunFinish(\'decision\')">Записать решение</button></div>';
+      } else if (fr.entry === 'decision') {
         var d = (state.decisions || []).filter(function (x) { return String(x.id) === String(fr.savedId); })[0];
         body = '<h1 class="fr-h1">Решение записано.</h1>' +
           '<p class="fr-lead">Теперь у вас есть точка опоры. Дальше — один следующий шаг и сверка в срок.</p>' +
@@ -2558,7 +2605,7 @@ DATA.changelog = [
       } else {
         var g = groundById(fr.savedId);
         body = '<h1 class="fr-h1">Вот ваша опора.</h1>' +
-          '<p class="fr-lead">Она не обязана быть окончательной. Важно, что вы знаете, откуда она взялась и что заставило бы вас её пересмотреть.</p>' +
+          '<p class="fr-lead">Она не обязана быть окончательной. Важно, что вы знаете, откуда она взялась и что заставит вас её пересмотреть.</p>' +
           (g ? firstRunCard(g) : '') +
           '<div class="fr-actions"><button class="btn primary" onclick="APP.firstRunFinish(\'today\')">Перейти к моему следующему шагу →</button>' +
           '<button class="btn" onclick="APP.firstRunFinish(\'decision\')">Записать решение по этой опоре</button></div>';
@@ -4612,6 +4659,17 @@ DATA.changelog = [
   function groundOptions(list, cur) {
     return list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === cur ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('');
   }
+  function groundStatusCards(name, cur) {
+    return '<div class="status-cards" role="radiogroup" aria-label="Ваш вывод">' + GROUND_STATUS.map(function (x) {
+      var id = name + '_' + x[0];
+      return '<label class="status-card" for="' + id + '"><input type="radio" name="' + name + '" id="' + id + '" value="' + x[0] + '"' + (x[0] === cur ? ' checked' : '') + '><span><b>' + esc(x[1]) + '</b><small>' + esc(x[2] || '') + '</small></span></label>';
+    }).join('') + '</div>';
+  }
+  function checkedRadio(name) {
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : '';
+  }
+  function confText(v) { return (v === null || v === undefined || v === '' || isNaN(+v)) ? '—' : (+v) + '%'; }
   function groundById(id) {
     return (state.grounds || []).filter(function (g) { return String(g.id) === String(id); })[0] || null;
   }
@@ -4638,25 +4696,26 @@ DATA.changelog = [
     var gs = ids.map(groundById).filter(Boolean);
     if (!gs.length) return '<p class="small muted">Опора пока не привязана. Свяжите решение с проверенным утверждением или создайте опору в разделе «Опора».</p>';
     return '<ul class="decision-grounds">' + gs.map(function (g) {
-      return '<li><button class="linkbtn" onclick="APP.openSub(\'opora\',\'grounds\')">' + esc(g.claim) + '</button> <span class="small muted">— ' + esc(groundStatusLabel(g.status)) + ', ' + (g.confidence || 0) + '%</span></li>';
+      return '<li><button class="linkbtn" onclick="APP.openSub(\'opora\',\'grounds\')">' + esc(g.claim) + '</button> <span class="small muted">— ' + esc(groundStatusLabel(g.status)) + (g.confidence === null || g.confidence === '' || g.confidence === undefined ? '' : ', ' + (+g.confidence) + '%') + '</span></li>';
     }).join('') + '</ul>';
   }
   function groundCard(g) {
-    var conf = Math.max(0, Math.min(100, +g.confidence || 0));
+    var hasConf = g.confidence !== null && g.confidence !== undefined && g.confidence !== '' && !isNaN(+g.confidence);
+    var conf = hasConf ? Math.max(0, Math.min(100, +g.confidence)) : null;
     var hist = Array.isArray(g.history) ? g.history : [];
     var linkedDs = (g.linkedDecisions || []).map(function (id) { return (state.decisions || []).filter(function (d) { return String(d.id) === String(id); })[0]; }).filter(Boolean);
     return '<article class="opora-card">' +
       '<div class="opora-card-top"><span class="opora-badge ' + esc(g.status || 'checking') + '">' + esc(groundStatusLabel(g.status)) + '</span>' +
-      '<span class="opora-date">' + (g.reviewAt ? 'пересмотр · ' + esc(prettyDateRu(g.reviewAt)) : 'без даты пересмотра') + '</span></div>' +
+      '<span class="opora-date">' + (g.reviewAt ? 'пересмотр · ' + esc(prettyDateRu(g.reviewAt)) : 'не пересматривать') + '</span></div>' +
       '<h3>' + esc(g.claim) + '</h3>' +
-      '<div class="opora-conf"><span class="mono">Уверенность</span><span class="opora-bar"><i style="width:' + conf + '%"></i></span><b>' + conf + '%</b></div>' +
+      (conf === null ? '<div class="opora-conf muted"><span class="mono">Уверенность</span><span>не оценивалась</span></div>' : '<div class="opora-conf"><span class="mono">Уверенность</span><span class="opora-bar"><i style="width:' + conf + '%"></i></span><b>' + conf + '%</b></div>') +
       '<p class="opora-source"><span class="mono">' + esc(groundSourceLabel(g.sourceKind)) + '</span> ' + esc(g.source || 'источник пока не указан') + '</p>' +
       ((g.baseRate || g.disconfirm || g.evidence) ? '<details class="opora-details"><summary>Что проверял и что опровергло бы</summary>' +
         (g.evidence ? '<p>' + esc(g.evidence) + '</p>' : '') +
         (g.baseRate ? '<p><b>Что говорят данные:</b> ' + esc(g.baseRate) + '</p>' : '') +
         (g.disconfirm ? '<p><b>Что опровергло бы:</b> ' + esc(g.disconfirm) + '</p>' : '') + '</details>' : '') +
       (hist.length ? '<details class="opora-details"><summary>История уверенности (' + hist.length + ')</summary>' + hist.slice(-5).map(function (h) {
-        return '<p>' + esc(h.date || '') + ' · ' + esc(h.from) + '% → ' + esc(h.to) + '%' + (h.reason ? ' · ' + esc(h.reason) : '') + '</p>';
+        return '<p>' + esc(h.date || '') + ' · ' + esc(confText(h.from)) + ' → ' + esc(confText(h.to)) + (h.reason ? ' · ' + esc(h.reason) : '') + '</p>';
       }).join('') + '</details>' : '') +
       (linkedDs.length ? '<p class="opora-linked small"><span class="mono">Решения</span> ' + linkedDs.map(function (d) { return '<button class="linkbtn" onclick="APP.openDecision(\'' + esc(d.id) + '\')">' + esc(d.title) + '</button>'; }).join(' · ') + '</p>' : '') +
       '<div class="row opora-actions"><button class="linkbtn" onclick="APP.decisionFromGround(\'' + esc(g.id) + '\')">Записать решение</button>' +
@@ -4667,7 +4726,7 @@ DATA.changelog = [
   function viewOpora() {
     var gs = state.grounds || [];
     var f = state.oporaFilter || 'all';
-    var filters = [['all', 'Все', gs.length], ['known', 'Знаю', gs.filter(function (g) { return g.status === 'known'; }).length], ['checking', 'Проверяю', gs.filter(function (g) { return g.status === 'checking'; }).length], ['hypothesis', 'Гипотезы', gs.filter(function (g) { return g.status === 'hypothesis'; }).length], ['myth', 'Мифы', gs.filter(function (g) { return g.status === 'myth'; }).length]];
+    var filters = [['all', 'Все', gs.length], ['known', 'Можно опираться', gs.filter(function (g) { return g.status === 'known'; }).length], ['checking', 'Стоит проверить', gs.filter(function (g) { return g.status === 'checking'; }).length], ['hypothesis', 'Предположение', gs.filter(function (g) { return g.status === 'hypothesis'; }).length], ['myth', 'Опровергнуто', gs.filter(function (g) { return g.status === 'myth'; }).length]];
     var list = (f === 'all' ? gs : gs.filter(function (g) { return g.status === f; })).slice().sort(function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
     var chips = filters.map(function (x) {
       return '<button class="opora-fchip' + (f === x[0] ? ' on' : '') + '" onclick="APP.filterGrounds(\'' + x[0] + '\')">' + esc(x[1]) + ' <small>' + x[2] + '</small></button>';
@@ -4695,7 +4754,8 @@ DATA.changelog = [
   }
   function viewGroundCheck() {
     var editing = state.groundEdit ? groundById(state.groundEdit) : null;
-    var g = editing || { claim: '', status: 'checking', confidence: 60, sourceKind: 'unknown', source: '', baseRate: '', disconfirm: '', reviewAt: isoPlusDays(30), evidence: '', history: [] };
+    var g = editing || { claim: '', status: 'checking', confidence: null, sourceKind: 'unknown', source: '', baseRate: '', disconfirm: '', reviewAt: '', evidence: '', history: [] };
+    var hasConf = g.confidence !== null && g.confidence !== undefined && g.confidence !== '' && !isNaN(+g.confidence);
     var hist = Array.isArray(g.history) ? g.history : [];
     return '<div class="opora-check">' +
       (editing ? '<div class="card opora-editnote"><b>Редактируете опору.</b> <button class="linkbtn" onclick="APP.newGround()">Создать новую</button></div>' : '') +
@@ -4703,12 +4763,12 @@ DATA.changelog = [
       '<div class="opora-form">' +
       '<div class="opora-step"><span class="opora-stepnum">01</span><div class="fld wide"><label for="gr_claim">Что именно утверждается?</label><input id="gr_claim" value="' + esc(g.claim) + '" placeholder="Напр. «Сон 7–9 часов улучшает внимание»" autocomplete="off"><div class="opora-help">Одна фраза, которую можно проверить.</div><div class="ferr" id="gr_claim_err" role="alert"></div></div></div>' +
       '<div class="opora-step"><span class="opora-stepnum">02</span><div class="fld wide"><label for="gr_sourceKind">Откуда это известно?</label><select id="gr_sourceKind">' + groundOptions(GROUND_SOURCE, g.sourceKind || 'unknown') + '</select><input id="gr_source" value="' + esc(g.source) + '" placeholder="Ссылка, DOI, название обзора/книги или «личная проверка»" autocomplete="off"><div class="ferr" id="gr_source_err" role="alert"></div></div></div>' +
-      '<div class="opora-step"><span class="opora-stepnum">03</span><div class="fld wide"><label for="gr_base">Какая базовая частота / что говорят данные?</label><textarea id="gr_base" rows="2" placeholder="Что известно помимо одного примера? Что говорят исследования или ваш опыт?">' + esc(g.baseRate) + '</textarea><div class="opora-help">Один пример — ещё не закономерность.</div></div></div>' +
-      '<div class="opora-step"><span class="opora-stepnum">04</span><div class="fld wide"><label for="gr_disconfirm">Что должно было бы меня переубедить?</label><textarea id="gr_disconfirm" rows="2" placeholder="Конкретный факт или результат, который изменит ваш вывод">' + esc(g.disconfirm) + '</textarea></div></div>' +
-      '<div class="opora-verdict">' +
-      '<div class="fld"><label for="gr_status">Вердикт</label><select id="gr_status">' + groundOptions(GROUND_STATUS, g.status || 'checking') + '</select></div>' +
-      '<div class="fld"><label for="gr_conf">Уверенность, %</label><input id="gr_conf" type="number" min="0" max="100" value="' + Math.max(0, Math.min(100, +g.confidence || 0)) + '"></div>' +
-      '<div class="fld"><label for="gr_review">Когда пересмотреть</label><input id="gr_review" type="date" value="' + esc(g.reviewAt || isoPlusDays(30)) + '"></div>' +
+      '<div class="opora-step"><span class="opora-stepnum">03</span><div class="fld wide"><label for="gr_base">Что говорят данные, кроме этого примера?</label><textarea id="gr_base" rows="2" placeholder="Что известно в целом: исследования, статистика или ваш опыт?">' + esc(g.baseRate) + '</textarea><div class="opora-help">Один пример — ещё не закономерность.</div></div></div>' +
+      '<div class="opora-step"><span class="opora-stepnum">04</span><div class="fld wide"><label for="gr_disconfirm">Что заставит вас передумать?</label><textarea id="gr_disconfirm" rows="2" placeholder="Например: «если 7 из 10 клиентов откажутся»">' + esc(g.disconfirm) + '</textarea></div></div>' +
+      '<div class="opora-verdict opora-verdict-col">' +
+      '<div class="fld wide"><label>Ваш вывод</label>' + groundStatusCards('gr_status', g.status || 'checking') + '</div>' +
+      '<div class="fld"><label for="gr_conf">Насколько вы уверены, % <span class="muted">(необязательно)</span></label><input id="gr_conf" type="number" min="0" max="100" placeholder="напр. 70" value="' + (hasConf ? Math.max(0, Math.min(100, +g.confidence)) : '') + '"></div>' +
+      '<div class="fld"><label for="gr_review">Когда вернуться к вопросу?</label><input id="gr_review" type="date" value="' + esc(g.reviewAt || '') + '"><div class="opora-help">Пусто — не пересматривать.</div></div>' +
       '</div>' +
       '<div class="fld wide"><label for="gr_evidence">Что я проверил / почему так думаю <span class="muted">(необязательно)</span></label><textarea id="gr_evidence" rows="2" placeholder="Короткая запись: что уже проверено и где границы знания">' + esc(g.evidence) + '</textarea></div>' +
       (hist.length ? '<details class="opora-details"><summary>История уверенности (' + hist.length + ')</summary>' + hist.slice(-5).map(function (h) { return '<p>' + esc(h.date || '') + ' · ' + esc(h.from) + '% → ' + esc(h.to) + '%' + (h.reason ? ' · ' + esc(h.reason) : '') + '</p>'; }).join('') + '</details>' : '') +
@@ -4918,7 +4978,7 @@ DATA.changelog = [
       out.grounds = gr.filter(function (g) { return typeof g.claim === 'string' && g.claim.trim(); }).map(function (g) {
         var st = ['known', 'checking', 'hypothesis', 'myth'].indexOf(g.status) >= 0 ? g.status : 'checking';
         var sk = ['primary', 'review', 'expert', 'personal', 'unknown'].indexOf(g.sourceKind) >= 0 ? g.sourceKind : 'unknown';
-        var conf = Number(g.confidence); if (!isFinite(conf)) conf = 50; conf = Math.max(0, Math.min(100, Math.round(conf)));
+        var conf; if (g.confidence === null || g.confidence === '' || g.confidence === undefined) conf = null; else { conf = Number(g.confidence); if (!isFinite(conf)) conf = null; else conf = Math.max(0, Math.min(100, Math.round(conf))); }
         var h = [];
         if (Array.isArray(g.history)) h = g.history.filter(function (x) { return x && typeof x === 'object'; }).map(function (x) { return { date: typeof x.date === 'string' ? x.date : '', from: Number(x.from) || 0, to: Number(x.to) || 0, reason: typeof x.reason === 'string' ? x.reason : '' }; });
         return { id: (typeof g.id === 'string' && g.id) ? g.id : ('g' + Date.now() + Math.random().toString(36).slice(2, 6)), claim: g.claim.trim(), status: st, confidence: conf, sourceKind: sk, source: typeof g.source === 'string' ? g.source : '', baseRate: typeof g.baseRate === 'string' ? g.baseRate : '', disconfirm: typeof g.disconfirm === 'string' ? g.disconfirm : '', reviewAt: typeof g.reviewAt === 'string' ? g.reviewAt : '', evidence: typeof g.evidence === 'string' ? g.evidence : '', linkedDecisions: Array.isArray(g.linkedDecisions) ? g.linkedDecisions.filter(function (x) { return typeof x === 'string'; }) : [], linkedQuestions: Array.isArray(g.linkedQuestions) ? g.linkedQuestions.filter(function (x) { return typeof x === 'string'; }) : [], history: h, createdAt: typeof g.createdAt === 'string' ? g.createdAt : '', updatedAt: typeof g.updatedAt === 'string' ? g.updatedAt : '' };
@@ -4999,7 +5059,6 @@ DATA.changelog = [
       var fr = ensureFirstRun();
       fr.entry = (['claim', 'direction', 'decision'].indexOf(entry) >= 0) ? entry : 'claim';
       fr.step = 1;
-      if (!fr.reviewAt) fr.reviewAt = isoPlusDays(30);
       if (!fr.due) fr.due = isoPlusDays(30);
       save(); render();
       var el = fr.entry === 'decision' ? $('fr_decision') : $('fr_claim');
@@ -5064,22 +5123,35 @@ DATA.changelog = [
         state.decisions = state.decisions || [];
         state.decisions.unshift({ id: did, title: fr.decision, question: fr.question, artifact: fr.artifact || '', due: fr.due || isoPlusDays(30), groundIds: [], errorCost: '', reversibility: '', status: 'open' });
         state.selDec = did;
-        fr.savedId = did; fr.saved = true; fr.step = 4; save(); render(); return;
+        fr.savedId = did; fr.saved = true; fr.savedType = 'decision'; fr.step = 4; save(); render(); return;
       }
-      setFieldError('fr_save_err', 'fr_status', '');
-      var sk2 = $('fr_status'), cf2 = $('fr_conf'), rv = $('fr_review'), ev = $('fr_evidence');
-      var status = sk2 ? sk2.value : (fr.status || 'checking');
+      var errBox = $('fr_save_err'); if (errBox) errBox.textContent = '';
+      var cf2 = $('fr_conf'), rv = $('fr_review');
+      var status = checkedRadio('fr_status') || fr.status || 'checking';
       if (!GROUND_STATUS.some(function (x) { return x[0] === status; })) status = 'checking';
       if ((status === 'known' || status === 'myth') && !String(fr.source || '').trim()) {
-        var e = $('fr_save_err'); if (e) e.textContent = 'Для «знаю» или «миф» вернитесь назад и укажите источник — откуда это известно.';
+        if (errBox) errBox.textContent = 'Для «Можно опираться» или «Опровергнуто» вернитесь назад и укажите источник — откуда это известно.';
         return;
       }
-      var conf = cf2 ? parseInt(cf2.value, 10) : 70; if (isNaN(conf)) conf = 70; conf = Math.max(0, Math.min(100, conf));
-      fr.status = status; fr.confidence = conf; fr.reviewAt = rv && rv.value ? rv.value : (fr.reviewAt || isoPlusDays(30)); fr.evidence = ev ? ev.value.trim() : '';
+      var confRaw = cf2 ? String(cf2.value).trim() : '';
+      var conf = confRaw === '' ? null : parseInt(confRaw, 10);
+      if (conf !== null) { if (isNaN(conf)) conf = null; else conf = Math.max(0, Math.min(100, conf)); }
+      fr.status = status; fr.confidence = conf; fr.reviewAt = rv ? (rv.value || '') : ''; fr.evidence = '';
       var gid = 'g' + Date.now();
       state.grounds = state.grounds || [];
-      state.grounds.unshift({ id: gid, claim: fr.claim, status: fr.status, confidence: fr.confidence, sourceKind: fr.sourceKind || 'unknown', source: fr.source || '', baseRate: fr.baseRate || '', disconfirm: fr.disconfirm || '', reviewAt: fr.reviewAt, evidence: fr.evidence || '', linkedDecisions: [], linkedQuestions: [], history: [], createdAt: now, updatedAt: now });
-      fr.savedId = gid; fr.saved = true; fr.step = 4; save(); render();
+      state.grounds.unshift({ id: gid, claim: fr.claim, status: fr.status, confidence: fr.confidence, sourceKind: fr.sourceKind || 'unknown', source: fr.source || '', baseRate: fr.baseRate || '', disconfirm: fr.disconfirm || '', reviewAt: fr.reviewAt, evidence: '', linkedDecisions: [], linkedQuestions: [], history: [], createdAt: now, updatedAt: now });
+      fr.savedId = gid; fr.saved = true; fr.savedType = 'ground'; fr.step = 4; save(); render();
+    },
+    frSaveAsQuestion: function () {
+      var fr = ensureFirstRun();
+      if (fr.entry === 'decision') return;
+      var claim = String(fr.claim || '').trim();
+      if (!claim) { fr.step = 1; save(); render(); return; }
+      var qid = 'q' + Date.now();
+      state.questions = state.questions || [];
+      state.questions.unshift({ id: qid, text: claim, source: fr.source || '', status: 'spark', ts: Date.now() });
+      fr.savedId = qid; fr.saved = true; fr.savedType = 'question'; fr.step = 4;
+      save(); render();
     },
     firstRunFinish: function (dest) {
       state.firstRunDone = true; state.onboardDone = true;
@@ -5544,25 +5616,26 @@ DATA.changelog = [
       var el = $('gr_claim'); if (el) { try { el.focus(); } catch (e) {} }
     },
     saveGround: function () {
-      var c = $('gr_claim'), sk = $('gr_sourceKind'), src = $('gr_source'), br = $('gr_base'), dis = $('gr_disconfirm'), st = $('gr_status'), cf = $('gr_conf'), rv = $('gr_review'), ev = $('gr_evidence');
+      var c = $('gr_claim'), sk = $('gr_sourceKind'), src = $('gr_source'), br = $('gr_base'), dis = $('gr_disconfirm'), cf = $('gr_conf'), rv = $('gr_review'), ev = $('gr_evidence');
       if (!c) return;
       setFieldError('gr_claim_err', 'gr_claim', '');
       setFieldError('gr_source_err', 'gr_source', '');
       var claim = c.value.trim();
       if (!claim) { setFieldError('gr_claim_err', 'gr_claim', 'Напишите утверждение одной фразой.'); c.focus(); return; }
-      var status = st ? st.value : 'checking';
+      var status = checkedRadio('gr_status') || 'checking';
       if (!GROUND_STATUS.some(function (x) { return x[0] === status; })) status = 'checking';
       var sourceKind = sk ? sk.value : 'unknown';
       if (!GROUND_SOURCE.some(function (x) { return x[0] === sourceKind; })) sourceKind = 'unknown';
       var source = src ? src.value.trim() : '';
       if ((status === 'known' || status === 'myth') && !source) {
-        setFieldError('gr_source_err', 'gr_source', 'Для проверенного утверждения или мифа нужен источник — откуда это известно.');
+        setFieldError('gr_source_err', 'gr_source', 'Для «Можно опираться» или «Опровергнуто» нужен источник — откуда это известно.');
         if (src) src.focus();
         return;
       }
-      var conf = cf ? parseInt(cf.value, 10) : 60;
-      if (isNaN(conf)) conf = 60; conf = Math.max(0, Math.min(100, conf));
-      var reviewAt = rv && rv.value ? rv.value : isoPlusDays(30);
+      var confRaw = cf ? String(cf.value).trim() : '';
+      var conf = confRaw === '' ? null : parseInt(confRaw, 10);
+      if (conf !== null) { if (isNaN(conf)) conf = null; else conf = Math.max(0, Math.min(100, conf)); }
+      var reviewAt = rv && rv.value ? rv.value : '';
       var evidence = ev ? ev.value.trim() : '';
       var baseRate = br ? br.value.trim() : '';
       var disconfirm = dis ? dis.value.trim() : '';
@@ -5574,8 +5647,8 @@ DATA.changelog = [
         old.claim = claim; old.status = status; old.confidence = conf; old.sourceKind = sourceKind; old.source = source; old.baseRate = baseRate; old.disconfirm = disconfirm; old.reviewAt = reviewAt; old.evidence = evidence; old.updatedAt = now;
         if (oldConf !== conf || oldStatus !== status) {
           old.history = Array.isArray(old.history) ? old.history : [];
-          old.history.push({ date: todayIso(), from: oldConf, to: conf, reason: oldStatus !== status ? 'изменён вердикт' : 'переоценка' });
-          addUpdate('ground', old.id, oldStatus + ' · ' + oldConf + '%', status + ' · ' + conf + '%', 'переоценка опоры');
+          old.history.push({ date: todayIso(), from: oldConf, to: conf, reason: oldStatus !== status ? 'изменён вывод' : 'переоценка' });
+          addUpdate('ground', old.id, groundStatusLabel(oldStatus) + ' · ' + confText(oldConf), groundStatusLabel(status) + ' · ' + confText(conf), 'переоценка опоры');
         }
       } else {
         state.grounds = state.grounds || [];
