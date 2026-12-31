@@ -830,6 +830,63 @@ table.tbl tr:hover td{background:color-mix(in srgb,var(--ink) 2.5%,transparent)}
   .todayhead{padding:18px 0 16px}
   .todayhead h1{font-size:clamp(31px,9.4vw,42px);line-height:1.04}
 }
+
+/* Опора — этап 1 пересборки Fulcrum */
+.opora-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:0 0 10px}
+.opora-top .sub{margin:0;max-width:620px}
+.opora-top .row{margin:0;flex-shrink:0}
+.opora-filter{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.opora-fchip{min-height:44px;padding:8px 12px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:3px;font:12px/1.2 var(--mono);letter-spacing:.02em;cursor:pointer}
+.opora-fchip small{color:var(--muted);font-size:10px}
+.opora-fchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.opora-fchip.on small{color:var(--bg);opacity:.7}
+.opora-list{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
+.opora-card{border:1px solid var(--line);border-radius:3px;background:var(--panel);padding:15px 16px 10px;break-inside:avoid}
+.opora-card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.opora-badge{font:10px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border:1px solid var(--line);border-radius:2px;color:var(--muted)}
+.opora-badge.known{color:var(--ok);border-color:var(--ok)}
+.opora-badge.myth{color:var(--accent);border-color:var(--accent)}
+.opora-badge.checking{color:var(--ink);border-color:var(--ink)}
+.opora-date{font:10px/1.3 var(--mono);letter-spacing:.04em;color:var(--muted)}
+.opora-card h3{font:700 20px/1.2 var(--serif);letter-spacing:-.01em;margin:9px 0 11px}
+.opora-conf{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted)}
+.opora-conf .mono{font:10px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.opora-conf b{font:700 12px/1.2 var(--mono);color:var(--ink);margin-left:auto}
+.opora-bar{height:6px;flex:1;max-width:180px;background:var(--panel2);border-radius:2px;overflow:hidden}
+.opora-bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.opora-source{margin:10px 0 4px;font-size:13px;line-height:1.45;color:var(--ink)}
+.opora-source .mono{display:block;font:10px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.opora-details{margin:8px 0 0;border-top:1px solid var(--line);padding-top:7px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.opora-details summary{cursor:pointer;font:11px/1.4 var(--mono);letter-spacing:.02em;color:var(--muted);min-height:28px}
+.opora-details p{margin:6px 0 0}
+.opora-actions{margin:9px 0 0;gap:14px}
+.opora-actions .linkbtn{min-height:44px;font-size:12px}
+.opora-empty{padding:20px;margin-bottom:18px}
+.opora-empty p{max-width:640px}
+.opora-check{max-width:820px}
+.opora-form{border-top:1px solid var(--ink);margin-top:12px}
+.opora-step{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:17px 0;border-bottom:1px solid var(--line)}
+.opora-stepnum{font:11px/1.4 var(--mono);letter-spacing:.06em;color:var(--accent);padding-top:24px}
+.opora-help{font-size:12px;line-height:1.45;color:var(--muted);margin-top:4px}
+.opora-verdict{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:17px 0 10px;border-bottom:1px solid var(--line)}
+.opora-form>.fld{padding:12px 0 4px}
+.opora-editnote{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px}
+.criteria-box{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0}
+.criteria-box summary{padding:12px 0;min-height:44px;font:11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+.criteria-box .accbody{padding:0 0 14px}
+.criteria-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.criteria-grid .wide{grid-column:1/-1}
+.criteria-grid select{width:100%}
+@media(max-width:820px){.opora-list{grid-template-columns:1fr}}
+@media(max-width:600px){
+  .opora-top{flex-direction:column}
+  .opora-top .row{width:100%}
+  .opora-top .btn{width:auto}
+  .opora-step{grid-template-columns:26px 1fr;gap:6px}
+  .opora-verdict{grid-template-columns:1fr}
+  .criteria-grid{grid-template-columns:1fr}
+  .opora-card h3{font-size:19px}
+}
 </style>
 </head>
 <body>
@@ -1849,6 +1906,15 @@ table.tbl tr:hover td{background:color-mix(in srgb,var(--ink) 2.5%,transparent)}
 DATA.changelog = [
   {
     date: '31 декабря 2026',
+    title: 'Раздел «Опора»: проверенные утверждения',
+    items: [
+      'Новый раздел «Опора»: проверяйте утверждения по четырём вопросам — что именно утверждается, откуда это известно, что говорят данные и что должно было бы вас переубедить.',
+      'У каждой опоры есть вердикт, уверенность, источник и дата пересмотра. При переоценке сохраняется история уверенности.',
+      'В разделе «Опора» можно задать свои критерии выгоды: что важно, чего вы не хотите, какой риск и горизонт допустимы.'
+    ]
+  },
+  {
+    date: '31 декабря 2026',
     title: 'Проект теперь называется Fulcrum',
     items: [
       'Новое имя — Fulcrum: личная система опоры. «Система рычагов» было рабочим названием.',
@@ -1939,7 +2005,7 @@ DATA.changelog = [
   var ANKETA_VER = 5;
   var state = {
     tab: 'overview', subs: {}, demo: false, theme: 'light', tplSourcesHidden: false, onboardDone: false, dcClosing: '', answers: null, free: '', wiz: null, wizStep: 0, wizDeep: false, wizActive: false,
-    audit: {}, abilities: {}, plan: {}, forecasts: [], decisions: [], notes: [], questions: [], dcDraftQ: '', qPromoteId: '', lastBackup: '', backupNudgeSnoozed: '', sources: {}, extraSources: [], srcFilter: 'all', sourceReview: '', feedHidden: {}, feedKind: 'all', digest: [], fnFocus: '', earnCat: 'all', earnSkill: 'all', earnKind: 'all', earnSpeed: 'all', hypo: { way: '', a: {}, d: {} }, reviews: [], lvFilter: 'all', lvSearch: '', lvShowAll: false, feedExpanded: false, refTab: 'principles', selDec: ''
+    audit: {}, abilities: {}, plan: {}, forecasts: [], decisions: [], notes: [], questions: [], dcDraftQ: '', qPromoteId: '', lastBackup: '', backupNudgeSnoozed: '', sources: {}, extraSources: [], srcFilter: 'all', sourceReview: '', feedHidden: {}, feedKind: 'all', digest: [], fnFocus: '', earnCat: 'all', earnSkill: 'all', earnKind: 'all', earnSpeed: 'all', hypo: { way: '', a: {}, d: {} }, reviews: [], lvFilter: 'all', lvSearch: '', lvShowAll: false, feedExpanded: false, refTab: 'principles', selDec: '', grounds: [], criteria: { values: [], redLines: [], risk: 'medium', horizon: 'year' }, updates: [], oporaFilter: 'all', groundEdit: ''
   };
   try {
     var raw = localStorage.getItem(KEY);
@@ -1976,6 +2042,15 @@ DATA.changelog = [
   if (typeof state.pick !== 'string') state.pick = '';
   if (typeof state.onboardDone !== 'boolean') state.onboardDone = false;
   if (typeof state.dcClosing !== 'string') state.dcClosing = '';
+  if (!Array.isArray(state.grounds)) state.grounds = [];
+  if (!Array.isArray(state.updates)) state.updates = [];
+  if (!state.criteria || typeof state.criteria !== 'object' || Array.isArray(state.criteria)) state.criteria = {};
+  if (!Array.isArray(state.criteria.values)) state.criteria.values = [];
+  if (!Array.isArray(state.criteria.redLines)) state.criteria.redLines = [];
+  if (['low', 'medium', 'high'].indexOf(state.criteria.risk) < 0) state.criteria.risk = 'medium';
+  if (['month', 'year', 'years'].indexOf(state.criteria.horizon) < 0) state.criteria.horizon = 'year';
+  if (typeof state.oporaFilter !== 'string') state.oporaFilter = 'all';
+  if (typeof state.groundEdit !== 'string') state.groundEdit = '';
   if (['principles', 'reading', 'sources', 'materials'].indexOf(state.refTab) < 0) state.refTab = 'principles';
   /* Анкета v2 (разбор «чем заниматься»): старые ответы несовместимы — сбрасываем один раз. */
   if (state.anketaVer !== ANKETA_VER) {
@@ -1989,6 +2064,7 @@ DATA.changelog = [
     { id: 'today', name: 'Сегодня', lead: 'Главное на сегодня: решение, вопрос и один следующий шаг' },
     { id: 'what', name: 'Фундамент', lead: 'Рычаги, которые платят почти всегда: на что опираются ваши решения. Тест — если не знаете направление.', subs: [['levers', 'Рычаги'], ['test', 'Тест'], ['audit', 'Что уже работает'], ['earn', 'Заработок']] },
     { id: 'decision', name: 'Решения', lead: 'Ваши решения: выбор → вопрос → результат → срок → проверка', subs: [['questions', 'Мои решения']] },
+    { id: 'opora', name: 'Опора', lead: 'На что вы опираетесь: проверенные утверждения с источником, уверенностью и датой пересмотра — и проверка того, что пока не доказано.', subs: [['grounds', 'Мои опоры'], ['check', 'Проверить утверждение']] },
     { id: 'search', name: 'Как искать', lead: 'Обучение под свой вопрос: путь поиска → справочник → дайджест → копилка', subs: [['rules', 'Путь поиска'], ['ref', 'Справочник'], ['digest', 'Дайджест'], ['notes', 'Копилка']] },
     { id: 'check', name: 'Сверка', lead: 'Сверка — это про ваши прогнозы и решения, у которых наступил срок: сбылось ли и что получилось. Это нужно, чтобы видеть, где вы ошибаетесь, и принимать точнее.', subs: [['due', 'Что пора сверить'], ['calibration', 'Калибровка'], ['review', 'Итоги']] }
   ];
@@ -2009,6 +2085,8 @@ DATA.changelog = [
     clients: 'Задайте один вопрос реальному получателю или клиенту и запишите ответ.'
   };
   var REF_TABS = [['principles', 'Правила'], ['reading', 'Как читать'], ['sources', 'Источники'], ['materials', 'Материалы']];
+  var GROUND_STATUS = [['known', 'Знаю / проверено'], ['checking', 'Проверяю'], ['hypothesis', 'Гипотеза'], ['myth', 'Миф / опровергнуто']];
+  var GROUND_SOURCE = [['primary', 'Первичный источник / данные'], ['review', 'Обзор / метаанализ'], ['expert', 'Эксперт / книга'], ['personal', 'Личный опыт / проверка'], ['unknown', 'Пока не знаю']];
   function refSubId(id) { return REF_TABS.some(function (x) { return x[0] === id; }) ? id : ''; }
   /* старые имена вкладок → раздел/подраздел (совместимость go() и сохранённого состояния) */
   var OLD_TABS = {
@@ -3161,6 +3239,18 @@ DATA.changelog = [
       out.push('- Результат: ' + (d.result || '—'));
       out.push('');
     });
+    var grs = state.grounds || [];
+    if (grs.length) {
+      out.push('## Опора (проверенные утверждения)');
+      grs.forEach(function (g) {
+        out.push('### ' + g.claim + ' [' + groundStatusLabel(g.status) + ', ' + (g.confidence || 0) + '%]');
+        out.push('- Откуда известно: ' + groundSourceLabel(g.sourceKind) + (g.source ? ' — ' + g.source : ''));
+        out.push('- Что говорят данные: ' + (g.baseRate || '—'));
+        out.push('- Что опровергло бы: ' + (g.disconfirm || '—'));
+        out.push('- Пересмотреть: ' + (g.reviewAt || '—'));
+        out.push('');
+      });
+    }
     var openQs = (state.questions || []).filter(function (q) { return (q.status || 'spark') !== 'archived'; });
     if (openQs.length) {
       out.push('## Вопросы, которые стоит проверить');
@@ -4211,9 +4301,95 @@ DATA.changelog = [
     return '<div class="seg ref-tabs" role="tablist" aria-label="Справочник">' + tabs + '</div>' + fn();
   }
 
+  function groundStatusLabel(st) {
+    var x = GROUND_STATUS.filter(function (v) { return v[0] === st; })[0];
+    return x ? x[1] : 'Проверяю';
+  }
+  function groundSourceLabel(k) {
+    var x = GROUND_SOURCE.filter(function (v) { return v[0] === k; })[0];
+    return x ? x[1] : 'Пока не знаю';
+  }
+  function groundOptions(list, cur) {
+    return list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === cur ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('');
+  }
+  function groundById(id) {
+    return (state.grounds || []).filter(function (g) { return String(g.id) === String(id); })[0] || null;
+  }
+  function groundCard(g) {
+    var conf = Math.max(0, Math.min(100, +g.confidence || 0));
+    var hist = Array.isArray(g.history) ? g.history : [];
+    return '<article class="opora-card">' +
+      '<div class="opora-card-top"><span class="opora-badge ' + esc(g.status || 'checking') + '">' + esc(groundStatusLabel(g.status)) + '</span>' +
+      '<span class="opora-date">' + (g.reviewAt ? 'пересмотр · ' + esc(prettyDateRu(g.reviewAt)) : 'без даты пересмотра') + '</span></div>' +
+      '<h3>' + esc(g.claim) + '</h3>' +
+      '<div class="opora-conf"><span class="mono">Уверенность</span><span class="opora-bar"><i style="width:' + conf + '%"></i></span><b>' + conf + '%</b></div>' +
+      '<p class="opora-source"><span class="mono">' + esc(groundSourceLabel(g.sourceKind)) + '</span> ' + esc(g.source || 'источник пока не указан') + '</p>' +
+      ((g.baseRate || g.disconfirm || g.evidence) ? '<details class="opora-details"><summary>Что проверял и что опровергло бы</summary>' +
+        (g.evidence ? '<p>' + esc(g.evidence) + '</p>' : '') +
+        (g.baseRate ? '<p><b>Что говорят данные:</b> ' + esc(g.baseRate) + '</p>' : '') +
+        (g.disconfirm ? '<p><b>Что опровергло бы:</b> ' + esc(g.disconfirm) + '</p>' : '') + '</details>' : '') +
+      (hist.length ? '<details class="opora-details"><summary>История уверенности (' + hist.length + ')</summary>' + hist.slice(-5).map(function (h) {
+        return '<p>' + esc(h.date || '') + ' · ' + esc(h.from) + '% → ' + esc(h.to) + '%' + (h.reason ? ' · ' + esc(h.reason) : '') + '</p>';
+      }).join('') + '</details>' : '') +
+      '<div class="row opora-actions"><button class="linkbtn" onclick="APP.editGround(\'' + esc(g.id) + '\')">Редактировать</button>' +
+      '<button class="linkbtn" onclick="APP.delGround(\'' + esc(g.id) + '\')">Удалить</button></div>' +
+      '</article>';
+  }
+  function viewOpora() {
+    var gs = state.grounds || [];
+    var f = state.oporaFilter || 'all';
+    var filters = [['all', 'Все', gs.length], ['known', 'Знаю', gs.filter(function (g) { return g.status === 'known'; }).length], ['checking', 'Проверяю', gs.filter(function (g) { return g.status === 'checking'; }).length], ['hypothesis', 'Гипотезы', gs.filter(function (g) { return g.status === 'hypothesis'; }).length], ['myth', 'Мифы', gs.filter(function (g) { return g.status === 'myth'; }).length]];
+    var list = (f === 'all' ? gs : gs.filter(function (g) { return g.status === f; })).slice().sort(function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
+    var chips = filters.map(function (x) {
+      return '<button class="opora-fchip' + (f === x[0] ? ' on' : '') + '" onclick="APP.filterGrounds(\'' + x[0] + '\')">' + esc(x[1]) + ' <small>' + x[2] + '</small></button>';
+    }).join('');
+    var c = state.criteria || {};
+    var crit = '<details class="acc criteria-box"' + (gs.length ? '' : ' open') + '><summary>Мои критерии выгоды</summary><div class="accbody">' +
+      '<p class="small muted">Что для вас «выгодно» — чтобы решения не оптимизировали абстрактную эффективность.</p>' +
+      '<div class="criteria-grid">' +
+      '<div class="fld wide"><label for="cr_values">Что мне важно <span class="muted">(через запятую)</span></label><input id="cr_values" value="' + esc((c.values || []).join(', ')) + '" placeholder="свобода, здоровье, смысл, деньги"></div>' +
+      '<div class="fld wide"><label for="cr_red">Чего я не хочу / красные линии</label><input id="cr_red" value="' + esc((c.redLines || []).join(', ')) + '" placeholder="не работать ночами, не врать клиенту"></div>' +
+      '<div class="fld"><label for="cr_risk">Риск</label><select id="cr_risk">' + groundOptions([['low', 'Низкий'], ['medium', 'Средний'], ['high', 'Высокий']], c.risk || 'medium') + '</select></div>' +
+      '<div class="fld"><label for="cr_horizon">Горизонт</label><select id="cr_horizon">' + groundOptions([['month', 'Месяц'], ['year', 'Год'], ['years', 'Годы']], c.horizon || 'year') + '</select></div>' +
+      '</div><div class="row"><button class="btn sm" onclick="APP.saveCriteria()">Сохранить критерии</button></div></div></details>';
+    var body;
+    if (!gs.length) {
+      body = '<div class="card opora-empty"><b>Пока нет ни одной опоры.</b><p class="small muted">Начните с одного утверждения, которое сейчас важно для вашего решения: что именно утверждается, откуда это известно и что заставило бы вас передумать.</p><div class="row"><button class="btn primary" onclick="APP.openSub(\'opora\',\'check\')">Проверить первое утверждение →</button></div></div>';
+    } else if (!list.length) {
+      body = '<div class="card opora-empty">В этом фильтре пока пусто. <button class="linkbtn" onclick="APP.filterGrounds(\'all\')">Показать все</button></div>';
+    } else {
+      body = '<div class="opora-list">' + list.map(groundCard).join('') + '</div>';
+    }
+    return '<div class="opora-top"><p class="sub">Опора — это проверенное утверждение, на которое можно ссылаться в решении. У неё есть источник, уверенность, «что опровергло бы» и дата пересмотра.</p>' +
+      '<div class="row"><button class="btn primary" onclick="APP.openSub(\'opora\',\'check\')">Проверить утверждение →</button></div></div>' +
+      '<div class="opora-filter" role="tablist" aria-label="Фильтр опор">' + chips + '</div>' + body + crit;
+  }
+  function viewGroundCheck() {
+    var editing = state.groundEdit ? groundById(state.groundEdit) : null;
+    var g = editing || { claim: '', status: 'checking', confidence: 60, sourceKind: 'unknown', source: '', baseRate: '', disconfirm: '', reviewAt: isoPlusDays(30), evidence: '', history: [] };
+    var hist = Array.isArray(g.history) ? g.history : [];
+    return '<div class="opora-check">' +
+      (editing ? '<div class="card opora-editnote"><b>Редактируете опору.</b> <button class="linkbtn" onclick="APP.newGround()">Создать новую</button></div>' : '') +
+      '<p class="sub">Четыре вопроса, которые отличают знание от красивого утверждения. Ответы можно уточнять позже — опора меняется вместе с фактами.</p>' +
+      '<div class="opora-form">' +
+      '<div class="opora-step"><span class="opora-stepnum">01</span><div class="fld wide"><label for="gr_claim">Что именно утверждается?</label><input id="gr_claim" value="' + esc(g.claim) + '" placeholder="Напр. «Сон 7–9 часов улучшает внимание»" autocomplete="off"><div class="opora-help">Одна фраза, которую можно проверить.</div><div class="ferr" id="gr_claim_err" role="alert"></div></div></div>' +
+      '<div class="opora-step"><span class="opora-stepnum">02</span><div class="fld wide"><label for="gr_sourceKind">Откуда это известно?</label><select id="gr_sourceKind">' + groundOptions(GROUND_SOURCE, g.sourceKind || 'unknown') + '</select><input id="gr_source" value="' + esc(g.source) + '" placeholder="Ссылка, DOI, название обзора/книги или «личная проверка»" autocomplete="off"><div class="ferr" id="gr_source_err" role="alert"></div></div></div>' +
+      '<div class="opora-step"><span class="opora-stepnum">03</span><div class="fld wide"><label for="gr_base">Какая базовая частота / что говорят данные?</label><textarea id="gr_base" rows="2" placeholder="Что известно помимо одного примера? Что говорят исследования или ваш опыт?">' + esc(g.baseRate) + '</textarea><div class="opora-help">Один пример — ещё не закономерность.</div></div></div>' +
+      '<div class="opora-step"><span class="opora-stepnum">04</span><div class="fld wide"><label for="gr_disconfirm">Что должно было бы меня переубедить?</label><textarea id="gr_disconfirm" rows="2" placeholder="Конкретный факт или результат, который изменит ваш вывод">' + esc(g.disconfirm) + '</textarea></div></div>' +
+      '<div class="opora-verdict">' +
+      '<div class="fld"><label for="gr_status">Вердикт</label><select id="gr_status">' + groundOptions(GROUND_STATUS, g.status || 'checking') + '</select></div>' +
+      '<div class="fld"><label for="gr_conf">Уверенность, %</label><input id="gr_conf" type="number" min="0" max="100" value="' + Math.max(0, Math.min(100, +g.confidence || 0)) + '"></div>' +
+      '<div class="fld"><label for="gr_review">Когда пересмотреть</label><input id="gr_review" type="date" value="' + esc(g.reviewAt || isoPlusDays(30)) + '"></div>' +
+      '</div>' +
+      '<div class="fld wide"><label for="gr_evidence">Что я проверил / почему так думаю <span class="muted">(необязательно)</span></label><textarea id="gr_evidence" rows="2" placeholder="Короткая запись: что уже проверено и где границы знания">' + esc(g.evidence) + '</textarea></div>' +
+      (hist.length ? '<details class="opora-details"><summary>История уверенности (' + hist.length + ')</summary>' + hist.slice(-5).map(function (h) { return '<p>' + esc(h.date || '') + ' · ' + esc(h.from) + '% → ' + esc(h.to) + '%' + (h.reason ? ' · ' + esc(h.reason) : '') + '</p>'; }).join('') + '</details>' : '') +
+      '<div class="row"><button class="btn primary" onclick="APP.saveGround()">' + (editing ? 'Сохранить изменения' : 'Сохранить опору') + '</button><button class="btn ghost" onclick="APP.openSub(\'opora\',\'grounds\')">Отмена</button></div>' +
+      '</div></div>';
+  }
+
   var SUBVIEWS = {
     test: viewAnketa, pick: viewPick, levers: viewLevers, audit: viewAudit, earn: viewEarn,
-    questions: viewQuestions,
+    questions: viewQuestions, grounds: viewOpora, check: viewGroundCheck,
     rules: viewRules, ref: viewRef, principles: viewPrinciples, reading: viewKnowledge, sources: viewSources, digest: viewRadar, notes: viewNotes, materials: viewMaterials,
     calibration: viewForecasts, review: viewRhythm, due: viewDue, plan: viewChecklist, steps: viewChecklist
   };
@@ -4325,6 +4501,7 @@ DATA.changelog = [
     state.hypo = { way: '', a: {}, d: {} }; state.earnSkill = 'all'; state.earnKind = 'all'; state.earnSpeed = 'all'; state.earnCat = 'all';
     state.digest = []; state.fnFocus = ''; state.reviews = []; state.wiz = null; state.wizStep = 0; state.wizDeep = false; state.wizActive = false; state.demo = false; state.subs = {}; state.tab = 'today'; state.onboardDone = false;
     state.tplSourcesHidden = false; state.pick = ''; state.path = null; state.srs = []; state.srsShow = ''; state.dcClosing = ''; state.refTab = 'principles'; state.lvShowAll = false; state.feedExpanded = false; state.selDec = '';
+    state.grounds = []; state.updates = []; state.criteria = { values: [], redLines: [], risk: 'medium', horizon: 'year' }; state.oporaFilter = 'all'; state.groundEdit = '';
   }
 
   function sanitizeImport(d) {
@@ -4358,6 +4535,23 @@ DATA.changelog = [
     if (typeof d.tplSourcesHidden === 'boolean') out.tplSourcesHidden = d.tplSourcesHidden;
     if (typeof d.onboardDone === 'boolean') out.onboardDone = d.onboardDone;
     if (refSubId(d.refTab)) out.refTab = d.refTab;
+    var gr = list('grounds');
+    if (gr) {
+      out.grounds = gr.filter(function (g) { return typeof g.claim === 'string' && g.claim.trim(); }).map(function (g) {
+        var st = ['known', 'checking', 'hypothesis', 'myth'].indexOf(g.status) >= 0 ? g.status : 'checking';
+        var sk = ['primary', 'review', 'expert', 'personal', 'unknown'].indexOf(g.sourceKind) >= 0 ? g.sourceKind : 'unknown';
+        var conf = Number(g.confidence); if (!isFinite(conf)) conf = 50; conf = Math.max(0, Math.min(100, Math.round(conf)));
+        var h = [];
+        if (Array.isArray(g.history)) h = g.history.filter(function (x) { return x && typeof x === 'object'; }).map(function (x) { return { date: typeof x.date === 'string' ? x.date : '', from: Number(x.from) || 0, to: Number(x.to) || 0, reason: typeof x.reason === 'string' ? x.reason : '' }; });
+        return { id: (typeof g.id === 'string' && g.id) ? g.id : ('g' + Date.now() + Math.random().toString(36).slice(2, 6)), claim: g.claim.trim(), status: st, confidence: conf, sourceKind: sk, source: typeof g.source === 'string' ? g.source : '', baseRate: typeof g.baseRate === 'string' ? g.baseRate : '', disconfirm: typeof g.disconfirm === 'string' ? g.disconfirm : '', reviewAt: typeof g.reviewAt === 'string' ? g.reviewAt : '', evidence: typeof g.evidence === 'string' ? g.evidence : '', history: h, createdAt: typeof g.createdAt === 'string' ? g.createdAt : '', updatedAt: typeof g.updatedAt === 'string' ? g.updatedAt : '' };
+      });
+    }
+    var up = list('updates'); if (up) out.updates = up.filter(function (u) { return u && typeof u === 'object'; });
+    if (d.criteria && typeof d.criteria === 'object' && !Array.isArray(d.criteria)) {
+      out.criteria = { values: Array.isArray(d.criteria.values) ? d.criteria.values.filter(function (x) { return typeof x === 'string'; }) : [], redLines: Array.isArray(d.criteria.redLines) ? d.criteria.redLines.filter(function (x) { return typeof x === 'string'; }) : [], risk: ['low', 'medium', 'high'].indexOf(d.criteria.risk) >= 0 ? d.criteria.risk : 'medium', horizon: ['month', 'year', 'years'].indexOf(d.criteria.horizon) >= 0 ? d.criteria.horizon : 'year' };
+    }
+    if (typeof d.oporaFilter === 'string') out.oporaFilter = d.oporaFilter;
+    if (typeof d.groundEdit === 'string') out.groundEdit = d.groundEdit;
     if (d.hypo && typeof d.hypo === 'object' && !Array.isArray(d.hypo)) {
       out.hypo = { way: typeof d.hypo.way === 'string' ? d.hypo.way : '', a: (d.hypo.a && typeof d.hypo.a === 'object' && !Array.isArray(d.hypo.a)) ? d.hypo.a : {}, d: (d.hypo.d && typeof d.hypo.d === 'object' && !Array.isArray(d.hypo.d)) ? d.hypo.d : {} };
     }
@@ -4510,6 +4704,11 @@ DATA.changelog = [
       state.fnFocus = '2';
       state.notes = [{ id: 'n_demo1', text: 'Демо-заметка: разбор отчёта Future of Jobs — что меняется в найме', dId: 'demo1', ts: Date.now(), done: false }];
       state.questions = [{ id: 'q_demo1', text: 'Почему одни команды быстрее учатся на ошибках?', source: 'демо: разговор', status: 'checking', ts: Date.now() }];
+      state.grounds = [
+        { id: 'g_demo1', claim: 'Сон 7–9 часов улучшает внимание и обучение', status: 'known', confidence: 80, sourceKind: 'review', source: 'Демо-пример: обзор исследований сна и когнитивных функций', baseRate: 'В исследованиях недосып стабильно ухудшает внимание и память', disconfirm: 'Если бы независимые исследования не находили связи между сном и вниманием', reviewAt: dPlus(90), evidence: 'Демо-пример для знакомства с разделом', history: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: 'g_demo2', claim: 'Соискатели готовы платить за AI-резюме', status: 'checking', confidence: 40, sourceKind: 'unknown', source: '', baseRate: 'Пока только 3 разговора — мало для вывода', disconfirm: 'Если 7 из 10 соискателей скажут, что не готовы платить', reviewAt: dPlus(30), evidence: 'Демо-пример: гипотеза проверяется за 30 дней', history: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      ];
+      state.criteria = { values: ['свобода', 'здоровье', 'смысл'], redLines: ['не работать ночами'], risk: 'medium', horizon: 'year' };
       state.abilities = { ai: 2, systems: 2, creative: 1, learning: 2, people: 1, clients: 1 };
       state.srs = [{ id: 's_demo1', q: 'О чём была демо-заметка?', a: 'Разбор отчёта Future of Jobs — что меняется в найме', due: dPlus(0), box: 0, src: 'note', ts: Date.now() }];
       state.srsShow = '';
@@ -4850,6 +5049,66 @@ DATA.changelog = [
       state.feedHidden[id] = true; save(); render(true);
     },
     feedHide: function (id) { state.feedHidden[id] = true; save(); render(true); },
+    filterGrounds: function (f) { state.oporaFilter = String(f || 'all'); save(); render(true); },
+    newGround: function () { state.groundEdit = ''; save(); if (state.tab === 'opora' && curSub(navSec(state.tab)) === 'check') render(true); else APP.openSub('opora', 'check'); },
+    editGround: function (id) {
+      var g = groundById(id); if (!g) return;
+      state.groundEdit = String(id); save();
+      state.tab = 'opora'; state.subs = state.subs || {}; state.subs.opora = 'check';
+      afterNav();
+      var el = $('gr_claim'); if (el) { try { el.focus(); } catch (e) {} }
+    },
+    saveGround: function () {
+      var c = $('gr_claim'), sk = $('gr_sourceKind'), src = $('gr_source'), br = $('gr_base'), dis = $('gr_disconfirm'), st = $('gr_status'), cf = $('gr_conf'), rv = $('gr_review'), ev = $('gr_evidence');
+      if (!c) return;
+      setFieldError('gr_claim_err', 'gr_claim', '');
+      setFieldError('gr_source_err', 'gr_source', '');
+      var claim = c.value.trim();
+      if (!claim) { setFieldError('gr_claim_err', 'gr_claim', 'Напишите утверждение одной фразой.'); c.focus(); return; }
+      var status = st ? st.value : 'checking';
+      if (!GROUND_STATUS.some(function (x) { return x[0] === status; })) status = 'checking';
+      var sourceKind = sk ? sk.value : 'unknown';
+      if (!GROUND_SOURCE.some(function (x) { return x[0] === sourceKind; })) sourceKind = 'unknown';
+      var source = src ? src.value.trim() : '';
+      if ((status === 'known' || status === 'myth') && !source) {
+        setFieldError('gr_source_err', 'gr_source', 'Для проверенного утверждения или мифа нужен источник — откуда это известно.');
+        if (src) src.focus();
+        return;
+      }
+      var conf = cf ? parseInt(cf.value, 10) : 60;
+      if (isNaN(conf)) conf = 60; conf = Math.max(0, Math.min(100, conf));
+      var reviewAt = rv && rv.value ? rv.value : isoPlusDays(30);
+      var evidence = ev ? ev.value.trim() : '';
+      var baseRate = br ? br.value.trim() : '';
+      var disconfirm = dis ? dis.value.trim() : '';
+      var now = new Date().toISOString();
+      var editId = state.groundEdit;
+      var old = editId ? groundById(editId) : null;
+      if (old) {
+        var oldConf = old.confidence, oldStatus = old.status;
+        old.claim = claim; old.status = status; old.confidence = conf; old.sourceKind = sourceKind; old.source = source; old.baseRate = baseRate; old.disconfirm = disconfirm; old.reviewAt = reviewAt; old.evidence = evidence; old.updatedAt = now;
+        if (oldConf !== conf || oldStatus !== status) {
+          old.history = Array.isArray(old.history) ? old.history : [];
+          old.history.push({ date: todayIso(), from: oldConf, to: conf, reason: oldStatus !== status ? 'изменён вердикт' : 'переоценка' });
+        }
+      } else {
+        state.grounds = state.grounds || [];
+        state.grounds.unshift({ id: 'g' + Date.now(), claim: claim, status: status, confidence: conf, sourceKind: sourceKind, source: source, baseRate: baseRate, disconfirm: disconfirm, reviewAt: reviewAt, evidence: evidence, history: [], createdAt: now, updatedAt: now });
+      }
+      state.groundEdit = ''; state.oporaFilter = 'all';
+      save(); APP.openSub('opora', 'grounds');
+    },
+    delGround: function (id) {
+      state.grounds = (state.grounds || []).filter(function (g) { return String(g.id) !== String(id); });
+      if (String(state.groundEdit) === String(id)) state.groundEdit = '';
+      save(); render(true);
+    },
+    saveCriteria: function () {
+      function arr(id) { var el = $(id); if (!el) return []; return el.value.split(/[,;\n]+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+      var risk = $('cr_risk'), hor = $('cr_horizon');
+      state.criteria = { values: arr('cr_values'), redLines: arr('cr_red'), risk: risk && ['low', 'medium', 'high'].indexOf(risk.value) >= 0 ? risk.value : 'medium', horizon: hor && ['month', 'year', 'years'].indexOf(hor.value) >= 0 ? hor.value : 'year' };
+      save(); render(true);
+    },
     addNote: function () {
       var t = $('nt_text'), d = $('nt_dec'); if (!t) return;
       setFieldError('nt_text_err', 'nt_text', '');
@@ -4956,7 +5215,7 @@ DATA.changelog = [
       render(true);
     },
     exportPlan: function () {
-      downloadText('sistema-rychagov-plan-' + new Date().toISOString().slice(0, 10) + '.md', buildPlanMd());
+      downloadText('fulcrum-plan-' + new Date().toISOString().slice(0, 10) + '.md', buildPlanMd());
     },
     importData: function (d) {
       var r = sanitizeImport(d);
@@ -4995,7 +5254,7 @@ DATA.changelog = [
       try {
         var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-        a.download = 'sistema-rychagov-backup.json';
+        a.download = 'fulcrum-backup.json';
         document.body.appendChild(a); a.click(); a.remove();
       } catch (e) {}
       render(true);
