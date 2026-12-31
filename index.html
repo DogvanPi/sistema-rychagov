@@ -1020,6 +1020,12 @@ html[data-theme="dark"]{color-scheme:dark}
 
 #qk_text{display:block;width:100%;box-sizing:border-box;min-height:96px;margin:8px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:3px;background:var(--panel);color:var(--ink);font:15px/1.45 var(--sans);resize:vertical}
 #qk_text:focus{outline:none;border-color:var(--accent)}
+
+.quick-choices{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
+.quick-choice{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:3px;background:var(--panel);cursor:pointer;min-height:54px;width:100%}
+.quick-choice:hover{border-color:var(--accent)}
+.quick-choice b{font:600 15px/1.3 var(--sans);color:var(--ink)}
+.quick-choice span{font-size:12.5px;line-height:1.4;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1031,7 +1037,7 @@ html[data-theme="dark"]{color-scheme:dark}
       <div class="brandtxt"><b>Fulcrum</b><small>личная система опоры</small></div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Разделы"></nav>
-    <button class="iconbtn quickbtn" id="quickBtn" onclick="APP.openQuick()" title="Быстро записать" aria-label="Быстро записать">+</button>
+    <button class="iconbtn quickbtn" id="quickBtn" onclick="APP.openQuick()" title="С чего начать" aria-label="С чего начать">+</button>
     <button class="iconbtn" id="aboutBtn" onclick="APP.openAbout()" title="О проекте" aria-label="О проекте">?</button>
     <button class="iconbtn" id="themeBtn" onclick="APP.toggleTheme()" title="Сменить тему" aria-label="Сменить тему">◐</button>
   </div>
@@ -1507,13 +1513,12 @@ html[data-theme="dark"]{color-scheme:dark}
       title: 'Четыре двери и Библиотека',
       lead: 'Опора → вопрос → решение → сверка.',
       bullets: [
-        'Сегодня — один следующий шаг, ваше решение и ближайшие сроки; кнопка «+ Записать» — для заметки, вопроса или шага.',
-        'Решения — простые шаги (сделать и закрыть) и решения с проверкой: вопрос, срок и результат.',
-        'Опора — проверенные утверждения и открытые вопросы (без вердикта и процентов).',
-        'Сверка — внутри «Решений»: что пора сверить, итоги и журнал «Что я теперь знаю».',
-        'Библиотека — всё, что помогает глубже: рычаги, тест, справочник, путь поиска, дайджест, копилка, повторение.'
+        'Сегодня — один следующий шаг, ваше решение и ближайшие сроки; кнопка «+» в шапке — с чего начать.',
+        'Решения — подобрать путь по рычагам (тест), простые шаги, решения с проверкой, сверка и итоги.',
+        'Опора — готовые проверенные опоры (рычаги), ваши личные опоры и открытые вопросы.',
+        'Библиотека — справочник, путь поиска, дайджест и вспомогательные инструменты.'
       ],
-      where: 'Первый шаг — «Опора → Проверить утверждение» или «+ Записать» в шапке.'
+      where: 'Первый шаг — «Решения → Подобрать путь» или «Опора → Готовые опоры».'
     },
     {
       kicker: 'Первый шаг',
@@ -1544,20 +1549,22 @@ html[data-theme="dark"]{color-scheme:dark}
     {
       kicker: 'Шаг 1 · Опора',
       title: 'Сначала — на что опираться',
-      lead: 'Опора — это проверенное утверждение, на которое можно ссылаться в решении. Она не обязана быть окончательной; важно знать её источник, уверенность и границы.',
+      lead: 'Есть две опоры. Готовая — то, что уже проверило человечество: рычаги, закономерности, методы. Личная — то, что вы проверили у себя. Начните с готовых: «Опора → Готовые опоры» или «Решения → Подобрать путь».',
       bullets: [
         'Четыре вопроса: что именно утверждается → откуда известно → что говорят данные помимо примера → что должно было бы вас переубедить.',
         'Вердикт: знаю / проверено · проверяю · гипотеза · миф; уверенность и дата пересмотра.',
-        'Миф — не контент ради контента, а след проверки: что оказалось опровергнуто.'
+        'Миф — не контент ради контента, а след проверки: что оказалось опровергнуто.',
+        'Если не знаете, с чего начать, откройте «Решения → Подобрать путь»: тест по рычагам подберёт проверенные варианты под вашу ситуацию.'
       ],
       where: 'Где: Опора → «Мои опоры», «Вопросы» и «Проверить утверждение» (режимы «Быстро» и «Углубить»).'
     },
     {
       kicker: 'Шаг 2 · Решения',
       title: 'Сначала решение — потом источники',
-      lead: 'Решение — это ваш выбор: что делать или чего не делать. Запишите 1–3 таких выбора на ближайшие недели. Под каждое — вопрос, на который пока нет ответа, и результат к сроку.',
+      lead: 'Решение — это ваш выбор: что делать или чего не делать. Не обязательно придумывать с нуля: тест по рычагам подберёт проверенные варианты под ситуацию, а вы выберете и проверите на себе.',
       bullets: [
-        'Решение: «Запускаю пилот с одной клиникой в этом месяце».',
+        'Если не знаете направление — «Подобрать путь» задаст 4 вопроса и предложит 2–3 рычага с черновиком первого решения.',
+        'Или своё решение: «Запускаю пилот с одной клиникой в этом месяце».',
         'Вопрос к решению: «Заплатит ли клиника за пилот — и сколько?».',
         'Свяжите решение с опорой: на чём вы стоите. Цена ошибки и обратимость помогают не перепутать смелый шаг с необратимым.',
         'Всё, что не помогает ответить на вопрос, — фон: это можно не читать.'
@@ -1567,14 +1574,14 @@ html[data-theme="dark"]{color-scheme:dark}
     {
       kicker: 'Шаг 3 · Библиотека и поиск',
       title: 'Под один вопрос — несколько источников по ролям',
-      lead: 'Библиотека — это не первый шаг, а инструменты, когда нужно глубже: путь поиска, справочник, рычаги, дайджест, копилка и повторение.',
+      lead: 'Библиотека — это не первый шаг, а справочник и инструменты, когда нужно глубже. Рычаги и тест теперь в ядре: «Опора → Готовые опоры» и «Решения → Подобрать путь».',
       bullets: [
         'Путь поиска: вопрос → источник → надёжность → триаж → вывод. Это действие из вопроса, а не отдельная «рабочая» вкладка.',
-        'Справочник: правила, как читать, источники и материалы. Рычаги — проверенные закономерности, тест и аудит — когда не знаете направление.',
-        'Дайджест — фильтр: стоит ли тратить время. Копилка — вопросы и заметки. Повторение — карточки по интервалам.',
+        'Справочник: правила, как читать, источники и материалы. Аудит и заработок — вспомогательные инструменты. Направление помогает выбрать тест в «Решениях».',
+        'Дайджест — фильтр: стоит ли тратить время. Повторение — карточки по интервалам. Вопросы живут в «Опоре».',
         'Не меньше 1/5 внимания — скептикам и несогласным; не можете назвать, что это меняет, — пропускайте.'
       ],
-      where: 'Где: Библиотека → Путь поиска, Справочник, Рычаги, Дайджест, Копилка, Повторение.'
+      where: 'Где: Решения → Подобрать путь; Опора → Готовые опоры; Библиотека → Справочник, Путь поиска, Дайджест, Повторение.'
     },
     {
       kicker: 'Шаг 4 · Сверка',
@@ -1592,13 +1599,13 @@ html[data-theme="dark"]{color-scheme:dark}
       title: 'Четыре двери и Библиотека',
       lead: 'Каждый следующий раздел продолжает предыдущий.',
       bullets: [
-        'Сегодня — один следующий шаг, ваше решение и ближайшие сроки; кнопка «+ Записать» — для заметки, вопроса или шага.',
-        'Решения — 1–3 активных выбора и вопрос под каждый; опоры, срок и результат.',
-        'Опора — проверенные утверждения и метод проверки.',
-        'Сверка и итоги — внутри «Решений»: сроки и журнал «Что я теперь знаю».',
-        'Библиотека — рычаги, тест, аудит, заработок, справочник, путь поиска, дайджест, копилка, повторение, наблюдение.'
+        'Сегодня — один следующий шаг, ваше решение и ближайшие сроки; кнопка «+» в шапке — с чего начать.',
+        'Решения — подобрать путь по рычагам, простые шаги и решения с проверкой; сроки и итоги.',
+        'Опора — готовые рычаги, ваши личные опоры и открытые вопросы.',
+        'Сверка и итоги — внутри «Решений»: что пора сверить и журнал «Что я теперь знаю».',
+        'Библиотека — справочник, путь поиска, дайджест, аудит, заработок, повторение, наблюдение.'
       ],
-      where: 'Первый шаг — «Опора → Проверить утверждение» или «+ Записать» в шапке.'
+      where: 'Первый шаг — «Решения → Подобрать путь» или «Опора → Готовые опоры».'
     }
   ],
 
@@ -2037,6 +2044,17 @@ html[data-theme="dark"]{color-scheme:dark}
 DATA.changelog = [
   {
     date: '31 декабря 2026',
+    title: 'Готовые опоры и подбор пути — снова в ядре',
+    items: [
+      '«Опора» теперь открывается с «Готовых опор»: 15 рычагов и 6 анти-рычагов с доказательствами и минимальным шагом. Любой рычаг можно взять в работу одним нажатием.',
+      'В «Решениях» появилась вкладка «Подобрать путь»: короткий тест по рычагам предлагает 2–3 проверенных варианта и черновик первого решения.',
+      'Первый экран и первый запуск начинаются с выбора пути, а не с пустого поля.',
+      'Кнопка «+» в шапке теперь открывает «С чего начать»: подобрать путь, готовые опоры, проверить утверждение или записать решение. Заметки и «шаг» из быстрой записи убраны.',
+      '«Библиотека» стала компактнее: справочник, путь поиска, дайджест и вспомогательные инструменты. Манифест, гид и «О проекте» переписаны под два слоя опоры.'
+    ]
+  },
+  {
+    date: '31 декабря 2026',
     title: 'Калибровка скрыта; «Сверка» — внутри «Решений»',
     items: [
       'В главном меню четыре раздела: Сегодня, Решения, Опора, Библиотека.',
@@ -2288,6 +2306,13 @@ DATA.changelog = [
     state.tab = 'decision'; state.subs = state.subs || {}; state.subs.decision = mappedCheckSub;
   }
   if (state.subs && state.subs.decision === 'calibration') state.subs.decision = 'questions';
+  if (state.subs && state.subs.base && ['levers', 'test', 'notes', 'pick'].indexOf(state.subs.base) >= 0) {
+    var oldBaseSub = state.subs.base;
+    state.tab = oldBaseSub === 'notes' ? 'opora' : (oldBaseSub === 'test' ? 'decision' : 'opora');
+    state.subs[state.tab] = oldBaseSub === 'test' ? 'path' : (oldBaseSub === 'notes' ? 'questions' : 'levers');
+    delete state.subs.base;
+  }
+  if (state.tab === 'base' && state.subs && ['levers', 'test', 'notes'].indexOf(state.subs.base) >= 0) { /* handled above */ }
   if (typeof state.oporaFilter !== 'string') state.oporaFilter = 'all';
   if (typeof state.groundEdit !== 'string') state.groundEdit = '';
   if (state.groundMode !== 'short' && state.groundMode !== 'full') state.groundMode = 'short';
@@ -2318,9 +2343,9 @@ DATA.changelog = [
 
   var NAV = [
     { id: 'today', name: 'Сегодня', lead: 'Один следующий шаг, ваше решение и ближайшие сроки' },
-    { id: 'decision', name: 'Решения', lead: 'Шаги, решения с проверкой, сроки и итоги', subs: [['questions', 'Мои решения'], ['due', 'Что пора сверить'], ['review', 'Итоги']] },
-    { id: 'opora', name: 'Опора', lead: 'На что вы опираетесь: проверенные утверждения и открытые вопросы — без обязательных процентов и дат.', subs: [['grounds', 'Мои опоры'], ['questions', 'Вопросы'], ['check', 'Проверить утверждение']] },
-    { id: 'base', name: 'Библиотека', library: true, lead: 'Рычаги, тест, справочник, дайджест, заметки и повторение — всё, что помогает, когда нужно глубже. Это не первый шаг.', subs: [['index', 'Библиотека'], ['levers', 'Рычаги'], ['test', 'Тест'], ['audit', 'Аудит рычагов'], ['earn', 'Заработок'], ['rules', 'Путь поиска'], ['ref', 'Справочник'], ['digest', 'Дайджест'], ['notes', 'Заметки'], ['repeat', 'Повторение'], ['functions', 'Наблюдение']] }
+    { id: 'decision', name: 'Решения', lead: 'Подобрать путь по рычагам, выбрать шаг или решение с проверкой', subs: [['questions', 'Мои решения'], ['path', 'Подобрать путь'], ['due', 'Что пора сверить'], ['review', 'Итоги']] },
+    { id: 'opora', name: 'Опора', lead: 'Готовые опоры человечества, ваши проверенные опоры, вопросы и проверка утверждений', subs: [['levers', 'Готовые опоры'], ['grounds', 'Мои опоры'], ['questions', 'Вопросы'], ['check', 'Проверить утверждение']] },
+    { id: 'base', name: 'Библиотека', library: true, lead: 'Справочник, путь поиска, дайджест и вспомогательные инструменты — когда нужно глубже. Рычаги и тест теперь в «Опóре» и «Решениях».', subs: [['index', 'Библиотека'], ['audit', 'Аудит рычагов'], ['earn', 'Заработок'], ['rules', 'Путь поиска'], ['ref', 'Справочник'], ['digest', 'Дайджест'], ['repeat', 'Повторение'], ['functions', 'Наблюдение']] }
   ];
   var ABILITIES = [
     ['ai', 'ИИ-грамотность', 'Что делегировать, что понимать и проверять.'],
@@ -2351,9 +2376,9 @@ DATA.changelog = [
   function refSubId(id) { return REF_TABS.some(function (x) { return x[0] === id; }) ? id : ''; }
   /* старые имена вкладок → раздел/подраздел (совместимость go() и сохранённого состояния) */
   var OLD_TABS = {
-    overview: ['today', ''], anketa: ['base', 'test'], audit: ['base', 'audit'],
+    overview: ['today', ''], anketa: ['decision', 'path'], audit: ['base', 'audit'],
     decisions: ['decision', 'questions'], stream: ['base', 'digest'],
-    levers: ['base', 'levers'], knowledge: ['base', 'ref'], base: ['base', 'index'], check: ['decision', 'due']
+    levers: ['opora', 'levers'], knowledge: ['base', 'ref'], base: ['base', 'index'], check: ['decision', 'due']
   };
   /* разделы v3 (2026-12-29) → v4/v5: карта для сохранённого state.tab, go() и старых hash-ссылок */
   var LEGACY_SECTIONS = { razbor: ['decision', 'questions'], plan: ['base', 'rules'], potok: ['base', 'digest'], library: ['base', 'levers'], what: ['base', 'index'], search: ['base', 'index'], check: ['decision', 'due'] };
@@ -2362,9 +2387,9 @@ DATA.changelog = [
     check: { due: ['decision', 'due'], review: ['decision', 'review'], calibration: ['decision', 'questions'], steps: ['decision', 'review'], plan: ['decision', 'review'] },
     plan: { rules: ['base', 'rules'], rhythm: ['decision', 'review'], checklist: ['decision', 'review'] },
     potok: { radar: ['base', 'digest'], notes: ['base', 'notes'], sources: ['base', 'ref'] },
-    library: { levers: ['base', 'levers'], audit: ['base', 'audit'], knowledge: ['base', 'ref'], materials: ['base', 'ref'], earn: ['base', 'earn'], archive_anketa: ['base', 'test'] },
-    what: { levers: ['base', 'levers'], test: ['base', 'test'], audit: ['base', 'audit'], earn: ['base', 'earn'], pick: ['base', 'levers'] },
-    search: { rules: ['base', 'rules'], ref: ['base', 'ref'], reading: ['base', 'ref'], principles: ['base', 'ref'], sources: ['base', 'ref'], materials: ['base', 'ref'], digest: ['base', 'digest'], notes: ['base', 'notes'] }
+    library: { levers: ['opora', 'levers'], audit: ['base', 'audit'], knowledge: ['base', 'ref'], materials: ['base', 'ref'], earn: ['base', 'earn'], archive_anketa: ['decision', 'path'] },
+    what: { levers: ['opora', 'levers'], test: ['decision', 'path'], audit: ['base', 'audit'], earn: ['base', 'earn'], pick: ['opora', 'levers'] },
+    search: { rules: ['base', 'rules'], ref: ['base', 'ref'], reading: ['base', 'ref'], principles: ['base', 'ref'], sources: ['base', 'ref'], materials: ['base', 'ref'], digest: ['base', 'digest'], notes: ['opora', 'questions'] }
   };
   function legacyTarget(secId, subId) {
     if (!LEGACY_SECTIONS[secId]) return null;
@@ -2374,7 +2399,7 @@ DATA.changelog = [
     return { sec: m[0], sub: m[1] || '' };
   }
   /* v4 подвкладки, переехавшие в другой раздел (старые hash-ссылки) */
-  var SUB_REDIRECTS = { check: { steps: ['decision', 'review'], calibration: ['decision', 'questions'] }, decision: { plan: ['decision', 'review'], calibration: ['decision', 'questions'] }, what: { pick: ['base', 'levers'] } };
+  var SUB_REDIRECTS = { base: { levers: ['opora', 'levers'], test: ['decision', 'path'], notes: ['opora', 'questions'], pick: ['opora', 'levers'] }, check: { steps: ['decision', 'review'], calibration: ['decision', 'questions'] }, decision: { plan: ['decision', 'review'], calibration: ['decision', 'questions'] }, what: { pick: ['opora', 'levers'] } };
   function subRedirect(secId, subId) {
     var m = SUB_REDIRECTS[secId] && SUB_REDIRECTS[secId][subId];
     return m ? { sec: m[0], sub: m[1] } : null;
@@ -2596,10 +2621,11 @@ DATA.changelog = [
   function freshLandingHtml() {
     return '<section class="hero todayhero fr-landing">' +
       '<div class="kicker">Fulcrum · личная система опоры</div>' +
-      '<h1>Не читайте всё подряд.<br><em>Найдите, на что опереться.</em></h1>' +
-      '<p class="lead">Информации всё больше, а убедительные ответы ИИ всё дешевле. Fulcrum помогает проверить утверждение, выбрать решение и сверить его с фактом.</p>' +
+      '<h1>Не начинайте с нуля.<br><em>Начните с проверенного.</em></h1>' +
+      '<p class="lead">Человечество уже накопило проверенные варианты. Fulcrum помогает выбрать путь под вашу ситуацию, проверить своё утверждение и увидеть, что получилось на самом деле.</p>' +
       '<div class="herobtns">' +
-      '<button class="btn primary" onclick="APP.openFirstRun()">Начать с одного утверждения →</button>' +
+      '<button class="btn primary" onclick="APP.startPick()">Подобрать путь по рычагам →</button>' +
+      '<button class="btn" onclick="APP.openFirstRun()">Проверить своё утверждение</button>' +
       '<button class="btn" onclick="APP.loadDemo()">Посмотреть на примере</button>' +
       '</div>' +
       '<p class="small muted" style="margin-top:14px">Без регистрации. Данные хранятся только в вашем браузере. <button class="linkbtn" onclick="APP.openGuide()">Как это работает</button></p>' +
@@ -2626,10 +2652,10 @@ DATA.changelog = [
     var body = '';
     if (step === 0) {
       body = '<h1 class="fr-h1">Вам не нужно читать больше.<br><em>Нужно понять, на что опираться.</em></h1>' +
-        '<p class="fr-lead">Начнём с одного вопроса. Займёт меньше двух минут — и у вас останется своя опора или своё решение.</p>' +
+        '<p class="fr-lead">Не обязательно начинать с нуля: можно подобрать путь по уже проверенным рычагам или проверить своё утверждение. Займёт меньше двух минут.</p>' +
         '<div class="fr-entries">' +
-        '<button class="fr-entry" onclick="APP.frEntry(\'claim\')"><span class="fr-entrynum">01</span><b>Проверить утверждение</b><span>«Звучит убедительно — но так ли это?»</span></button>' +
-        '<button class="fr-entry" onclick="APP.frEntry(\'direction\')"><span class="fr-entrynum">02</span><b>Понять, на что опираться</b><span>«Не знаю, чему верить и что делать»</span></button>' +
+        '<button class="fr-entry" onclick="APP.startPick()"><span class="fr-entrynum">01</span><b>Подобрать путь по рычагам</b><span>«Не знаю, с чего начать — покажите проверенные варианты»</span></button>' +
+        '<button class="fr-entry" onclick="APP.frEntry(\'claim\')"><span class="fr-entrynum">02</span><b>Проверить утверждение</b><span>«Звучит убедительно — но так ли это?»</span></button>' +
         '<button class="fr-entry" onclick="APP.frEntry(\'decision\')"><span class="fr-entrynum">03</span><b>Проверить откладываемое решение</b><span>«Есть выбор, который я не решаюсь сделать»</span></button>' +
         '</div>' +
         '<div class="fr-links"><button class="linkbtn" onclick="APP.frSkip()">Пропустить</button><span class="dotsep">·</span><button class="linkbtn" onclick="APP.loadDemo()">Посмотреть на примере</button></div>';
@@ -2784,7 +2810,7 @@ DATA.changelog = [
     var steps = openSteps();
     var dueSteps = steps.filter(function (x) { return x.due && x.due <= today; });
     if (!hasAnswers() && !ds.length && !digestDone && planDone() === 0) {
-      return { title: 'Пройти тест: что делать', text: 'Четыре вопроса о вашей ситуации подскажут, на что тратить время и с какого рычага начать.', btn: 'Пройти тест', go: "APP.openSub('base','test')" };
+      return { title: 'Подобрать путь: тест по рычагам', text: 'Короткий тест по вашей ситуации подскажет, какие проверенные рычаги взять первыми.', btn: 'Подобрать путь', go: "APP.openSub('decision','path')" };
     }
     if (dueDec.length || dueG.length) {
       var parts = [];
@@ -2805,7 +2831,7 @@ DATA.changelog = [
     if (steps.length) {
       return { title: (steps.length === 1 ? 'Сделать шаг: ' + steps[0].title : 'Открытые шаги: ' + steps.length), text: 'Простое действие без проверки — отметьте «Сделано», когда выполните.', btn: 'Открыть шаги', go: "APP.openSub('decision','questions')" };
     }
-    return { title: 'Сейчас ничего срочного', text: 'Активных решений и сроков нет. Если появится мысль — просто запишите её; если важный выбор — оформите решение с проверкой.', btn: '+ Записать', go: "APP.openQuick()" };
+    return { title: 'Сейчас ничего срочного', text: 'Активных решений и сроков нет. Можно подобрать путь по рычагам — или записать своё решение, когда появится важный выбор.', btn: 'Подобрать путь', go: "APP.openSub('decision','path')" };
   }
   function hasAnyData() {
     return !!(hasAnswers() || (state.decisions || []).length || (state.forecasts || []).length || (state.notes || []).length || (state.questions || []).length ||
@@ -2978,9 +3004,9 @@ DATA.changelog = [
       return '<div class="section-label">Тихий журнал</div>' +
         '<article class="bet-ticket empty" id="todayTicket"><div class="ticket-top"><span class="tag">Свободно</span></div>' +
         '<h3>Сейчас ничего срочного</h3>' +
-        '<p class="small muted" style="margin:0 0 14px">Активного решения или шага нет. Можно просто записать мысль — или создать решение с проверкой, когда появится важный выбор.</p>' +
-        '<div class="row"><button class="btn sm primary" onclick="APP.openQuick()">+ Записать</button>' +
-        '<button class="btn sm ghost" onclick="APP.openNewBet(\'decision\')">Решение с проверкой</button></div></article>';
+        '<p class="small muted" style="margin:0 0 14px">Активного решения или шага нет. Можно подобрать путь по проверенным рычагам — или записать своё решение, когда появится важный выбор.</p>' +
+        '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'decision\',\'path\')">Подобрать путь</button>' +
+        '<button class="btn sm ghost" onclick="APP.openNewBet(\'decision\')">Своё решение</button></div></article>';
     }
     var dleft = d.due ? Math.ceil((new Date(d.due) - Date.now()) / 864e5) : null;
     var dueTxt = d.due ? ('срок · ' + prettyDateRu(d.due)) : 'без срока';
@@ -3047,7 +3073,7 @@ DATA.changelog = [
       '<p>' + esc(na.text) + '</p>' +
       '<button class="btn" onclick="' + na.go + '">' + esc(na.btn) + ' <span aria-hidden="true">→</span></button></section>';
     return demoBar() +
-      '<div class="meta-line"><span>' + esc(todayRuLine()) + '</span><button class="linkbtn qlink" onclick="APP.openQuick()">+ Записать</button></div>' +
+      '<div class="meta-line"><span>' + esc(todayRuLine()) + '</span><button class="linkbtn qlink" onclick="APP.openQuick()">С чего начать</button></div>' +
       '<div class="todayhead"><h1>' + esc(hh.big) + (hh.em ? '<br> <em>' + esc(hh.em) + '</em>' : '') + '</h1></div>' +
       '<div class="cols todaycols"><div class="todaymain">' + nextBlock + todayTicket() + '</div>' + todayAside() + '</div>' +
       backupNudgeHtml();
@@ -3512,7 +3538,7 @@ DATA.changelog = [
       (deepLeft ? '<button class="btn sm" onclick="APP.testDeepen()">Уточнить ответы (+' + deepLeft + ')</button>' : '') +
       '<button class="btn sm ghost" onclick="APP.startWizard(true)">Изменить ответы</button>' +
       '<button class="btn sm ghost" onclick="APP.clearAnketa()">Пройти заново</button>' +
-      '<button class="btn sm ghost" onclick="APP.openSub(\'what\',\'pick\')">Как выбрать рычаг</button></div>';
+      '<button class="btn sm ghost" onclick="APP.openSub(\'opora\',\'levers\')">К готовым опорам</button></div>';
     return h;
   }
 
@@ -3578,8 +3604,9 @@ DATA.changelog = [
     if (!ds.length) {
       return '<div class="dec-empty">' +
         '<div class="kicker">Мои решения</div>' +
-        '<h2 style="margin-top:2px">Что хотите записать?</h2>' +
-        '<p class="sub">Шаг — простое действие без проверки. Решение с проверкой — выбор и вопрос, на который пока нет ответа.</p>' +
+        '<h2 style="margin-top:2px">С чего начать?</h2>' +
+        '<p class="sub">Можно подобрать готовый путь по проверенным рычагам — или записать своё решение, если выбор уже созрел.</p>' +
+        '<div class="row" style="margin-bottom:12px"><button class="btn primary" onclick="APP.openSub(\'decision\',\'path\')">Подобрать путь по рычагам →</button></div>' +
         (state.free ? '<div class="quote">Вопрос, который вы хотели проверить: «' + esc(state.free) + '».</div>' : '') +
         (form || '') +
         '<p class="note" style="margin-top:8px"><button class="linkbtn" onclick="APP.openSub(\'base\',\'test\')">Не знаете направление? Пройти тест: что делать →</button></p></div>';
@@ -3658,7 +3685,7 @@ DATA.changelog = [
       return '<button class="segbtn' + (filter === x[0] ? ' on' : '') + '" onclick="APP.setDecFilter(\'' + x[0] + '\')" aria-pressed="' + (filter === x[0] ? 'true' : 'false') + '">' + x[1] + ' (' + x[2] + ')</button>';
     }).join('');
     return '<div class="dc-toolbar"><div><span class="small muted">Решений в работе: ' + fullActive.length + ' из 3 · шагов: ' + active.filter(function (x) { return x.kind === 'step'; }).length + ' · всего: ' + ds.length + '</span></div>' +
-      '<button class="btn primary" onclick="APP.openNewBet()">Добавить +</button></div>' +
+      '<div class="row"><button class="btn ghost" onclick="APP.openSub(\'decision\',\'path\')">Подобрать путь</button><button class="btn primary" onclick="APP.openNewBet()">Добавить +</button></div></div>' +
       '<div class="seg dec-filter" role="group" aria-label="Фильтр">' + filters + '</div>' +
       '<div class="bets-grid"><div><div class="section-label">Список</div><div class="bet-list">' + list + '</div></div>' + detail + '</div>' +
       (fullActive.length < 3 ? '<div class="dec-form-wrap">' + form + '</div>' : form);
@@ -3947,7 +3974,7 @@ DATA.changelog = [
       (DATA.leverPrinciples || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
       '<p class="small muted">Сильные (S) — делать первым; средние (A) — высокий рычаг, если подходит ситуация; анти-рычаги — переоценённое и ловушки. ★★★ сильная эмпирика · ★★ сходящиеся данные или теория · ★ эвристика и практика.</p></div></details>';
     return '<p class="sub">15 рычагов и 6 анти-рычагов: что умножает результат, а что только кажется полезным. Нажмите на карточку — суть, научная опора, минимальный шаг и ритм.</p>' +
-      '<div class="row" style="margin-bottom:10px"><button class="btn sm ghost" onclick="APP.openSub(\'what\',\'test\')">Тест: что делать</button><button class="btn sm ghost" onclick="APP.openSub(\'what\',\'audit\')">Аудит: что уже работает</button></div>' +
+      '<div class="row" style="margin-bottom:10px"><button class="btn sm primary" onclick="APP.openSub(\'decision\',\'path\')">Подобрать путь: тест по рычагам →</button><button class="btn sm ghost" onclick="APP.openSub(\'base\',\'audit\')">Аудит: что уже работает</button></div>' +
       '<details class="acc" id="pickGuide"><summary>Как выбрать рычаг под свой случай</summary><div class="accbody">' + viewPick(true) + '</div></details>' +
       principles +
       '<details class="acc"><summary>Карта: 4 контура и 15 рычагов</summary><div class="accbody"><p class="small muted">Клик по узлу — суть, научная опора и минимальный шаг.</p>' + mapBlock() + '</div></details>' +
@@ -4725,13 +4752,13 @@ DATA.changelog = [
       return '<li class="dfstep"><b>' + (i + 1) + '. ' + esc(st.q) + '</b><div class="small muted">' + esc(st.a) + '</div></li>';
     }).join('');
     var head = inner ? '' : '<div class="card" style="margin-bottom:12px"><b>С чего начать:</b> <span class="small muted">новичку — «Тест» → «Что уже работает» → один рычаг. Эта страница — справочник, если вы уже знаете, что выбирать.</span>' +
-      '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'what\',\'test\')">Пройти тест</button>' +
-      '<button class="btn sm" onclick="APP.openSub(\'what\',\'audit\')">Что уже работает</button></div></div>';
+      '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'decision\',\'path\')">Пройти тест</button>' +
+      '<button class="btn sm" onclick="APP.openSub(\'base\',\'audit\')">Что уже работает</button></div></div>';
     var tail = inner
-      ? '<div class="row" style="margin-top:6px"><button class="btn sm" onclick="APP.openSub(\'what\',\'test\')">Пройти тест</button><button class="btn sm ghost" onclick="APP.openSub(\'what\',\'audit\')">Что уже работает</button></div>'
-      : '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'what\',\'test\')">Пройти тест: что делать →</button>' +
-        '<button class="btn sm" onclick="APP.openSub(\'what\',\'audit\')">Что уже работает</button>' +
-        '<button class="btn sm ghost" onclick="APP.openSub(\'what\',\'levers\')">К списку рычагов</button></div>';
+      ? '<div class="row" style="margin-top:6px"><button class="btn sm" onclick="APP.openSub(\'decision\',\'path\')">Пройти тест</button><button class="btn sm ghost" onclick="APP.openSub(\'base\',\'audit\')">Что уже работает</button></div>'
+      : '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'decision\',\'path\')">Пройти тест: что делать →</button>' +
+        '<button class="btn sm" onclick="APP.openSub(\'base\',\'audit\')">Что уже работает</button>' +
+        '<button class="btn sm ghost" onclick="APP.openSub(\'opora\',\'levers\')">К списку рычагов</button></div>';
     return head + '<p class="sub">' + esc(F.lead || '') + '</p>' +
       (F.formula ? '<div class="card minstep"><b>Формула рычага</b>' + esc(F.formula) + '</div>' : '') +
       '<div class="card"><ol class="ulist">' + steps + '</ol></div>' +
@@ -4912,21 +4939,19 @@ DATA.changelog = [
       return '<button class="base-card" onclick="APP.openSub(\'base\',\'' + it[0] + '\')"><b>' + esc(it[1]) + '</b><span>' + esc(it[2]) + '</span></button>';
     };
     var core = [
-      ['levers', 'Рычаги', '15 рычагов и 6 анти-рычагов: на что опираются сильные решения.'],
       ['ref', 'Справочник', 'Правила, как читать, источники и материалы.'],
-      ['rules', 'Путь поиска', 'Как проверять вопрос: источник → суть → надёжность → триаж → вывод.']
+      ['rules', 'Путь поиска', 'Как проверять вопрос: источник → суть → надёжность → триаж → вывод.'],
+      ['digest', 'Дайджест', 'Лента и разбор источников под ваш вопрос.']
     ];
     var more = [
-      ['test', 'Тест: что делать', '23 вопроса, чтобы увидеть направление и первый шаг.'],
       ['audit', 'Аудит рычагов', 'Что уже работает у вас — и что усилить первым.'],
       ['earn', 'Заработок', '26 способов применить навыки и проверить спрос.'],
-      ['digest', 'Дайджест', 'Лента и разбор источников под ваш вопрос.'],
-      ['notes', 'Заметки', 'Короткие заметки и ссылки, которые стоит сохранить.'],
       ['repeat', 'Повторение', 'Карточки для повторения по интервалам.'],
       ['functions', 'Наблюдение', 'Функции наблюдения за полем: факты, карта, раннее предупреждение, проверка решений.']
     ];
-    return '<p class="sub">Здесь живут инструменты, которые помогают глубже. Первый шаг — всегда «Сегодня»: опора, вопрос, решение и сверка.</p>' +
-      '<section class="base-group base-core"><div class="base-grouphead"><h3>Основное</h3><span class="small muted">С чего начать, если нужен справочник или направление</span></div>' +
+    return '<p class="sub">Здесь — справочник и вспомогательные инструменты, когда нужно глубже. Начать лучше с «Опоры»: там готовые проверенные опоры — рычаги — и ваши личные опоры. Если не знаете направление, откройте «Решения → Подобрать путь».</p>' +
+      '<div class="row" style="margin-bottom:12px"><button class="btn sm primary" onclick="APP.openSub(\'decision\',\'path\')">Подобрать путь →</button><button class="btn sm ghost" onclick="APP.openSub(\'opora\',\'levers\')">Готовые опоры →</button></div>' +
+      '<section class="base-group base-core"><div class="base-grouphead"><h3>Основное</h3><span class="small muted">Справочник и поиск под вопрос</span></div>' +
       '<div class="base-grid">' + core.map(card).join('') + '</div></section>' +
       '<details class="acc base-more" id="baseMore"><summary>Ещё инструменты <span class="muted small">' + more.length + '</span></summary><div class="accbody">' +
       '<p class="small muted" style="margin:2px 0 10px">Это не обязательная часть пути: открывайте, когда нужно глубже или когда не знаете, с чего начать.</p>' +
@@ -4946,7 +4971,7 @@ DATA.changelog = [
   }
 
   var SUBVIEWS = {
-    index: viewBaseHub, test: viewAnketa, pick: viewPick, levers: viewLevers, audit: viewAudit, earn: viewEarn,
+    index: viewBaseHub, test: viewAnketa, path: viewAnketa, pick: viewPick, levers: viewLevers, audit: viewAudit, earn: viewEarn,
     questions: viewQuestions, grounds: viewOpora, check: viewGroundCheck, repeat: viewRepeat, functions: viewFunctions,
     rules: viewRules, ref: viewRef, principles: viewPrinciples, reading: viewKnowledge, sources: viewSources, digest: viewRadar, notes: viewNotes, materials: viewMaterials,
     calibration: viewForecasts, review: viewRhythm, due: viewDue, plan: viewChecklist, steps: viewChecklist
@@ -5009,7 +5034,7 @@ DATA.changelog = [
     }
     app.innerHTML = html;
     if (sec.id === 'base' && sub === 'audit') updateAuditUI();
-    if (sec.id === 'base' && sub === 'levers') applyLeverFilter();
+    if ((sec.id === 'base' || sec.id === 'opora') && sub === 'levers') applyLeverFilter();
     if (!keepScroll) window.scrollTo(0, 0);
   }
 
@@ -5361,9 +5386,9 @@ DATA.changelog = [
         '<p class="sub"><b>Цель:</b> меньше читать, точнее решать и учиться на результатах. Сначала — ваши решения и вопросы, потом источники под них. 95% можно пропускать.</p>' +
         '<ul class="why">' +
         '<li><b>Сегодня</b> — один следующий шаг, ваше решение и ближайшие сроки. Кнопка <b>+ Записать</b> в шапке — быстрая заметка, вопрос или шаг.</li>' +
-        '<li><b>Решения</b> — простые шаги, решения с проверкой, «Что пора сверить» и итоги: что сделано и что получилось.</li>' +
-        '<li><b>Опора</b> — короткие и полные проверенные утверждения, а также открытые вопросы без вердикта и процентов.</li>' +
-        '<li><b>Библиотека</b> — рычаги, справочник, путь поиска и ещё инструменты — когда нужно глубже.</li>' +
+        '<li><b>Решения</b> — подобрать путь по рычагам (тест), простые шаги, решения с проверкой, «Что пора сверить» и итоги.</li>' +
+        '<li><b>Опора</b> — готовые проверенные опоры (рычаги), ваши личные опоры, вопросы и проверка утверждений.</li>' +
+        '<li><b>Библиотека</b> — справочник, путь поиска, дайджест и вспомогательные инструменты — когда нужно глубже.</li>' +
         '</ul>' +
         '<p class="small"><b>На чём основано:</b> ценность информации через влияние на решение (VoI); исследования обучения (повторение, обратная связь, объяснение) и дебаясинга. Честно: для личных решений прямых больших исследований мало — это дисциплина и обратная связь, а не гарантия.</p>' +
         '<p class="small"><b>Чего не обещаем:</b> «беспроигрышных» рычагов, гарантированного дохода и замены врачу, юристу или финансовому советнику. Рычаг — действие с положительным ожиданием и низким риском катастрофы.</p>' +
@@ -5429,6 +5454,14 @@ DATA.changelog = [
     toggleTemplateSources: function () {
       state.tplSourcesHidden = !state.tplSourcesHidden; save(); render(true);
     },
+    leverToStep: function (id) {
+      var L = DATA.levers[id]; if (!L) return;
+      state.decisions = state.decisions || [];
+      var sid = 'd' + Date.now();
+      state.decisions.unshift({ id: sid, kind: 'step', title: L.minStep, due: '', status: 'open', leverId: id });
+      state.selDec = sid; state.decFilter = 'all'; state.newDecMode = 'step'; state.stepUpgradeId = '';
+      hideModal(); save(); APP.openSub('decision', 'questions');
+    },
     openLever: function (id) {
       var L = DATA.levers[id]; if (!L) return;
       var dots = Array(L.ev + 1).join('●') + Array(3 - L.ev + 1).join('○');
@@ -5441,50 +5474,27 @@ DATA.changelog = [
         '<div class="minstep"><b>Минимальный шаг</b>' + esc(L.minStep) + '</div>' +
         '<div class="evline"><span class="dots">' + dots + '</span><span>' + evnote + '</span>' + (L.rhythm ? '<span class="chip">ритм: ' + esc(L.rhythm) + '</span>' : '') + '</div>' +
         '<div class="evline">Источники: ' + L.refs.map(function (r) { return '<span class="chip">' + esc(r) + '</span>'; }).join(' ') + '</div>' +
-        '<div class="row"><button class="btn sm" onclick="APP.go(\'audit\')">Оценить в аудите →</button></div>');
+        '<div class="row"><button class="btn sm primary" onclick="APP.leverToStep(\'' + id + '\')">Взять в работу: минимальный шаг →</button>' +
+        '<button class="btn sm ghost" onclick="APP.closeModal();APP.openSub(\'base\',\'audit\')">Оценить в аудите</button></div>');
     },
     closeModal: function () { hideModal(); },
     openQuick: function () {
-      var kinds = [['note', 'Заметка', 'просто сохранить'], ['question', 'Вопрос', 'то, что хочется проверить'], ['step', 'Шаг', 'простое действие без проверки']];
       showModal('<button class="mx" onclick="APP.closeModal()" aria-label="Закрыть">✕</button>' +
-        '<div class="kicker">Быстрая запись</div><h2>Что записать?</h2>' +
-        '<p class="small muted">Не нужно выбирать тип заранее: напишите мысль и нажмите, куда её сохранить. Всё остаётся в вашем браузере.</p>' +
-        '<textarea id="qk_text" rows="3" aria-label="Текст записи" placeholder="Например: «Позвонить клиенту» или «Почему в этой книге учат именно так?»"></textarea>' +
-        '<div class="ferr" id="qk_err" role="alert"></div>' +
-        '<div class="quick-types">' +
-        kinds.map(function (k, i) { return '<button class="btn sm' + (i === 0 ? ' primary' : '') + '" onclick="APP.quickSave(\'' + k[0] + '\')">' + esc(k[1]) + '</button>'; }).join('') +
-        '</div><p class="quick-note small muted">Заметка — просто сохранить. Вопрос — то, что хочется проверить, без вердикта. Шаг — действие без вопроса и сверки. <button class="linkbtn" onclick="APP.closeModal();APP.openNewBet(\'decision\')">Решение с проверкой →</button></p>', 'quick');
-      var el = $('qk_text'); if (el) { try { el.focus(); } catch (e) {} }
+        '<div class="kicker">С чего начать</div><h2>На что вам нужна опора?</h2>' +
+        '<p class="small muted">Можно выбрать из уже проверенного или начать со своей ситуации. Всё остаётся в вашем браузере.</p>' +
+        '<div class="quick-choices">' +
+        '<button class="quick-choice" onclick="APP.closeModal();APP.openSub(\'decision\',\'path\')"><b>Подобрать путь</b><span>Короткий тест по рычагам: что делать первым в вашей ситуации</span></button>' +
+        '<button class="quick-choice" onclick="APP.closeModal();APP.openSub(\'opora\',\'levers\')"><b>Готовые опоры</b><span>15 рычагов и 6 анти-рычагов: что уже проверено человечеством</span></button>' +
+        '<button class="quick-choice" onclick="APP.closeModal();APP.openSub(\'opora\',\'check\')"><b>Проверить утверждение</b><span>«Звучит убедительно — но на чём это держится?»</span></button>' +
+        '<button class="quick-choice" onclick="APP.closeModal();APP.openNewBet(\'decision\')"><b>Записать решение</b><span>Есть выбор и вопрос, на который пока нет ответа</span></button>' +
+        '</div>', 'quick');
     },
-    quickSave: function (kind) {
-      var el = $('qk_text'); if (!el) return;
-      setFieldError('qk_err', 'qk_text', '');
-      var text = String(el.value || '').trim();
-      if (!text) { setFieldError('qk_err', 'qk_text', 'Напишите мысль одной строкой.'); el.focus(); return; }
-      var now = Date.now(), label, dest, open;
-      if (kind === 'question') {
-        state.questions = state.questions || [];
-        state.questions.unshift({ id: 'q' + now, text: text, source: '', status: 'spark', ts: now, dId: '' });
-        label = 'Вопрос сохранён'; dest = 'Он лежит в «Опора → Вопросы».'; open = "APP.closeModal();APP.openSub('opora','questions')";
-      } else if (kind === 'step') {
-        state.decisions = state.decisions || [];
-        state.decisions.unshift({ id: 'd' + now, kind: 'step', title: text, due: '', status: 'open' });
-        label = 'Шаг записан'; dest = 'Он лежит в «Решения → Мои решения» — в шагах.'; open = "APP.closeModal();APP.openSub('decision','questions')";
-      } else {
-        state.notes = state.notes || [];
-        state.notes.unshift({ id: 'n' + now, text: text, dId: '', ts: now, done: false });
-        label = 'Заметка сохранена'; dest = 'Она лежит в «Библиотека → Заметки».'; open = "APP.closeModal();APP.openSub('base','notes')";
-      }
-      save(); render(true);
-      showModal('<button class="mx" onclick="APP.closeModal()" aria-label="Закрыть">✕</button>' +
-        '<div class="kicker">Сохранено</div><h2>' + esc(label) + '</h2>' +
-        '<p class="sub">' + esc(dest) + '</p>' +
-        '<div class="card" style="margin:10px 0 14px"><p style="margin:0">' + esc(text) + '</p></div>' +
-        '<div class="row"><button class="btn sm primary" onclick="' + open + '">Открыть →</button>' +
-        '<button class="btn sm ghost" onclick="APP.closeModal()">Готово</button></div>', 'quick');
+    startPick: function () {
+      state.onboardDone = true; state.firstRunDone = true;
+      hideModal(); save(); APP.openSub('decision', 'path');
     },
     openLeverPicker: function () {
-      APP.openSub('what', 'levers');
+      APP.openSub('opora', 'levers');
       var d = $('pickGuide');
       if (d) { d.open = true; try { d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
     },
@@ -5655,7 +5665,7 @@ DATA.changelog = [
       state.decisions = state.decisions || [];
       var due = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
       var nid = 'd' + Date.now();
-      state.decisions.unshift({ id: nid, title: d.title, question: d.question || '', artifact: d.artifact || '', due: due, status: 'open' });
+      state.decisions.unshift({ id: nid, kind: 'decision', title: d.title, question: d.question || '', artifact: d.artifact || '', due: due, status: 'open' });
       state.selDec = nid; save();
       APP.openSub('decision', 'questions');
     },
