@@ -1840,6 +1840,15 @@ table.tbl tr:hover td{background:color-mix(in srgb,var(--ink) 2.5%,transparent)}
 DATA.changelog = [
   {
     date: '31 декабря 2026',
+    title: 'План 90 дней переехал в «Итоги»',
+    items: [
+      'В «Решениях» больше нет второй вкладки: раздел стал одной страницей — список решений и выбранное решение.',
+      'Чек-лист «План первых 90 дней» теперь лежит свёрнутым блоком в «Сверка → Итоги» — там же, где ритм и итоги месяца.',
+      'Старые ссылки на план автоматически ведут в «Итоги».'
+    ]
+  },
+  {
+    date: '31 декабря 2026',
     title: 'Порядок в поиске, справочнике и сверке',
     items: [
       '«Рычаги» стали индексом-строками: без рамок-карточек, с серифными названиями и коротким описанием — легче просматривать.',
@@ -1952,7 +1961,7 @@ DATA.changelog = [
   var NAV = [
     { id: 'today', name: 'Сегодня', lead: 'Главное на сегодня: решение, вопрос и один следующий шаг' },
     { id: 'what', name: 'Фундамент', lead: 'Рычаги, которые платят почти всегда: на что опираются ваши решения. Тест — если не знаете направление.', subs: [['levers', 'Рычаги'], ['test', 'Тест'], ['audit', 'Что уже работает'], ['earn', 'Заработок']] },
-    { id: 'decision', name: 'Решения', lead: 'Ваши решения: выбор → вопрос → результат → срок → проверка', subs: [['questions', 'Мои решения'], ['plan', 'План 90 дней']] },
+    { id: 'decision', name: 'Решения', lead: 'Ваши решения: выбор → вопрос → результат → срок → проверка', subs: [['questions', 'Мои решения']] },
     { id: 'search', name: 'Как искать', lead: 'Обучение под свой вопрос: путь поиска → справочник → дайджест → копилка', subs: [['rules', 'Путь поиска'], ['ref', 'Справочник'], ['digest', 'Дайджест'], ['notes', 'Копилка']] },
     { id: 'check', name: 'Сверка', lead: 'Сверка — это про ваши прогнозы и решения, у которых наступил срок: сбылось ли и что получилось. Это нужно, чтобы видеть, где вы ошибаетесь, и принимать точнее.', subs: [['due', 'Что пора сверить'], ['calibration', 'Калибровка'], ['review', 'Итоги']] }
   ];
@@ -1984,7 +1993,7 @@ DATA.changelog = [
   var LEGACY_SECTIONS = { razbor: ['decision', 'questions'], plan: ['search', 'rules'], potok: ['search', 'digest'], library: ['what', 'levers'] };
   var LEGACY_SUB = {
     razbor: { questions: ['decision', 'questions'], forecasts: ['check', 'calibration'] },
-    plan: { rules: ['search', 'rules'], rhythm: ['check', 'review'], checklist: ['decision', 'plan'] },
+    plan: { rules: ['search', 'rules'], rhythm: ['check', 'review'], checklist: ['check', 'review'] },
     potok: { radar: ['search', 'digest'], notes: ['search', 'notes'], sources: ['search', 'sources'] },
     library: { levers: ['what', 'levers'], audit: ['what', 'audit'], knowledge: ['search', 'reading'], materials: ['search', 'materials'], earn: ['what', 'earn'], archive_anketa: ['what', 'test'] }
   };
@@ -1994,7 +2003,7 @@ DATA.changelog = [
     return { sec: m[0], sub: m[1] || '' };
   }
   /* v4 подвкладки, переехавшие в другой раздел (старые hash-ссылки) */
-  var SUB_REDIRECTS = { check: { steps: ['decision', 'plan'] }, what: { pick: ['what', 'levers'] } };
+  var SUB_REDIRECTS = { check: { steps: ['check', 'review'] }, decision: { plan: ['check', 'review'] }, what: { pick: ['what', 'levers'] } };
   function subRedirect(secId, subId) {
     var m = SUB_REDIRECTS[secId] && SUB_REDIRECTS[secId][subId];
     return m ? { sec: m[0], sub: m[1] } : null;
@@ -3661,7 +3670,8 @@ DATA.changelog = [
       DATA.weekly.map(function (w) { return '<tr><td><b>' + esc(w.what) + '</b></td><td>' + esc(w.time) + '</td><td>' + esc(w.how) + '</td></tr>'; }).join('') +
       '</table></div>' +
       '<h3>Чтобы не перегрузиться</h3><ul class="ulist small">' + DATA.limits.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' +
-      reviewBlock();
+      reviewBlock() +
+      '<details class="acc" id="plan90" style="margin-top:18px"><summary>План первых 90 дней</summary><div class="accbody">' + viewChecklist() + '</div></details>';
   }
 
   var PATH_STEPS = ['Вопрос', 'Источник', 'Надёжность', 'Триаж', 'Вывод'];
