@@ -935,6 +935,24 @@ html[data-theme="dark"]{color-scheme:dark}
 .fld input,.fld select,.fld textarea{font:15px/1.3 var(--sans);border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:2px;padding:11px 12px;box-shadow:none}
 .fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--ink);outline:2px solid var(--accent);outline-offset:1px}
 .fld input[aria-invalid="true"],.fld select[aria-invalid="true"],.fld textarea[aria-invalid="true"]{border-color:var(--no)}
+
+/* Библиотека — вторичный вход (этап 3) */
+.tabs .tab.tablib{margin-left:auto;color:var(--muted);border-left:1px solid var(--line);padding-left:16px}
+.tabs .tab.tablib.on{color:var(--ink)}
+.bnavbtn.lib{color:var(--muted)}
+.bnavbtn.lib.on{color:var(--ink)}
+.basehead{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.base-back{min-height:44px;padding:0;color:var(--muted);font:11px/1.3 var(--mono);letter-spacing:.04em}
+.base-back:hover{color:var(--ink)}
+.base-group{margin:22px 0 26px}
+.base-grouphead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:8px;margin-bottom:12px}
+.base-grouphead h3{font:700 24px/1.15 var(--serif);letter-spacing:-.01em;margin:0}
+.base-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.base-card{display:block;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:14px 15px;cursor:pointer;color:var(--ink);font-family:inherit;min-height:76px}
+.base-card:hover{border-color:var(--accent)}
+.base-card b{display:block;font:700 19px/1.2 var(--serif);letter-spacing:-.01em;margin-bottom:4px}
+.base-card span{display:block;font-size:13px;line-height:1.45;color:var(--muted)}
+@media(max-width:760px){.tabs .tab.tablib{margin-left:0;border-left:0;padding-left:0}.base-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1954,6 +1972,15 @@ html[data-theme="dark"]{color-scheme:dark}
 DATA.changelog = [
   {
     date: '31 декабря 2026',
+    title: 'Новая навигация: четыре двери и Библиотека',
+    items: [
+      'В первом уровне остались «Сегодня», «Решения», «Опора» и «Сверка». Рычаги, тест, аудит, заработок, справочник, дайджест, копилка, повторение и наблюдение переехали в «Библиотеку».',
+      '«Сегодня» стал короче: только следующий шаг, ваше решение и ближайшие сроки. Навык недели, ИИ-памятка и блок пути — в «Библиотеке».',
+      'Пока у вас нет ни одной опоры или решения, меню не показывается — только первый шаг. Старые ссылки ведут в новые разделы.'
+    ]
+  },
+  {
+    date: '31 декабря 2026',
     title: 'Новый первый запуск: от красивого ответа к опоре',
     items: [
       'На первом входе — короткая история из 5 шагов без стены разделов: выберите, что ближе — проверить утверждение, понять, на что опираться, или разобрать откладываемое решение.',
@@ -2122,12 +2149,11 @@ DATA.changelog = [
   applyTheme();
 
   var NAV = [
-    { id: 'today', name: 'Сегодня', lead: 'Главное на сегодня: решение, вопрос и один следующий шаг' },
-    { id: 'what', name: 'Фундамент', lead: 'Рычаги, которые платят почти всегда: на что опираются ваши решения. Тест — если не знаете направление.', subs: [['levers', 'Рычаги'], ['test', 'Тест'], ['audit', 'Что уже работает'], ['earn', 'Заработок']] },
+    { id: 'today', name: 'Сегодня', lead: 'Один следующий шаг, ваше решение и ближайшие сроки' },
     { id: 'decision', name: 'Решения', lead: 'Ваши решения: выбор → вопрос → результат → срок → проверка', subs: [['questions', 'Мои решения']] },
     { id: 'opora', name: 'Опора', lead: 'На что вы опираетесь: проверенные утверждения с источником, уверенностью и датой пересмотра — и проверка того, что пока не доказано.', subs: [['grounds', 'Мои опоры'], ['check', 'Проверить утверждение']] },
-    { id: 'search', name: 'Как искать', lead: 'Обучение под свой вопрос: путь поиска → справочник → дайджест → копилка', subs: [['rules', 'Путь поиска'], ['ref', 'Справочник'], ['digest', 'Дайджест'], ['notes', 'Копилка']] },
-    { id: 'check', name: 'Сверка', lead: 'Сверка — это про ваши прогнозы и решения, у которых наступил срок: сбылось ли и что получилось. Это нужно, чтобы видеть, где вы ошибаетесь, и принимать точнее.', subs: [['due', 'Что пора сверить'], ['calibration', 'Калибровка'], ['review', 'Итоги']] }
+    { id: 'check', name: 'Сверка', lead: 'Сверка — это про ваши прогнозы и решения, у которых наступил срок: сбылось ли и что получилось. Это нужно, чтобы видеть, где вы ошибаетесь, и принимать точнее.', subs: [['due', 'Что пора сверить'], ['calibration', 'Калибровка'], ['review', 'Итоги']] },
+    { id: 'base', name: 'Библиотека', library: true, lead: 'Рычаги, тест, справочник, дайджест, копилка и повторение — всё, что помогает, когда нужно глубже. Это не первый шаг.', subs: [['index', 'Библиотека'], ['levers', 'Рычаги'], ['test', 'Тест'], ['audit', 'Аудит рычагов'], ['earn', 'Заработок'], ['rules', 'Путь поиска'], ['ref', 'Справочник'], ['digest', 'Дайджест'], ['notes', 'Копилка'], ['repeat', 'Повторение'], ['functions', 'Наблюдение']] }
   ];
   var ABILITIES = [
     ['ai', 'ИИ-грамотность', 'Что делегировать, что понимать и проверять.'],
@@ -2151,25 +2177,29 @@ DATA.changelog = [
   function refSubId(id) { return REF_TABS.some(function (x) { return x[0] === id; }) ? id : ''; }
   /* старые имена вкладок → раздел/подраздел (совместимость go() и сохранённого состояния) */
   var OLD_TABS = {
-    overview: ['today', ''], anketa: ['what', 'test'], audit: ['what', 'audit'],
-    decisions: ['decision', 'questions'], stream: ['search', 'digest'],
-    levers: ['what', 'levers'], knowledge: ['search', 'reading'], base: ['what', 'earn']
+    overview: ['today', ''], anketa: ['base', 'test'], audit: ['base', 'audit'],
+    decisions: ['decision', 'questions'], stream: ['base', 'digest'],
+    levers: ['base', 'levers'], knowledge: ['base', 'ref'], base: ['base', 'index']
   };
-  /* разделы v3 (2026-12-29) → v4: карта для сохранённого state.tab, go() и старых hash-ссылок */
-  var LEGACY_SECTIONS = { razbor: ['decision', 'questions'], plan: ['search', 'rules'], potok: ['search', 'digest'], library: ['what', 'levers'] };
+  /* разделы v3 (2026-12-29) → v4/v5: карта для сохранённого state.tab, go() и старых hash-ссылок */
+  var LEGACY_SECTIONS = { razbor: ['decision', 'questions'], plan: ['base', 'rules'], potok: ['base', 'digest'], library: ['base', 'levers'], what: ['base', 'index'], search: ['base', 'index'] };
   var LEGACY_SUB = {
     razbor: { questions: ['decision', 'questions'], forecasts: ['check', 'calibration'] },
-    plan: { rules: ['search', 'rules'], rhythm: ['check', 'review'], checklist: ['check', 'review'] },
-    potok: { radar: ['search', 'digest'], notes: ['search', 'notes'], sources: ['search', 'sources'] },
-    library: { levers: ['what', 'levers'], audit: ['what', 'audit'], knowledge: ['search', 'reading'], materials: ['search', 'materials'], earn: ['what', 'earn'], archive_anketa: ['what', 'test'] }
+    plan: { rules: ['base', 'rules'], rhythm: ['check', 'review'], checklist: ['check', 'review'] },
+    potok: { radar: ['base', 'digest'], notes: ['base', 'notes'], sources: ['base', 'ref'] },
+    library: { levers: ['base', 'levers'], audit: ['base', 'audit'], knowledge: ['base', 'ref'], materials: ['base', 'ref'], earn: ['base', 'earn'], archive_anketa: ['base', 'test'] },
+    what: { levers: ['base', 'levers'], test: ['base', 'test'], audit: ['base', 'audit'], earn: ['base', 'earn'], pick: ['base', 'levers'] },
+    search: { rules: ['base', 'rules'], ref: ['base', 'ref'], reading: ['base', 'ref'], principles: ['base', 'ref'], sources: ['base', 'ref'], materials: ['base', 'ref'], digest: ['base', 'digest'], notes: ['base', 'notes'] }
   };
   function legacyTarget(secId, subId) {
     if (!LEGACY_SECTIONS[secId]) return null;
+    if ((secId === 'search' || secId === 'library') && refSubId(subId)) state.refTab = subId;
+    if (secId === 'library' && subId === 'knowledge') state.refTab = 'reading';
     var m = (subId && LEGACY_SUB[secId] && LEGACY_SUB[secId][subId]) || LEGACY_SECTIONS[secId];
     return { sec: m[0], sub: m[1] || '' };
   }
   /* v4 подвкладки, переехавшие в другой раздел (старые hash-ссылки) */
-  var SUB_REDIRECTS = { check: { steps: ['check', 'review'] }, decision: { plan: ['check', 'review'] }, what: { pick: ['what', 'levers'] } };
+  var SUB_REDIRECTS = { check: { steps: ['check', 'review'] }, decision: { plan: ['check', 'review'] }, what: { pick: ['base', 'levers'] } };
   function subRedirect(secId, subId) {
     var m = SUB_REDIRECTS[secId] && SUB_REDIRECTS[secId][subId];
     return m ? { sec: m[0], sub: m[1] } : null;
@@ -2708,14 +2738,17 @@ DATA.changelog = [
   }
   function pathUnfinishedCard() {
     var p = state.path;
-    if (!p || typeof p !== 'object') return '';
+    if (!p || typeof p !== 'object') {
+      if (!String(state.free || '').trim()) return '';
+      p = pathState();
+    }
     var q = (p.q || '').trim();
     if (!q) return '';
     if (p.saved) {
       if (p.explSaved) return '';
       return '<div class="card" style="margin-bottom:14px"><div class="tlab">Долг понимания</div>' +
         '<p class="vtitle"><b>Вывод записан, но объяснения нет</b></p>' +
-        '<p class="small muted">Вы применили вывод, но не объяснили его своими словами. Две–три фразы, как для друга — и карточка вернётся в повторение: «Сегодня → Пора вспомнить».</p>' +
+        '<p class="small muted">Вы применили вывод, но не объяснили его своими словами. Две–три фразы, как для друга — и карточка вернётся в повторение: «Библиотека → Повторение».</p>' +
         '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'search\',\'rules\')">Объяснить своими словами →</button></div></div>';
     }
     var step = typeof p.step === 'number' ? Math.min(Math.max(p.step, 1), 5) : 1;
@@ -2831,12 +2864,8 @@ DATA.changelog = [
     return demoBar() +
       '<div class="meta-line"><span>' + esc(todayRuLine()) + '</span></div>' +
       '<div class="todayhead"><h1>' + esc(hh.big) + (hh.em ? '<br> <em>' + esc(hh.em) + '</em>' : '') + '</h1></div>' +
-      '<div class="cols todaycols"><div class="todaymain">' + nextBlock + todayTicket() + skillWeekCard() + '</div>' + todayAside() + '</div>' +
-      srsReviewCard() + srsListCard() + pathUnfinishedCard() + backupNudgeHtml() +
-      tiles +
-      aiBoundaryCard() + fnBlockToday() +
-      '<div class="card pathcard"><h3 style="margin-top:0">Ваш путь</h3>' + steps +
-      '<div class="row" style="margin-top:8px"><button class="linkbtn" onclick="APP.openGuide()">Как пользоваться сайтом</button></div></div>';
+      '<div class="cols todaycols"><div class="todaymain">' + nextBlock + todayTicket() + '</div>' + todayAside() + '</div>' +
+      backupNudgeHtml();
   }
 
   /* ---------- анкета: адаптивные правила видимости ---------- */
@@ -4221,7 +4250,7 @@ DATA.changelog = [
           '<span class="wbox">' + (on ? '✓' : '') + '</span><span class="wopt-body"><span class="wopt-label">' + esc(it[1]) + '</span></span></button>';
       }).join('') +
       (p.saved
-        ? '<div class="fb good" style="margin-top:8px"><b>Вывод записан</b> в «Копилку» и добавлен в повторение («Сегодня → Пора вспомнить»). Путь по этому вопросу закрыт.</div>' +
+        ? '<div class="fb good" style="margin-top:8px"><b>Вывод записан</b> в «Копилку» и добавлен в повторение («Библиотека → Повторение»). Путь по этому вопросу закрыт.</div>' +
           '<div class="row" style="margin-top:8px">' + resetBtn + '</div>'
         : '<textarea id="path_concl" rows="2" class="wint" aria-label="Вывод: что меняется в решении" style="margin-top:8px" placeholder="Одна строка: что меняется в решении" oninput="APP.pathConcl(this.value)">' + esc(p.concl) + '</textarea>' +
           '<div class="row" style="margin-top:8px"><button class="btn sm primary" onclick="APP.pathSave()">Записать вывод в копилку</button>' +
@@ -4236,7 +4265,7 @@ DATA.changelog = [
       '<p class="small muted" style="margin:8px 0 0">Пример: «Если коротко, знание лучше закрепляется, когда вспоминаешь его по памяти, а не перечитываешь. Это работает, потому что мозг каждый раз достаёт информацию заново. Например, я сначала отвечаю по карточке и только потом открываю конспект».</p>' +
       '</div></details>' +
       (p.explSaved
-        ? '<div class="fb good">Объяснение сохранено как карточка для повторения — вернётся в «Сегодня → Пора вспомнить». <button class="btn sm ghost" onclick="APP.pathExplAgain()">Изменить</button></div>'
+        ? '<div class="fb good">Объяснение сохранено как карточка для повторения — вернётся в «Библиотека → Повторение». <button class="btn sm ghost" onclick="APP.pathExplAgain()">Изменить</button></div>'
         : '<textarea id="path_expl" rows="3" class="wint" placeholder="Если коротко, это про… Это работает, потому что… Например, у меня…" oninput="APP.pathExpl(this.value)">' + esc(p.expl) + '</textarea>' +
           '<div class="row" style="margin-top:6px"><button class="btn sm" onclick="APP.pathExplSave()">Сохранить объяснение</button></div>') +
       '<p class="note">Следующий источник по тому же вопросу — другой роли: правило пяти (4–6 источников), минимум 1 из 5 — скептик.</p></div>';
@@ -4316,7 +4345,7 @@ DATA.changelog = [
   function viewKnowledge() {
     var mlevel = { high: ['высокая', 'good'], mid: ['средняя', 'mid'], low: ['низкая', 'bad'], myth: ['миф', 'myth'] };
     return '<p class="sub">Подробности к шагам 3–5 пути поиска. <button class="btn sm ghost" onclick="APP.openSub(\'search\',\'rules\')">← Путь поиска</button></p>' +
-      '<p class="small muted">Функции наблюдения — на «Сегодня»: там вы отмечаете, какую из шести закрываете.</p>' +
+      '<p class="small muted">Функции наблюдения — в «Библиотеке → Наблюдение»: там вы отмечаете, какую из шести закрываете.</p>' +
 
       '<div class="card" style="margin-bottom:14px"><div class="tlab">Проверка источника — подробнее к шагам 3–4</div>' +
       '<p class="small" style="margin:4px 0 8px"><b>Триаж</b> — в шаге 4 пути поиска: 3 вопроса, 90 секунд по желанию; сомневаетесь — «Пропустить».</p>' +
@@ -4562,9 +4591,47 @@ DATA.changelog = [
       '</div></div>';
   }
 
+  function viewBaseHub() {
+    var groups = [
+      { title: 'Знание', lead: 'Проверенные закономерности и метод проверки', items: [
+        ['levers', 'Рычаги', '15 рычагов и 6 анти-рычагов: на что опираются сильные решения.'],
+        ['ref', 'Справочник', 'Правила, как читать, источники и материалы.'],
+        ['rules', 'Путь поиска', 'Как проверять вопрос: источник → суть → надёжность → триаж → вывод.']
+      ] },
+      { title: 'Практика', lead: 'Когда нужно разобраться в направлении или оценить себя', items: [
+        ['test', 'Тест: что делать', '23 вопроса, чтобы увидеть направление и первый шаг.'],
+        ['audit', 'Аудит рычагов', 'Что уже работает у вас — и что усилить первым.'],
+        ['earn', 'Заработок', '26 способов применить навыки и проверить спрос.'],
+        ['functions', 'Наблюдение', 'Функции наблюдения за полем: факты, карта, раннее предупреждение, калибровка.']
+      ] },
+      { title: 'Поток', lead: 'Что читать, что сохранить и что повторить', items: [
+        ['digest', 'Дайджест', 'Лента и разбор источников под ваш вопрос.'],
+        ['notes', 'Копилка', 'Заметки и вопросы, которые стоит проверить.'],
+        ['repeat', 'Повторение', 'Карточки для повторения по интервалам.']
+      ] }
+    ];
+    return '<p class="sub">Здесь живут инструменты, которые помогают глубже. Первый шаг — всегда «Сегодня»: опора, вопрос, решение и сверка.</p>' +
+      skillWeekCard() + aiBoundaryCard() +
+      groups.map(function (gr) {
+        return '<section class="base-group"><div class="base-grouphead"><h3>' + esc(gr.title) + '</h3><span class="small muted">' + esc(gr.lead) + '</span></div>' +
+          '<div class="base-grid">' + gr.items.map(function (it) {
+            return '<button class="base-card" onclick="APP.openSub(\'base\',\'' + it[0] + '\')"><b>' + esc(it[1]) + '</b><span>' + esc(it[2]) + '</span></button>';
+          }).join('') + '</div></section>';
+      }).join('');
+  }
+  function viewRepeat() {
+    var cards = srsReviewCard() + srsListCard();
+    return '<p class="sub">Повторение по интервалам: карточки из ваших выводов, заметок и объяснений. Возвращайтесь, когда наступит срок.</p>' +
+      pathUnfinishedCard() +
+      (cards || '<div class="card"><b>Пока нечего повторять.</b><p class="small muted">Карточки появляются, когда вы сохраняете вывод в пути поиска или разбираете заметку. Это не обязательный шаг — просто способ не потерять то, что уже поняли.</p></div>');
+  }
+  function viewFunctions() {
+    return '<p class="sub">Функции наблюдения помогают не тонуть в потоке: что считать фактом, что картой поля, что ранним предупреждением, а что — калибровкой.</p>' + fnBlockToday();
+  }
+
   var SUBVIEWS = {
-    test: viewAnketa, pick: viewPick, levers: viewLevers, audit: viewAudit, earn: viewEarn,
-    questions: viewQuestions, grounds: viewOpora, check: viewGroundCheck,
+    index: viewBaseHub, test: viewAnketa, pick: viewPick, levers: viewLevers, audit: viewAudit, earn: viewEarn,
+    questions: viewQuestions, grounds: viewOpora, check: viewGroundCheck, repeat: viewRepeat, functions: viewFunctions,
     rules: viewRules, ref: viewRef, principles: viewPrinciples, reading: viewKnowledge, sources: viewSources, digest: viewRadar, notes: viewNotes, materials: viewMaterials,
     calibration: viewForecasts, review: viewRhythm, due: viewDue, plan: viewChecklist, steps: viewChecklist
   };
@@ -4584,6 +4651,12 @@ DATA.changelog = [
   function stripHead(html) { return String(html || '').replace(/^\s*<h2[^>]*>[\s\S]*?<\/h2>\s*/, ''); }
   function sectionHead(sec, sub) {
     var subs = sec.subs || [];
+    if (sec.id === 'base') {
+      if (sub && sub !== 'index') {
+        return '<div class="sechead basehead"><button class="linkbtn base-back" onclick="APP.openSub(\'base\',\'index\')">← Вся библиотека</button><h1 class="sectitle">' + esc((subs.filter(function (x) { return x[0] === sub; })[0] || ['', sec.name])[1]) + '</h1></div>';
+      }
+      return '<div class="sechead"><h1 class="sectitle">' + esc(sec.name) + '</h1>' + (sec.lead ? '<p class="seclead">' + esc(sec.lead) + '</p>' : '') + '</div>';
+    }
     var h = '<div class="sechead"><h1 class="sectitle">' + esc(sec.name) + '</h1>' +
       (sec.lead ? '<p class="seclead">' + esc(sec.lead) + '</p>' : '') + '</div>';
     if (subs.length > 1) {
@@ -4599,13 +4672,14 @@ DATA.changelog = [
     var sec = navSec(state.tab);
     state.tab = sec.id;
     var frActive = firstRunActive();
+    var navHidden = frActive || isFreshUser();
     var tabsEl = $('tabs');
-    if (tabsEl) tabsEl.innerHTML = frActive ? '' : NAV.map(function (s) {
-      return '<button class="tab' + (sec.id === s.id ? ' on' : '') + '" aria-current="' + (sec.id === s.id ? 'page' : 'false') + '" onclick="APP.go(\'' + s.id + '\')">' + esc(s.name) + '</button>';
+    if (tabsEl) tabsEl.innerHTML = navHidden ? '' : NAV.map(function (s) {
+      return '<button class="tab' + (s.library ? ' tablib' : '') + (sec.id === s.id ? ' on' : '') + '" aria-current="' + (sec.id === s.id ? 'page' : 'false') + '" onclick="APP.go(\'' + s.id + '\')">' + esc(s.name) + '</button>';
     }).join('');
     var bn = $('bottomnav');
-    if (bn) bn.innerHTML = frActive ? '' : NAV.map(function (s) {
-      return '<button class="bnavbtn' + (sec.id === s.id ? ' on' : '') + '" aria-current="' + (sec.id === s.id ? 'page' : 'false') + '" onclick="APP.go(\'' + s.id + '\')">' + esc(s.name) + '</button>';
+    if (bn) bn.innerHTML = navHidden ? '' : NAV.map(function (s) {
+      return '<button class="bnavbtn' + (s.library ? ' lib' : '') + (sec.id === s.id ? ' on' : '') + '" aria-current="' + (sec.id === s.id ? 'page' : 'false') + '" onclick="APP.go(\'' + s.id + '\')">' + esc(s.name) + '</button>';
     }).join('');
     var app = $('app');
     var sub = curSub(sec);
@@ -4618,8 +4692,8 @@ DATA.changelog = [
       html = sectionHead(sec, sub) + stripHead(fn());
     }
     app.innerHTML = html;
-    if (sec.id === 'what' && sub === 'audit') updateAuditUI();
-    if (sec.id === 'what' && sub === 'levers') applyLeverFilter();
+    if (sec.id === 'base' && sub === 'audit') updateAuditUI();
+    if (sec.id === 'base' && sub === 'levers') applyLeverFilter();
     if (!keepScroll) window.scrollTo(0, 0);
   }
 
@@ -4635,14 +4709,17 @@ DATA.changelog = [
     if (!raw) return false;
     var parts = raw.split('/');
     var sec = NAV.filter(function (s) { return s.id === parts[0]; })[0];
+    var legacyRefChanged = false;
     if (!sec) {
+      var refBefore = state.refTab;
       var lt = legacyTarget(parts[0], parts[1] || '');
       if (!lt) return false;
+      if (state.refTab !== refBefore) legacyRefChanged = true;
       sec = NAV.filter(function (s) { return s.id === lt.sec; })[0];
       if (!sec) return false;
       parts = [lt.sec, lt.sub];
     }
-    var changed = false;
+    var changed = legacyRefChanged;
     if (state.tab !== sec.id) { state.tab = sec.id; changed = true; }
     var sub = parts[1] || '';
     if (sec.id === 'search') {
@@ -4935,15 +5012,15 @@ DATA.changelog = [
     openAbout: function () {
       showModal('<button class="mx" onclick="APP.closeModal()" aria-label="Закрыть">✕</button>' +
         '<div class="kicker">О проекте</div><h2>Fulcrum</h2>' +
-        '<p class="sub">Личная система решений: фундамент → решение → разведка и обучение → сверка.</p>' +
+        '<p class="sub">Личная система опоры: опора → вопрос → решение → сверка.</p>' +
         '<p class="sub"><b>Кому:</b> самостоятельным людям, которые принимают решения и тонут в источниках — фрилансерам, консультантам, основателям, авторам.</p>' +
         '<p class="sub"><b>Цель:</b> меньше читать, точнее решать и учиться на результатах. Сначала — ваши решения и вопросы, потом источники под них. 95% можно пропускать.</p>' +
         '<ul class="why">' +
-        '<li><b>Сегодня</b> — пульт: ваше решение, следующий шаг, сроки и прогнозы.</li>' +
-        '<li><b>Фундамент</b> — рычаги, тест, что уже работает, заработок.</li>' +
+        '<li><b>Сегодня</b> — один следующий шаг, ваше решение и ближайшие сроки.</li>' +
         '<li><b>Решения</b> — 1–3 решения: выбор → вопрос → результат → срок.</li>' +
-        '<li><b>Как искать</b> — путь поиска, справочник, дайджест, копилка.</li>' +
-        '<li><b>Сверка</b> — что пора сверить, калибровка прогнозов, итоги.</li>' +
+        '<li><b>Опора</b> — проверенные утверждения с источником, уверенностью и датой пересмотра; проверка утверждений по четырём вопросам.</li>' +
+        '<li><b>Сверка</b> — что пора сверить, калибровка прогнозов, итоги и что вы теперь знаете.</li>' +
+        '<li><b>Библиотека</b> — рычаги, тест, справочник, путь поиска, дайджест, копилка, повторение и наблюдение — когда нужно глубже.</li>' +
         '</ul>' +
         '<p class="small"><b>На чём основано:</b> ценность информации через влияние на решение (VoI); калибровка прогнозов и Brier; исследования обучения (повторение, обратная связь, объяснение) и дебаясинга; турниры прогнозов Good Judgment Project. Честно: для личных решений прямых больших исследований мало — это дисциплина и обратная связь, а не гарантия.</p>' +
         '<p class="small"><b>Чего не обещаем:</b> «беспроигрышных» рычагов, гарантированного дохода и замены врачу, юристу или финансовому советнику. Рычаг — действие с положительным ожиданием и низким риском катастрофы.</p>' +
