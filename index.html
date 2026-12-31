@@ -1108,16 +1108,15 @@ html[data-theme="dark"]{color-scheme:dark}
       evNote: 'Метаанализы в науке об обучении', refs: ['Dunlosky et al., 2013', 'Roediger & Karpicke, 2006', 'Bloom, 1984', 'Nickow et al., 2020']
     },
     S4: {
-      tier: 'S', contour: 'mind', name: 'Калибровка и решения', icon: '⚖️',
-      one: 'Записывайте, что вы ожидаете и почему, и сверяйте с реальностью — так вы быстрее замечаете ошибки и принимаете более точные решения.',
+      tier: 'S', contour: 'mind', name: 'Проверка решений', icon: '⚖️',
+      one: 'Записывайте, что решили и почему, и сверяйте с реальностью — так вы быстрее замечаете ошибки и принимаете более точные решения.',
       why: [
-        'Суперпрогнозисты точнее: они вероятностны, часто обновляются и не боятся цифр (Tetlock, 2005; Mellers et al., 2015).',
         'Интуитивная экспертиза работает только в среде с быстрой обратной связью (Kahneman & Klein, 2009).',
         'VoI: информация ценна только тогда, когда меняет решение.'
       ],
-      minStep: 'Запишите 3 прогноза на неделю: что произойдёт, с какой вероятностью и когда проверить. Перед важным решением коротко представьте, что оно провалилось, и выпишите причины.',
+      minStep: 'Запишите одно решение с вопросом и сроком проверки. Перед важным решением коротко представьте, что оно провалилось, и выпишите причины.',
       rhythm: '15–20 мин/нед', ev: 3,
-      evNote: 'Хорошая эмпирика (Good Judgment Project)', refs: ['Tetlock, 2005', 'Mellers et al., 2015', 'Kahneman & Klein, 2009']
+      evNote: 'Хорошая эмпирика обратной связи', refs: ['Kahneman & Klein, 2009']
     },
     S5: {
       tier: 'S', contour: 'output', name: 'Код и AI-агенты', icon: '🤖',
@@ -1262,7 +1261,7 @@ html[data-theme="dark"]{color-scheme:dark}
     { name: 'Карта поля', desc: 'Кто лидеры, какие группы, где деньги, какие темы насыщены. Чтобы не изобретать велосипед и находить людей.' },
     { name: 'Раннее предупреждение', desc: 'Слабые сигналы: препринты, репозитории, гранты, вакансии, регуляторика. Цель — снизить неожиданность.' },
     { name: 'Красная команда', desc: 'Источники, которые ломают вашу картину мира. Самая высокая ценность на единицу слов.' },
-    { name: 'Калибровка', desc: 'Практика прогнозов с обратной связью: записал → проверил → увидел, где систематически ошибаешься.' },
+    { name: 'Проверка решений', desc: 'Практика решений с обратной связью: записал → сделал → посмотрел, что получилось.' },
     { name: 'Действие и сеть', desc: 'Люди, у которых можно подсмотреть, как они делают, и с кем можно поговорить. Слабые связи сильнее близких в доступе к новому (Granovetter, 1973).' }
   ],
 
@@ -1422,7 +1421,7 @@ html[data-theme="dark"]{color-scheme:dark}
   rules4: [
     { n: 1, title: 'Сначала решение — потом источник', text: 'Выпишите 1–3 решения на ближайшее время. Под каждое — вопрос, на который вы не можете ответить сейчас. Это и есть ваш фокус; всё остальное — фон.', step: 'Запишите решение → вопрос → результат → срок' },
     { n: 2, title: 'Жёсткий бюджет внимания', text: 'Внимание — дефицит. Держите не больше 3 активных вопросов и 20 источников. Радар — 15 минут в день, глубина — 2–4 часа в неделю, эксперимент — 1–2 часа в неделю, ревизия — 30 минут в месяц.', step: 'Поставьте слоты в календарь' },
-    { n: 3, title: 'Один вопрос → один результат', text: 'Изучаемое должно заканчиваться продуктом: решением, заметкой-выводом, прототипом, оффером или записанным прогнозом. Нет результата на ближайший месяц — это знание «про запас».', step: 'Назовите, что появится через месяц' },
+    { n: 3, title: 'Один вопрос → один результат', text: 'Изучаемое должно заканчиваться продуктом: решением, заметкой-выводом, прототипом, оффером или записанным результатом. Нет результата на ближайший месяц — это знание «про запас».', step: 'Назовите, что появится через месяц' },
     { n: 4, title: 'Молчание — норма', text: 'Пропустить 95% — правильно. Провал — не «не уследил», а читать всё и ничего не менять в действиях. Считайте не прочитанные единицы, а осознанные решения пропустить.', step: 'Не решал дольше 90 секунд — пропускай' }
   ],
 
@@ -1436,7 +1435,7 @@ html[data-theme="dark"]{color-scheme:dark}
     'Каждое «важное» — в заметку с фразой «что меняю».',
     'Учите инварианты (статистика, причинность, байес, письмо), а не инструменты.',
     'Учитесь по доказанным техникам: проверка по памяти, интервалы, перемешивание; объясняйте своими словами.',
-    'Прогнозируйте письменно с вероятностями и сверяйте — это единственный настоящий апдейт картины мира.'
+    'Записывайте, что решили и что получилось, — это единственный настоящий апдейт картины мира.'
   ],
 
   leverPicker: {
@@ -1478,7 +1477,7 @@ html[data-theme="dark"]{color-scheme:dark}
     { name: 'Бесконечная настройка системы', fix: 'Дашборды и правила не заменяют чтение одного первоисточника и один шаг.' },
     { name: 'Чтение только подтверждающего', fix: 'Минимум 1/5 внимания — скептикам и несогласным.' },
     { name: 'Новость важнее фундамента', fix: 'Свежесть не делает знание верным. Смотрите на воспроизводимость и дату.' },
-    { name: 'Погоня за чужими таймлайнами', fix: 'Чужие кейсы — выжившие. Сравнивайте себя с собственными прогнозами.' }
+    { name: 'Погоня за чужими таймлайнами', fix: 'Чужие кейсы — выжившие. Сравнивайте себя с собственными результатами.' }
   ],
 
   leverPrinciples: [
@@ -1511,7 +1510,7 @@ html[data-theme="dark"]{color-scheme:dark}
         'Сегодня — один следующий шаг, ваше решение и ближайшие сроки; кнопка «+ Записать» — для заметки, вопроса или шага.',
         'Решения — простые шаги (сделать и закрыть) и решения с проверкой: вопрос, срок и результат.',
         'Опора — проверенные утверждения и открытые вопросы (без вердикта и процентов).',
-        'Сверка — что пора сверить, калибровка, итоги и журнал «Что я теперь знаю».',
+        'Сверка — внутри «Решений»: что пора сверить, итоги и журнал «Что я теперь знаю».',
         'Библиотека — всё, что помогает глубже: рычаги, тест, справочник, путь поиска, дайджест, копилка, повторение.'
       ],
       where: 'Первый шаг — «Опора → Проверить утверждение» или «+ Записать» в шапке.'
@@ -1579,15 +1578,14 @@ html[data-theme="dark"]{color-scheme:dark}
     },
     {
       kicker: 'Шаг 4 · Сверка',
-      title: 'Сверка: что вы предполагали — и что вышло на самом деле',
-      lead: 'Сверяем не знания, а ваши ожидания с фактами: прогнозы (сбылось ли к дате) и решения (что получилось к сроку проверки). Это нужно, чтобы видеть свои ошибки и принимать точнее.',
+      title: 'Сверка: что получилось на самом деле',
+      lead: 'Сверяем не знания, а ваши сроки с фактами: полные решения (что получилось к сроку проверки) и опоры с датой пересмотра. Это теперь внутри «Решений».',
       bullets: [
-        'Прогноз: «Клиент оплатит пилот до 1 февраля — 60%». Когда срок придёт, отметьте «сбылось» или «не сбылось».',
-        'Решение: когда срок проверки наступил, запишите, что получилось на самом деле, и завершите решение.',
-        'Зачем: без сверки не видно, где вы переоцениваете себя; Brier показывает, насколько точны ваши «60%».',
-        'После сверки в «Итогах» появляется запись «Что я теперь знаю»: было → стало → что понял.'
+        'Решение с проверкой: когда срок проверки наступил, запишите, что получилось на самом деле, и завершите решение.',
+        'Опора с датой пересмотра: когда дата пришла, посмотрите, изменилось ли что-то, и обновите статус или перенесите дату.',
+        'После этого в «Итогах» появляется запись «Что я теперь знаю»: было → стало → что понял.'
       ],
-      where: 'Где: Сверка → «Что пора сверить», «Калибровка», «Итоги».'
+      where: 'Где: Решения → «Что пора сверить» и «Итоги».'
     },
     {
       kicker: 'Карта и старт',
@@ -1597,7 +1595,7 @@ html[data-theme="dark"]{color-scheme:dark}
         'Сегодня — один следующий шаг, ваше решение и ближайшие сроки; кнопка «+ Записать» — для заметки, вопроса или шага.',
         'Решения — 1–3 активных выбора и вопрос под каждый; опоры, срок и результат.',
         'Опора — проверенные утверждения и метод проверки.',
-        'Сверка — сроки, калибровка, итоги и журнал «Что я теперь знаю».',
+        'Сверка и итоги — внутри «Решений»: сроки и журнал «Что я теперь знаю».',
         'Библиотека — рычаги, тест, аудит, заработок, справочник, путь поиска, дайджест, копилка, повторение, наблюдение.'
       ],
       where: 'Первый шаг — «Опора → Проверить утверждение» или «+ Записать» в шапке.'
@@ -2039,6 +2037,17 @@ html[data-theme="dark"]{color-scheme:dark}
 DATA.changelog = [
   {
     date: '31 декабря 2026',
+    title: 'Калибровка скрыта; «Сверка» — внутри «Решений»',
+    items: [
+      'В главном меню четыре раздела: Сегодня, Решения, Опора, Библиотека.',
+      '«Что пора сверить» и «Итоги» переехали внутрь «Решений»; старые ссылки на «Сверку» ведут туда же.',
+      'Калибровка и прогнозы убраны из интерфейса, подсказок и гида: остались решения с проверкой, опоры и их сроки.',
+      'Старые данные прогнозов не показываются и не мешают; «Сегодня» больше не показывает точность прогнозов.',
+      'В Библиотеке функция наблюдения «Калибровка» и рычаг о ней переименованы в «Проверку решений».'
+    ]
+  },
+  {
+    date: '31 декабря 2026',
     title: 'Убрали блок «Мои критерии выгоды»',
     items: [
       'Полностью убрали «Мои критерии выгоды» из «Опоры», формы решения и выгрузки плана.',
@@ -2273,6 +2282,12 @@ DATA.changelog = [
   if (!Array.isArray(state.grounds)) state.grounds = [];
   if (!Array.isArray(state.updates)) state.updates = [];
   if (state.criteria !== undefined) delete state.criteria;
+  if (state.tab === 'check') {
+    var oldCheckSub = (state.subs && state.subs.check) || 'due';
+    var mappedCheckSub = oldCheckSub === 'calibration' ? 'questions' : (oldCheckSub === 'review' ? 'review' : 'due');
+    state.tab = 'decision'; state.subs = state.subs || {}; state.subs.decision = mappedCheckSub;
+  }
+  if (state.subs && state.subs.decision === 'calibration') state.subs.decision = 'questions';
   if (typeof state.oporaFilter !== 'string') state.oporaFilter = 'all';
   if (typeof state.groundEdit !== 'string') state.groundEdit = '';
   if (state.groundMode !== 'short' && state.groundMode !== 'full') state.groundMode = 'short';
@@ -2303,9 +2318,8 @@ DATA.changelog = [
 
   var NAV = [
     { id: 'today', name: 'Сегодня', lead: 'Один следующий шаг, ваше решение и ближайшие сроки' },
-    { id: 'decision', name: 'Решения', lead: 'Шаги и решения: действие — сразу, выбор — с вопросом и проверкой', subs: [['questions', 'Мои решения']] },
+    { id: 'decision', name: 'Решения', lead: 'Шаги, решения с проверкой, сроки и итоги', subs: [['questions', 'Мои решения'], ['due', 'Что пора сверить'], ['review', 'Итоги']] },
     { id: 'opora', name: 'Опора', lead: 'На что вы опираетесь: проверенные утверждения и открытые вопросы — без обязательных процентов и дат.', subs: [['grounds', 'Мои опоры'], ['questions', 'Вопросы'], ['check', 'Проверить утверждение']] },
-    { id: 'check', name: 'Сверка', lead: 'Сверка — это про ваши прогнозы и решения, у которых наступил срок: сбылось ли и что получилось. Это нужно, чтобы видеть, где вы ошибаетесь, и принимать точнее.', subs: [['due', 'Что пора сверить'], ['calibration', 'Калибровка'], ['review', 'Итоги']] },
     { id: 'base', name: 'Библиотека', library: true, lead: 'Рычаги, тест, справочник, дайджест, заметки и повторение — всё, что помогает, когда нужно глубже. Это не первый шаг.', subs: [['index', 'Библиотека'], ['levers', 'Рычаги'], ['test', 'Тест'], ['audit', 'Аудит рычагов'], ['earn', 'Заработок'], ['rules', 'Путь поиска'], ['ref', 'Справочник'], ['digest', 'Дайджест'], ['notes', 'Заметки'], ['repeat', 'Повторение'], ['functions', 'Наблюдение']] }
   ];
   var ABILITIES = [
@@ -2339,13 +2353,14 @@ DATA.changelog = [
   var OLD_TABS = {
     overview: ['today', ''], anketa: ['base', 'test'], audit: ['base', 'audit'],
     decisions: ['decision', 'questions'], stream: ['base', 'digest'],
-    levers: ['base', 'levers'], knowledge: ['base', 'ref'], base: ['base', 'index']
+    levers: ['base', 'levers'], knowledge: ['base', 'ref'], base: ['base', 'index'], check: ['decision', 'due']
   };
   /* разделы v3 (2026-12-29) → v4/v5: карта для сохранённого state.tab, go() и старых hash-ссылок */
-  var LEGACY_SECTIONS = { razbor: ['decision', 'questions'], plan: ['base', 'rules'], potok: ['base', 'digest'], library: ['base', 'levers'], what: ['base', 'index'], search: ['base', 'index'] };
+  var LEGACY_SECTIONS = { razbor: ['decision', 'questions'], plan: ['base', 'rules'], potok: ['base', 'digest'], library: ['base', 'levers'], what: ['base', 'index'], search: ['base', 'index'], check: ['decision', 'due'] };
   var LEGACY_SUB = {
-    razbor: { questions: ['decision', 'questions'], forecasts: ['check', 'calibration'] },
-    plan: { rules: ['base', 'rules'], rhythm: ['check', 'review'], checklist: ['check', 'review'] },
+    razbor: { questions: ['decision', 'questions'], forecasts: ['decision', 'questions'] },
+    check: { due: ['decision', 'due'], review: ['decision', 'review'], calibration: ['decision', 'questions'], steps: ['decision', 'review'], plan: ['decision', 'review'] },
+    plan: { rules: ['base', 'rules'], rhythm: ['decision', 'review'], checklist: ['decision', 'review'] },
     potok: { radar: ['base', 'digest'], notes: ['base', 'notes'], sources: ['base', 'ref'] },
     library: { levers: ['base', 'levers'], audit: ['base', 'audit'], knowledge: ['base', 'ref'], materials: ['base', 'ref'], earn: ['base', 'earn'], archive_anketa: ['base', 'test'] },
     what: { levers: ['base', 'levers'], test: ['base', 'test'], audit: ['base', 'audit'], earn: ['base', 'earn'], pick: ['base', 'levers'] },
@@ -2359,7 +2374,7 @@ DATA.changelog = [
     return { sec: m[0], sub: m[1] || '' };
   }
   /* v4 подвкладки, переехавшие в другой раздел (старые hash-ссылки) */
-  var SUB_REDIRECTS = { check: { steps: ['check', 'review'] }, decision: { plan: ['check', 'review'] }, what: { pick: ['base', 'levers'] } };
+  var SUB_REDIRECTS = { check: { steps: ['decision', 'review'], calibration: ['decision', 'questions'] }, decision: { plan: ['decision', 'review'], calibration: ['decision', 'questions'] }, what: { pick: ['base', 'levers'] } };
   function subRedirect(secId, subId) {
     var m = SUB_REDIRECTS[secId] && SUB_REDIRECTS[secId][subId];
     return m ? { sec: m[0], sub: m[1] } : null;
@@ -2557,8 +2572,7 @@ DATA.changelog = [
     return [
       { done: hasAnswers(), title: 'Пройти тест: что делать', hint: '4 вопроса → вердикт, рычаги и черновик решения', btn: 'test', btnTxt: hasAnswers() ? 'Открыть' : 'Пройти' },
       { done: decDone >= 1, title: 'Записать решение и вопрос' + (decDone ? ' (' + Math.min(decDone, 3) + '/3)' : ''), hint: '1–3 решения, под каждое — вопрос без ответа и результат к сроку', btn: 'questions', btnTxt: decDone ? 'Открыть' : 'Записать' },
-      { done: digestDone, title: 'Найти источник и разобрать один пункт', hint: 'первоисточник · суть · что меняет · контр-аргумент · вердикт', btn: 'digest', btnTxt: digestDone ? 'Открыть' : 'К поиску' },
-      { done: fc.length > 0, title: 'Сверить: записать прогноз', hint: 'вероятность и дата — и вернуться, когда срок придёт', btn: 'calibration', btnTxt: fc.length ? 'Открыть' : 'Записать' }
+      { done: digestDone, title: 'Найти источник и разобрать один пункт', hint: 'первоисточник · суть · что меняет · контр-аргумент · вердикт', btn: 'digest', btnTxt: digestDone ? 'Открыть' : 'К поиску' }
     ];
   }
 
@@ -2744,7 +2758,7 @@ DATA.changelog = [
     if (!d) {
       return '<div class="card goalcard" style="margin-bottom:12px"><div class="tlab">С чего начать</div>' +
         '<p class="vtitle"><b>Сначала решение — потом источники</b></p>' +
-        '<p class="small muted">Запишите одно решение и вопрос, на который не можете ответить сейчас. Под них — источники, дайджест и прогнозы. Всё, что не относится к вопросу, — пропускайте.</p>' +
+        '<p class="small muted">Запишите одно решение и вопрос, на который не можете ответить сейчас. Под них — источники и дайджест. Всё, что не относится к вопросу, — пропускайте.</p>' +
         '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'what\',\'test\')">Пройти тест: что делать</button>' +
         '<button class="btn sm" onclick="APP.openNewBet(\'decision\')">Записать решение</button>' +
         '<button class="btn sm ghost" onclick="APP.openSub(\'search\',\'rules\')">Правила системы</button></div></div>';
@@ -2764,21 +2778,19 @@ DATA.changelog = [
     var ds = state.decisions || [];
     var act = ds.filter(function (d) { return d.status === 'open' && d.kind !== 'step'; });
     var d = act[0] || null;
-    var fc = state.forecasts || [];
     var digestDone = (state.digest || []).length > 0 || (state.notes || []).some(function (n) { return !n.done; });
-    var dueFc = forecastsDue(), dueDec = decisionsDue(), dueG = groundsDue();
+    var dueDec = decisionsDue(), dueG = groundsDue();
     var today = todayIso();
     var steps = openSteps();
     var dueSteps = steps.filter(function (x) { return x.due && x.due <= today; });
-    if (!hasAnswers() && !ds.length && !fc.length && !digestDone && planDone() === 0) {
+    if (!hasAnswers() && !ds.length && !digestDone && planDone() === 0) {
       return { title: 'Пройти тест: что делать', text: 'Четыре вопроса о вашей ситуации подскажут, на что тратить время и с какого рычага начать.', btn: 'Пройти тест', go: "APP.openSub('base','test')" };
     }
-    if (dueFc.length || dueDec.length || dueG.length) {
+    if (dueDec.length || dueG.length) {
       var parts = [];
-      if (dueFc.length) parts.push(dueFc.length + ' ' + pluralRu(dueFc.length, 'прогноз', 'прогноза', 'прогнозов'));
       if (dueDec.length) parts.push(dueDec.length + ' ' + pluralRu(dueDec.length, 'решение', 'решения', 'решений'));
       if (dueG.length) parts.push(dueG.length + ' ' + pluralRu(dueG.length, 'опора', 'опоры', 'опор'));
-      return { title: 'Пора сверить: ' + parts.join(' и '), text: 'Наступил срок — отметьте, что получилось на самом деле и что это меняет.', btn: 'Открыть сверку', go: "APP.openSub('check','due')" };
+      return { title: 'Пора сверить: ' + parts.join(' и '), text: 'Наступил срок — отметьте, что получилось на самом деле и что это меняет.', btn: 'Открыть сверку', go: "APP.openSub('decision','due')" };
     }
     if (d && !d.question) return { title: 'Сформулировать вопрос к решению', text: 'Без вопроса источники не из чего выбирать. Напишите, на что именно вы не можете ответить сейчас.', btn: 'Открыть решение', go: "APP.openNewBet('decision')" };
     if (dueSteps.length) {
@@ -2786,7 +2798,6 @@ DATA.changelog = [
     }
     if (d) {
       if (!digestDone) return { title: 'Найти источник и разобрать один пункт', text: 'Под ваш вопрос — 4–6 источников разных ролей. Один пункт дайджеста: что это меняет и стоит ли читать дальше.', btn: 'Начать поиск', go: "APP.openSub('base','rules')" };
-      if (!fc.length) return { title: 'Записать один прогноз', text: 'Что, по-вашему, произойдёт с вашим решением и насколько вы уверены? Укажите вероятность и дату — сайт напомнит, когда придёт срок.', btn: 'Открыть сверку', go: "APP.openSub('check','calibration')" };
       var notes = (state.notes || []).filter(function (n) { return !n.done; });
       if (notes.length) return { title: 'Разобрать одну заметку', text: 'Заметка без вывода — коллекционерство. Решите: это меняет ваш вопрос или пора в архив?', btn: 'Открыть заметки', go: "APP.openSub('base','notes')" };
       return { title: 'Разобрать один пункт дайджеста', text: 'Найдите пункт, который может изменить ваше решение, и опишите: что именно и почему.', btn: 'Открыть дайджест', go: "APP.openSub('base','digest')" };
@@ -2869,7 +2880,6 @@ DATA.changelog = [
       'Записать решение и вопрос': ['Записать', 'решение и вопрос.'],
       'Сформулировать вопрос к решению': ['Сформулировать', 'вопрос к решению.'],
       'Найти источник и разобрать один пункт': ['Найти источник', 'и разобрать один пункт.'],
-      'Записать один прогноз': ['Записать', 'один прогноз.'],
       'Разобрать одну заметку': ['Разобрать', 'одну заметку.'],
       'Разобрать один пункт дайджеста': ['Разобрать', 'один пункт дайджеста.'],
       'Сейчас ничего срочного': ['Сейчас', 'ничего срочного.']
@@ -2972,12 +2982,9 @@ DATA.changelog = [
         '<div class="row"><button class="btn sm primary" onclick="APP.openQuick()">+ Записать</button>' +
         '<button class="btn sm ghost" onclick="APP.openNewBet(\'decision\')">Решение с проверкой</button></div></article>';
     }
-    var linked = (state.forecasts || []).filter(function (f) { return f.dId === d.id; });
-    var fc = linked.filter(function (f) { return f.done === null || f.done === undefined; })[0] || linked[0];
     var dleft = d.due ? Math.ceil((new Date(d.due) - Date.now()) / 864e5) : null;
     var dueTxt = d.due ? ('срок · ' + prettyDateRu(d.due)) : 'без срока';
-    var fact1 = fc ? '<div class="fact"><span>прогноз</span><b>' + fc.p + '%</b></div>' :
-      (d.due ? '<div class="fact"><span>до срока</span><b>' + (dleft > 0 ? dleft + ' дн.' : 'срок пришёл') + '</b></div>' : '');
+    var fact1 = d.due ? '<div class="fact"><span>до срока</span><b>' + (dleft > 0 ? dleft + ' дн.' : 'срок пришёл') + '</b></div>' : '';
     var fact2 = d.learn ? '<div class="fact"><span>навык</span><b>' + esc(d.learn) + '</b></div>' :
       (d.artifact ? '<div class="fact"><span>результат</span><b>' + esc(d.artifact) + '</b></div>' : '');
     return '<div class="section-label">Ваше решение</div>' +
@@ -2991,9 +2998,6 @@ DATA.changelog = [
   function todayAside() {
     var today = todayIso();
     var items = [];
-    forecastsDue().forEach(function (f) {
-      items.push({ date: f.date || '', title: 'Прогноз: «' + f.title + '»', sub: 'срок наступил · ' + f.p + '%', isDue: true });
-    });
     decisionsDue().forEach(function (d) {
       items.push({ date: d.due || '', title: 'Решение: «' + d.title + '»', sub: 'срок проверки наступил', isDue: true });
     });
@@ -3002,9 +3006,6 @@ DATA.changelog = [
     });
     (state.decisions || []).filter(function (d) { return d.status === 'open' && d.kind !== 'step' && d.due && d.due > today; }).forEach(function (d) {
       items.push({ date: d.due, title: 'Решение: «' + d.title + '»', sub: 'срок проверки', isDue: false });
-    });
-    (state.forecasts || []).filter(function (f) { return (f.done === null || f.done === undefined) && f.date && f.date > today; }).forEach(function (f) {
-      items.push({ date: f.date, title: 'Прогноз: «' + f.title + '»', sub: f.p + '% · ждёт срока', isDue: false });
     });
     (state.grounds || []).filter(function (g) { return g.reviewAt && g.reviewAt > today; }).forEach(function (g) {
       items.push({ date: g.reviewAt, title: 'Опора: «' + g.claim + '»', sub: 'дата пересмотра', isDue: false });
@@ -3016,12 +3017,8 @@ DATA.changelog = [
       var short = p.length === 3 ? (p[2] + '.' + p[1]) : '';
       return '<div class="due"><div class="date' + (it.isDue ? '' : ' future') + '">' + esc(short) + '</div><div><b>' + esc(it.title) + '</b><span>' + esc(it.sub) + '</span></div></div>';
     }).join('');
-    var resolved = (state.forecasts || []).filter(function (f) { return f.done === 1 || f.done === 0; });
-    var brier = resolved.length >= 5 ? resolved.reduce(function (acc, f) { return acc + Math.pow(f.p / 100 - f.done, 2); }, 0) / resolved.length : null;
     return '<aside class="todayaside"><h3>Ближайшие сроки</h3><p class="aside-lead">Сроки, которые вы сами поставили.</p>' +
-      (rows || '<p class="small muted">Сроков пока нет. Запишите прогноз с датой, укажите срок проверки у решения или дату пересмотра у опоры — они появятся здесь.</p>') +
-      '<div class="aside-stat"><div class="big">' + (brier === null ? '—' : brier.toFixed(2).replace('.', ',')) + '</div>' +
-      '<div class="txt"><b>Точность прогнозов</b>' + (brier === null ? 'пока рано: сверено ' + resolved.length + ' из 5 — точность появится после 5 прогнозов' : 'меньше — точнее. Проверено: ' + resolved.length) + '</div></div>' +
+      (rows || '<p class="small muted">Сроков пока нет. Укажите срок проверки у полного решения или дату пересмотра у опоры — они появятся здесь.</p>') +
       '<p class="local-note">Всё хранится только в вашем браузере. Копия JSON лежит в подвале — скачивайте раз в неделю.</p></aside>';
   }
 
@@ -3029,11 +3026,7 @@ DATA.changelog = [
     if (firstRunActive()) return firstRunHtml();
     if (isFreshUser()) return freshLandingHtml();
     var na = nextStepToday();
-    var fcOpen = (state.forecasts || []).filter(function (f) { return f.done === null || f.done === undefined; }).length;
-    var fcDue = forecastsDue().length;
-    var decDue = decisionsDue().length;
-    var auditN = Object.keys(state.audit || {}).filter(function (k) { return +state.audit[k] > 0; }).length;
-    var DEST = { test: "APP.openSub('what','test')", questions: "APP.openSub('decision','questions')", digest: "APP.openSub('search','digest')", calibration: "APP.openSub('check','calibration')" };
+    var DEST = { test: "APP.openSub('base','test')", questions: "APP.openSub('decision','questions')", digest: "APP.openSub('search','digest')" };
     var steps = onboardSteps().map(function (st, i) {
       var dest = DEST[st.btn] || DEST.test;
       return '<div class="steprow' + (st.done ? ' done' : '') + '"><span class="stepdot">' + (st.done ? '✓' : (i + 1)) + '</span>' +
@@ -3053,18 +3046,6 @@ DATA.changelog = [
       '<div class="section-label">Следующий шаг</div>' +
       '<p>' + esc(na.text) + '</p>' +
       '<button class="btn" onclick="' + na.go + '">' + esc(na.btn) + ' <span aria-hidden="true">→</span></button></section>';
-    var tiles = '<div class="summary-label"><span>Сводка</span></div><div class="tgrid">' + fcard +
-      '<div class="card tcard"><div class="tlab">Сверка</div><p class="vtitle">' +
-      ((fcDue + decDue) ? '<b>' + (fcDue + decDue) + '</b> пора сверить' + ((fcDue && decDue) ? '<br><span class="small muted">прогнозов: ' + fcDue + ' · решений: ' + decDue + '</span>' : (decDue ? '<br><span class="small muted">решений: ' + decDue + '</span>' : '<br><span class="small muted">прогнозов: ' + fcDue + '</span>')) : (fcOpen ? '<b>' + fcOpen + '</b> прогнозов в работе' : 'Сроков пока нет')) + '</p>' +
-      '<p class="small muted">' + ((fcDue + decDue) ? 'Наступил срок: отметьте «сбылось / не сбылось» или запишите результат решения.' : (fcOpen ? 'Когда придёт дата, прогноз появится в «Что пора сверить».' : 'Запишите прогноз с вероятностью и датой — и вернитесь, когда срок придёт.')) + '</p>' +
-      '<div class="row"><button class="btn sm" onclick="APP.openSub(\'check\',\'due\')">Открыть сверку</button></div></div>' +
-      '<div class="card tcard"><div class="tlab">Дайджест</div><p class="vtitle">Новое: <b>' + feedCount() + '</b> · Разобрано: <b>' + (state.digest || []).length + '</b></p>' +
-      '<p class="small muted">Читайте только то, что меняет ваше решение. Остальное спокойно пропускайте.</p>' +
-      '<div class="row"><button class="btn sm" onclick="APP.openSub(\'search\',\'digest\')">Открыть дайджест</button></div></div>' +
-      '<div class="card tcard"><div class="tlab">Что уже работает</div><p class="vtitle">Отмечено: <b>' + auditN + ' из 15</b></p>' +
-      '<p class="small muted">Что уже работает и что можно усилить первым — сон, внимание, обучение, решения, код, публичность.</p>' +
-      '<div class="row"><button class="btn sm" onclick="APP.openSub(\'what\',\'audit\')">Аудит рычагов</button></div></div>' +
-      '</div>';
     return demoBar() +
       '<div class="meta-line"><span>' + esc(todayRuLine()) + '</span><button class="linkbtn qlink" onclick="APP.openQuick()">+ Записать</button></div>' +
       '<div class="todayhead"><h1>' + esc(hh.big) + (hh.em ? '<br> <em>' + esc(hh.em) + '</em>' : '') + '</h1></div>' +
@@ -3411,7 +3392,7 @@ DATA.changelog = [
 
   var PLAIN_LEVER = {
     S1: 'Наладить сон', S2: 'Работать без переключений', S3: 'Учиться так, чтобы знания оставались',
-    S4: 'Проверять свои решения и прогнозы', S5: 'Отдавать рутину ИИ и скриптам', S6: 'Писать публично',
+    S4: 'Проверять свои решения и результаты', S5: 'Отдавать рутину ИИ и скриптам', S6: 'Писать публично',
     S7: 'Создавать своё', A4: 'Найти канал продаж', A5: 'Автоматизировать и делегировать',
     A1: 'Заводить новые знакомства', A2: 'Выбрать растущее направление', A3: 'Собрать свою комбинацию навыков',
     A8: 'Читать первоисточники', A6: 'Создать финансовую подушку', A7: 'Оформить права и договоры'
@@ -3619,11 +3600,6 @@ DATA.changelog = [
     var isStepSel = d.kind === 'step';
     var dleft = d.due ? Math.ceil((new Date(d.due) - Date.now()) / 864e5) : null;
     var closing = state.dcClosing === d.id;
-    var linked = (state.forecasts || []).filter(function (f) { return f.dId === d.id; });
-    var linkedHtml = linked.length ? linked.map(function (f) {
-      var res = f.done === 1 ? 'сбылось' : (f.done === 0 ? 'не сбылось' : 'ждёт');
-      return esc(f.title) + ' — ' + f.p + '% · до ' + esc(f.date || '—') + ' · ' + res;
-    }).join('<br>') : '';
     var stTxt = d.status === 'done' ? 'завершено ✓' : (d.status === 'drop' ? 'отложено' : 'в работе');
     var stCls = d.status === 'done' ? 'ok' : (d.status === 'drop' ? '' : 'warn');
     var actions = '';
@@ -3675,7 +3651,6 @@ DATA.changelog = [
         (((d.errorCost || d.reversibility)) ? '<dt>Цена ошибки и обратимость</dt><dd class="small">' + esc(labelOf(ERR_COST, d.errorCost) || '—') + ' · ' + esc(labelOf(REVERSIBILITY, d.reversibility) || '—') + '</dd>' : '') +
         (d.learn ? '<dt>Чему научиться</dt><dd>' + esc(d.learn) + '</dd>' : '') +
         (d.audience ? '<dt>Кому это нужно</dt><dd>' + esc(d.audience) + '</dd>' : '') +
-        (linkedHtml ? '<dt>Прогнозы</dt><dd class="small">' + linkedHtml + '</dd>' : '') +
         (d.result ? '<dt>Что получилось и что я понял</dt><dd>' + esc(d.result) + '</dd>' : '') +
         '</dl>' + actions + '</div>';
     }
@@ -3781,14 +3756,6 @@ DATA.changelog = [
       g.items.forEach(function (it, ii) { var id = 'g' + gi + '_' + ii; out.push('- [' + (state.plan[id] ? 'x' : ' ') + '] ' + it); });
       out.push('');
     });
-    var fc = state.forecasts || [];
-    if (fc.length) {
-      out.push('## Прогнозы');
-      fc.forEach(function (f) {
-        var st = f.done === 1 ? 'сбылось' : (f.done === 0 ? 'не сбылось' : 'ждёт');
-        out.push('- [' + st + '] ' + f.title + ' — p=' + f.p + '%, до ' + (f.date || '—'));
-      });
-    }
     return out.join('\n') + '\n';
   }
 
@@ -4072,7 +4039,6 @@ DATA.changelog = [
     o.push('- План 90 дней: ' + s.planDone + ' / ' + s.planTotal);
     o.push('- Аудит: оценено рычагов ' + s.auditN + ' / 15');
     o.push('- Решения: в работе ' + s.dOpen + ', готово ' + s.dDone);
-    o.push('- Прогнозы: открытых ' + s.fcOpen + ', разрешено ' + s.fcResolved + (s.brier !== null ? ', Brier ' + s.brier : ''));
     o.push('- Копилка: необработанных ' + s.notesOpen);
     o.push('- Источники: оценено ' + s.srcScored + ' / ' + s.srcTotal + ', полезных ' + s.srcGood + ', в архиве ' + s.srcArch + (state.sourceReview ? ', последняя ревизия источников ' + state.sourceReview : ''));
     o.push('');
@@ -4098,14 +4064,6 @@ DATA.changelog = [
       o.push('');
     }
     var fc = state.forecasts || [];
-    if (fc.length) {
-      o.push('## Прогнозы');
-      fc.forEach(function (f) {
-        var st = f.done === 1 ? 'сбылось' : (f.done === 0 ? 'не сбылось' : 'ждёт');
-        o.push('- [' + st + '] ' + f.title + ' — p=' + f.p + '%, до ' + (f.date || '—'));
-      });
-      o.push('');
-    }
     var op = (state.notes || []).filter(function (n) { return !n.done; });
     if (op.length) {
       o.push('## Копилка (не обработано)');
@@ -4134,10 +4092,10 @@ DATA.changelog = [
 
   function reviewBlock() {
     var rv = (state.reviews || []).slice().reverse();
-    var table = rv.length ? '<div class="tblwrap"><table class="tbl"><tr><th>Дата</th><th>План</th><th>Аудит</th><th>Решения</th><th>Прогнозы / Brier</th><th>Копилка</th><th>Источники</th></tr>' +
+    var table = rv.length ? '<div class="tblwrap"><table class="tbl"><tr><th>Дата</th><th>План</th><th>Аудит</th><th>Решения</th><th>Заметки</th><th>Источники</th></tr>' +
       rv.map(function (r) {
         return '<tr><td>' + esc(r.date) + '</td><td>' + r.planDone + '/' + r.planTotal + '</td><td>' + r.auditN + '/15</td><td>' + r.dOpen + ' в работе · ' + r.dDone + ' готово</td>' +
-          '<td>' + r.fcResolved + (r.brier !== null && r.brier !== undefined ? ' · ' + r.brier : '') + '</td><td>' + r.notesOpen + '</td><td>' + r.srcGood + ' полезных · ' + r.srcArch + ' в архиве</td></tr>';
+          '<td>' + r.notesOpen + '</td><td>' + r.srcGood + ' полезных · ' + r.srcArch + ' в архиве</td></tr>';
       }).join('') + '</table></div>'
       : '<p class="muted small">Итогов пока не было. Первые можно подвести в конце месяца — 30 минут по фактам.</p>';
     return '<h2>Итоги месяца</h2>' +
@@ -4171,41 +4129,28 @@ DATA.changelog = [
 
   function viewDue() {
     var today = todayIso();
-    var dueFc = forecastsDue();
     var dueDec = decisionsDue();
     var dueG = groundsDue();
-    var upcoming = (state.forecasts || []).filter(function (f) { return (f.done === null || f.done === undefined) && f.date && f.date > today; }).sort(function (a, b) { return (a.date || '') < (b.date || '') ? -1 : 1; });
     var upcomingG = (state.grounds || []).filter(function (g) { return g.reviewAt && g.reviewAt > today; }).sort(function (a, b) { return (a.reviewAt || '') < (b.reviewAt || '') ? -1 : 1; });
-    var html = '<p class="sub">Здесь только то, у чего наступил срок: прогнозы, полные решения и опоры с датой пересмотра. Простые шаги не попадают в сверку. Если сроков нет — сверять нечего.</p>' +
+    var html = '<p class="sub">Здесь только то, у чего наступил срок: полные решения и опоры с датой пересмотра. Простые шаги туда не попадают. Если сроков нет — сверять нечего.</p>' +
       '<details class="acc due-guide"><summary>Что и зачем сверять</summary><div class="accbody">' +
       '<ul class="ulist small" style="margin:4px 0 8px">' +
-      '<li><b>Прогноз</b> — ожидание исхода вашего решения или шага, с вероятностью и датой. Напр. «Клиент оплатит пилот до 1 февраля — 60%». Когда дата пришла, отметьте: <b>сбылось</b> или <b>не сбылось</b>.</li>' +
       '<li><b>Решение с проверкой</b> — это выбор. У него есть вопрос и срок проверки. Когда срок пришёл, запишите, <b>что получилось на самом деле</b>, и завершите решение.</li>' +
       '<li><b>Опора</b> — если вы сами назначили дату пересмотра. Когда дата пришла, посмотрите, изменилось ли что-то, и обновите статус или перенесите дату.</li>' +
       '</ul>' +
-      '<p class="small muted" style="margin:0 0 4px"><b>Зачем:</b> вы видите, где ваши ожидания расходятся с фактами, и в следующий раз оцениваете точнее. Точность вероятностей (Brier) в «Калибровке» показывает, насколько точны ваши «60%».</p>' +
+      '<p class="small muted" style="margin:0 0 4px"><b>Зачем:</b> вы видите, что получилось на самом деле, и обновляете картину мира — без лишних полей и процентов.</p>' +
       '<p class="small muted" style="margin:0"><b>Что не сверяем:</b> простые шаги, новости, прочитанные статьи и «сколько всего узнал» — это не проверяется; смотрите только свои сроки.</p></div></details>';
-    if (!dueFc.length && !dueDec.length && !dueG.length) {
+    if (!dueDec.length && !dueG.length) {
       var nextBits = [];
-      if (upcoming.length) nextBits.push('Ближайший прогноз ждёт сверки ' + esc(upcoming[0].date) + ': «' + esc(upcoming[0].title) + '».');
       if (upcomingG.length) nextBits.push('Ближайший пересмотр опоры — ' + esc(upcomingG[0].reviewAt) + ': «' + esc(upcomingG[0].claim) + '».');
       html += '<div class="card goalcard" style="margin-bottom:12px"><div class="tlab">Что пора сверить</div>' +
         '<p class="vtitle"><b>Сейчас сверять нечего</b></p>' +
-        '<p class="small muted">' + (nextBits.length ? nextBits.join(' ') : 'Запишите прогноз с вероятностью и датой, укажите срок проверки у полного решения или дату пересмотра у опоры — когда срок придёт, это появится здесь.') + '</p>' +
-        '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'check\',\'calibration\')">' + (upcoming.length ? 'Открыть калибровку' : 'Записать прогноз') + '</button>' +
-        '<button class="btn sm ghost" onclick="APP.openSub(\'check\',\'review\')">Итоги</button></div></div>';
+        '<p class="small muted">' + (nextBits.length ? nextBits.join(' ') : 'Укажите срок проверки у полного решения или дату пересмотра у опоры — когда срок придёт, это появится здесь.') + '</p>' +
+        '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'decision\',\'questions\')">Открыть решения</button>' +
+        '<button class="btn sm ghost" onclick="APP.openSub(\'decision\',\'review\')">Итоги</button></div></div>';
       return html;
     }
     html += '<div class="due-list">';
-    if (dueFc.length) {
-      html += '<div class="due-group"><h3>Прогнозы: срок пришёл</h3>' + dueFc.map(function (f) {
-        return '<div class="due-item"><div class="due-k"><span class="tag warn">Прогноз</span><span class="due-date">' + esc(prettyDateRu(f.date)) + '</span></div>' +
-          '<div class="due-body"><b>' + esc(f.title) + '</b>' +
-          '<p class="small muted">вероятность ' + f.p + '% · проверить до ' + esc(f.date || '—') + (f.dId && decTitle(f.dId) ? ' · решение: «' + esc(decTitle(f.dId)) + '»' : '') + '</p></div>' +
-          '<div class="due-acts"><button class="btn sm primary" onclick="APP.resolveFc(' + f.id + ',1)">сбылось</button>' +
-          '<button class="btn sm ghost" onclick="APP.resolveFc(' + f.id + ',0)">не сбылось</button></div></div>';
-      }).join('') + '</div>';
-    }
     if (dueDec.length) {
       html += '<div class="due-group"><h3>Решения: срок проверки</h3>' + dueDec.map(function (d) {
         return '<div class="due-item"><div class="due-k"><span class="tag warn">Решение</span><span class="due-date">' + esc(prettyDateRu(d.due)) + '</span></div>' +
@@ -4224,8 +4169,7 @@ DATA.changelog = [
           '<button class="btn sm ghost" onclick="APP.snoozeGround(\'' + esc(g.id) + '\')">Отложить на 30 дней</button></div></div>';
       }).join('') + '</div>';
     }
-    html += '</div><div class="row" style="margin-top:16px"><button class="btn sm" onclick="APP.openSub(\'check\',\'calibration\')">Все прогнозы и Brier</button>' +
-      '<button class="btn sm ghost" onclick="APP.openSub(\'check\',\'review\')">Итоги месяца</button></div>';
+    html += '</div><div class="row" style="margin-top:16px"><button class="btn sm ghost" onclick="APP.openSub(\'decision\',\'review\')">Итоги месяца</button></div>';
     return html;
   }
 
@@ -4297,7 +4241,7 @@ DATA.changelog = [
     }).join('');
     return '<section class="updates-block" id="updatesBlock"><h3>Что я теперь знаю</h3>' +
       '<p class="small muted">Короткие обновления картины мира: что вы думали, что оказалось и что из этого следует.</p>' +
-      (us.length ? '<div class="updates-list">' + rows + '</div>' : '<div class="card"><b>Пока пусто.</b><p class="small muted" style="margin:4px 0 0">Запишите результат решения или сверьте прогноз — здесь появится запись «было → стало → что понял».</p></div>') +
+      (us.length ? '<div class="updates-list">' + rows + '</div>' : '<div class="card"><b>Пока пусто.</b><p class="small muted" style="margin:4px 0 0">Запишите результат решения или пересмотрите опору — здесь появится запись «было → стало → что понял».</p></div>') +
       '</section>';
   }
   function viewRhythm() {
@@ -4662,7 +4606,7 @@ DATA.changelog = [
       '</div><p class="small muted" style="margin-top:8px">Правило 1/5 — минимум 20% внимания скептикам. Правило пяти — на один вопрос 4–6 источников разных ролей. Снежный ком: 3–5 ключевых работ → ссылки назад и цитирующие вперёд.</p></details>' +
       '<details class="basissrc" style="margin-top:10px"><summary>Основание: VoI и метрики</summary><div style="margin-top:8px">' +
       '<p><b>VoI</b> = E[maxₐ U(a | новая информация)] − maxₐ U(a | старое знание). Информация ценна только через решение.</p>' +
-      '<p class="small"><b>Метрики вместо «покрытия поля»:</b> сколько решений улучшилось · сколько дорогих ошибок не произошло · насколько вы откалиброваны (Brier).</p>' +
+      '<p class="small"><b>Метрики вместо «покрытия поля»:</b> сколько решений улучшилось · сколько дорогих ошибок не произошло · сколько решений закрыто результатом.</p>' +
       '</div></details></div>' +
 
       '<div class="card" style="margin-bottom:14px"><div class="tlab">Как читать источник — после триажа</div>' +
@@ -4979,7 +4923,7 @@ DATA.changelog = [
       ['digest', 'Дайджест', 'Лента и разбор источников под ваш вопрос.'],
       ['notes', 'Заметки', 'Короткие заметки и ссылки, которые стоит сохранить.'],
       ['repeat', 'Повторение', 'Карточки для повторения по интервалам.'],
-      ['functions', 'Наблюдение', 'Функции наблюдения за полем: факты, карта, раннее предупреждение, калибровка.']
+      ['functions', 'Наблюдение', 'Функции наблюдения за полем: факты, карта, раннее предупреждение, проверка решений.']
     ];
     return '<p class="sub">Здесь живут инструменты, которые помогают глубже. Первый шаг — всегда «Сегодня»: опора, вопрос, решение и сверка.</p>' +
       '<section class="base-group base-core"><div class="base-grouphead"><h3>Основное</h3><span class="small muted">С чего начать, если нужен справочник или направление</span></div>' +
@@ -4998,7 +4942,7 @@ DATA.changelog = [
       (cards || '<div class="card"><b>Пока нечего повторять.</b><p class="small muted">Карточки появляются, когда вы сохраняете вывод в пути поиска или разбираете заметку. Это не обязательный шаг — просто способ не потерять то, что уже поняли.</p></div>');
   }
   function viewFunctions() {
-    return '<p class="sub">Функции наблюдения помогают не тонуть в потоке: что считать фактом, что картой поля, что ранним предупреждением, а что — калибровкой.</p>' + fnBlockToday();
+    return '<p class="sub">Функции наблюдения помогают не тонуть в потоке: что считать фактом, что картой поля, что ранним предупреждением, а что — проверкой решений.</p>' + fnBlockToday();
   }
 
   var SUBVIEWS = {
@@ -5417,12 +5361,11 @@ DATA.changelog = [
         '<p class="sub"><b>Цель:</b> меньше читать, точнее решать и учиться на результатах. Сначала — ваши решения и вопросы, потом источники под них. 95% можно пропускать.</p>' +
         '<ul class="why">' +
         '<li><b>Сегодня</b> — один следующий шаг, ваше решение и ближайшие сроки. Кнопка <b>+ Записать</b> в шапке — быстрая заметка, вопрос или шаг.</li>' +
-        '<li><b>Решения</b> — простые шаги (сделать и закрыть) и решения с проверкой: вопрос → результат → срок.</li>' +
+        '<li><b>Решения</b> — простые шаги, решения с проверкой, «Что пора сверить» и итоги: что сделано и что получилось.</li>' +
         '<li><b>Опора</b> — короткие и полные проверенные утверждения, а также открытые вопросы без вердикта и процентов.</li>' +
-        '<li><b>Сверка</b> — что пора сверить, калибровка прогнозов, итоги и что вы теперь знаете.</li>' +
         '<li><b>Библиотека</b> — рычаги, справочник, путь поиска и ещё инструменты — когда нужно глубже.</li>' +
         '</ul>' +
-        '<p class="small"><b>На чём основано:</b> ценность информации через влияние на решение (VoI); калибровка прогнозов и Brier; исследования обучения (повторение, обратная связь, объяснение) и дебаясинга; турниры прогнозов Good Judgment Project. Честно: для личных решений прямых больших исследований мало — это дисциплина и обратная связь, а не гарантия.</p>' +
+        '<p class="small"><b>На чём основано:</b> ценность информации через влияние на решение (VoI); исследования обучения (повторение, обратная связь, объяснение) и дебаясинга. Честно: для личных решений прямых больших исследований мало — это дисциплина и обратная связь, а не гарантия.</p>' +
         '<p class="small"><b>Чего не обещаем:</b> «беспроигрышных» рычагов, гарантированного дохода и замены врачу, юристу или финансовому советнику. Рычаг — действие с положительным ожиданием и низким риском катастрофы.</p>' +
         '<p class="note"><b>Приватность:</b> без регистрации и сервера; данные только в этом браузере (localStorage), без аналитики и трекеров. Скачивайте копию JSON в подвале — при очистке браузера данные можно потерять.</p>' +
         '<div class="row"><button class="btn sm primary" onclick="APP.openGuide()">Как пользоваться →</button>' +
@@ -6126,7 +6069,7 @@ DATA.changelog = [
       rd.readAsText(f);
     },
     resetAll: function () {
-      if (!confirm('Удалить все ответы, аудит, план, решения и прогнозы?')) return;
+      if (!confirm('Удалить все ответы, аудит, план, решения, опоры и записи?')) return;
       resetData();
       save(); afterNav();
     },
