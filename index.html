@@ -1000,6 +1000,14 @@ html[data-theme="dark"]{color-scheme:dark}
 .fld .status-card input[type="radio"]{width:14px;height:14px;padding:0;margin:3px 0 0;border:0;background:transparent;box-shadow:none;flex:none;border-radius:50%}
 .fld .status-card{width:100%;min-width:0}
 .fld .status-card span{min-width:0;flex:1}
+
+/* Этап B: шаг vs решение с проверкой */
+.dec-mode-switch{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.dec-mode-switch .segbtn{min-height:44px}
+.dec-filter{margin:2px 0 12px}
+.bet-list-item .li-date{font-size:11px}
+.minstep input.wint{width:100%}
+@media(max-width:600px){.dec-mode-switch .segbtn{flex:1 1 auto}}
 </style>
 </head>
 <body>
@@ -2019,6 +2027,16 @@ html[data-theme="dark"]{color-scheme:dark}
 DATA.changelog = [
   {
     date: '31 декабря 2026',
+    title: 'Шаги и решения с проверкой — теперь отдельно',
+    items: [
+      'В «Решениях» появился лёгкий режим «Просто шаг»: только название и необязательный срок. Шаг закрывается кнопкой «Сделано» — без вопроса, опоры, прогноза и сверки.',
+      'Решение с проверкой осталось как раньше: вопрос, срок, опоры и результат. Шаг можно углубить до решения, когда появится неопределённость.',
+      'Добавили фильтр «Все · Шаги · С проверкой». Шаги не попадают в «Сверку» и не занимают лимит трёх активных решений.',
+      'Если полноценных решений пока нет, «Сегодня» показывает ближайший шаг. Старые решения автоматически получают тип по содержанию.'
+    ]
+  },
+  {
+    date: '31 декабря 2026',
     title: 'Понятнее шаг 4: вывод вместо «вердикта»',
     items: [
       'На шаге 4 первого запуска теперь видно ответы шага 3 — данные и то, что заставит вас передумать. Вывод стал продолжением проверки, а не отдельной анкетой.',
@@ -2164,7 +2182,7 @@ DATA.changelog = [
   var ANKETA_VER = 5;
   var state = {
     tab: 'overview', subs: {}, demo: false, theme: 'light', tplSourcesHidden: false, onboardDone: false, dcClosing: '', answers: null, free: '', wiz: null, wizStep: 0, wizDeep: false, wizActive: false,
-    audit: {}, abilities: {}, plan: {}, forecasts: [], decisions: [], notes: [], questions: [], dcDraftQ: '', qPromoteId: '', lastBackup: '', backupNudgeSnoozed: '', sources: {}, extraSources: [], srcFilter: 'all', sourceReview: '', feedHidden: {}, feedKind: 'all', digest: [], fnFocus: '', earnCat: 'all', earnSkill: 'all', earnKind: 'all', earnSpeed: 'all', hypo: { way: '', a: {}, d: {} }, reviews: [], lvFilter: 'all', lvSearch: '', lvShowAll: false, feedExpanded: false, refTab: 'principles', selDec: '', grounds: [], criteria: { values: [], redLines: [], risk: 'medium', horizon: 'year' }, updates: [], oporaFilter: 'all', groundEdit: '', dcGroundDraft: '', firstRun: null, firstRunDone: false
+    audit: {}, abilities: {}, plan: {}, forecasts: [], decisions: [], notes: [], questions: [], dcDraftQ: '', qPromoteId: '', lastBackup: '', backupNudgeSnoozed: '', sources: {}, extraSources: [], srcFilter: 'all', sourceReview: '', feedHidden: {}, feedKind: 'all', digest: [], fnFocus: '', earnCat: 'all', earnSkill: 'all', earnKind: 'all', earnSpeed: 'all', hypo: { way: '', a: {}, d: {} }, reviews: [], lvFilter: 'all', lvSearch: '', lvShowAll: false, feedExpanded: false, refTab: 'principles', selDec: '', grounds: [], criteria: { values: [], redLines: [], risk: 'medium', horizon: 'year' }, updates: [], oporaFilter: 'all', groundEdit: '', dcGroundDraft: '', newDecMode: 'step', decFilter: 'all', stepUpgradeId: '', firstRun: null, firstRunDone: false
   };
   try {
     var raw = localStorage.getItem(KEY);
@@ -2211,6 +2229,10 @@ DATA.changelog = [
   if (typeof state.oporaFilter !== 'string') state.oporaFilter = 'all';
   if (typeof state.groundEdit !== 'string') state.groundEdit = '';
   if (typeof state.dcGroundDraft !== 'string') state.dcGroundDraft = '';
+  if (state.newDecMode !== 'step' && state.newDecMode !== 'decision') state.newDecMode = 'step';
+  if (['all', 'step', 'decision'].indexOf(state.decFilter) < 0) state.decFilter = 'all';
+  if (typeof state.stepUpgradeId !== 'string') state.stepUpgradeId = '';
+  (state.decisions || []).forEach(function (d) { if (d && d.kind !== 'step' && d.kind !== 'decision') d.kind = (d.question || d.due || (d.groundIds && d.groundIds.length) || d.result || d.closedAt) ? 'decision' : 'step'; });
   state.grounds.forEach(function (g) { if (!Array.isArray(g.linkedDecisions)) g.linkedDecisions = []; if (!Array.isArray(g.linkedQuestions)) g.linkedQuestions = []; if (!Array.isArray(g.history)) g.history = []; });
   if (!state.firstRun || typeof state.firstRun !== 'object' || Array.isArray(state.firstRun)) state.firstRun = blankFirstRun();
   var _frDef = blankFirstRun();
@@ -2227,7 +2249,7 @@ DATA.changelog = [
 
   var NAV = [
     { id: 'today', name: 'Сегодня', lead: 'Один следующий шаг, ваше решение и ближайшие сроки' },
-    { id: 'decision', name: 'Решения', lead: 'Ваши решения: выбор → вопрос → результат → срок → проверка', subs: [['questions', 'Мои решения']] },
+    { id: 'decision', name: 'Решения', lead: 'Шаги и решения: действие — сразу, выбор — с вопросом и проверкой', subs: [['questions', 'Мои решения']] },
     { id: 'opora', name: 'Опора', lead: 'На что вы опираетесь: проверенные утверждения с источником, уверенностью и датой пересмотра — и проверка того, что пока не доказано.', subs: [['grounds', 'Мои опоры'], ['check', 'Проверить утверждение']] },
     { id: 'check', name: 'Сверка', lead: 'Сверка — это про ваши прогнозы и решения, у которых наступил срок: сбылось ли и что получилось. Это нужно, чтобы видеть, где вы ошибаетесь, и принимать точнее.', subs: [['due', 'Что пора сверить'], ['calibration', 'Калибровка'], ['review', 'Итоги']] },
     { id: 'base', name: 'Библиотека', library: true, lead: 'Рычаги, тест, справочник, дайджест, копилка и повторение — всё, что помогает, когда нужно глубже. Это не первый шаг.', subs: [['index', 'Библиотека'], ['levers', 'Рычаги'], ['test', 'Тест'], ['audit', 'Аудит рычагов'], ['earn', 'Заработок'], ['rules', 'Путь поиска'], ['ref', 'Справочник'], ['digest', 'Дайджест'], ['notes', 'Копилка'], ['repeat', 'Повторение'], ['functions', 'Наблюдение']] }
@@ -2492,7 +2514,7 @@ DATA.changelog = [
   }
   function decisionsDue() {
     var t = todayIso();
-    return (state.decisions || []).filter(function (d) { return d.status === 'open' && d.due && d.due <= t; });
+    return (state.decisions || []).filter(function (d) { return d.status === 'open' && d.kind !== 'step' && d.due && d.due <= t; });
   }
   function decTitle(id) {
     var d = (state.decisions || []).filter(function (x) { return x.id === id; })[0];
@@ -2653,7 +2675,10 @@ DATA.changelog = [
   }
 
   function activeDecisionToday() {
-    return (state.decisions || []).filter(function (d) { return d.status === 'open'; })[0] || null;
+    return (state.decisions || []).filter(function (d) { return d.status === 'open' && d.kind !== 'step'; })[0] || null;
+  }
+  function openSteps() {
+    return (state.decisions || []).filter(function (d) { return d.status === 'open' && d.kind === 'step'; });
   }
 
   function decisionCardToday() {
@@ -2663,7 +2688,7 @@ DATA.changelog = [
         '<p class="vtitle"><b>Сначала решение — потом источники</b></p>' +
         '<p class="small muted">Запишите одно решение и вопрос, на который не можете ответить сейчас. Под них — источники, дайджест и прогнозы. Всё, что не относится к вопросу, — пропускайте.</p>' +
         '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'what\',\'test\')">Пройти тест: что делать</button>' +
-        '<button class="btn sm" onclick="APP.openNewBet()">Записать решение</button>' +
+        '<button class="btn sm" onclick="APP.openNewBet(\'decision\')">Записать решение</button>' +
         '<button class="btn sm ghost" onclick="APP.openSub(\'search\',\'rules\')">Правила системы</button></div></div>';
     }
     var bits = [];
@@ -2679,7 +2704,7 @@ DATA.changelog = [
 
   function nextStepToday() {
     var ds = state.decisions || [];
-    var act = ds.filter(function (d) { return d.status === 'open'; });
+    var act = ds.filter(function (d) { return d.status === 'open' && d.kind !== 'step'; });
     var d = act[0] || null;
     var fc = state.forecasts || [];
     var digestDone = (state.digest || []).length > 0 || (state.notes || []).some(function (n) { return !n.done; });
@@ -2687,8 +2712,14 @@ DATA.changelog = [
     if (!hasAnswers() && !ds.length && !fc.length && !digestDone && planDone() === 0) {
       return { title: 'Пройти тест: что делать', text: 'Четыре вопроса о вашей ситуации подскажут, на что тратить время и с какого рычага начать.', btn: 'Пройти тест', go: "APP.openSub('base','test')" };
     }
-    if (!d) return { title: 'Записать решение и вопрос', text: 'Что вы выбираете и на какой вопрос пока нет ответа? Одно решение задаёт фокус поиску и всему остальному.', btn: 'Открыть решения', go: "APP.openNewBet()" };
-    if (!d.question) return { title: 'Сформулировать вопрос к решению', text: 'Без вопроса источники не из чего выбирать. Напишите, на что именно вы не можете ответить сейчас.', btn: 'Открыть решение', go: "APP.openNewBet()" };
+    if (!d) {
+      var stps = openSteps();
+      if (stps.length) {
+        return { title: (stps.length === 1 ? 'Сделать шаг: ' + stps[0].title : 'Шаги на сегодня: ' + stps.length), text: 'Простое действие без проверки — отметьте «Сделано», когда выполните.', btn: 'Открыть шаги', go: "APP.openSub('decision','questions')" };
+      }
+      return { title: 'Записать решение и вопрос', text: 'Что вы выбираете и на какой вопрос пока нет ответа? Одно решение задаёт фокус поиску и всему остальному.', btn: 'Открыть решения', go: "APP.openNewBet('decision')" };
+    }
+    if (!d.question) return { title: 'Сформулировать вопрос к решению', text: 'Без вопроса источники не из чего выбирать. Напишите, на что именно вы не можете ответить сейчас.', btn: 'Открыть решение', go: "APP.openNewBet('decision')" };
     if (dueFc.length || dueDec.length) {
       var parts = [];
       if (dueFc.length) parts.push(dueFc.length + ' ' + pluralRu(dueFc.length, 'прогноз', 'прогноза', 'прогнозов'));
@@ -2858,14 +2889,23 @@ DATA.changelog = [
       '<div class="row"><button class="btn sm primary" onclick="APP.openSub(\'search\',\'rules\')">Продолжить поиск →</button></div></div>';
   }
   function todayTicket() {
-    var active = (state.decisions || []).filter(function (d) { return d.status === 'open'; });
+    var active = (state.decisions || []).filter(function (d) { return d.status === 'open' && d.kind !== 'step'; });
     var d = active[0];
     if (!d) {
+      var stps = openSteps();
+      if (stps.length) {
+        var s0 = stps[0];
+        return '<div class="section-label">Ближайший шаг</div>' +
+          '<article class="bet-ticket" id="todayTicket"><div class="ticket-top"><span class="tag">Шаг</span><span class="ticket-date">' + (s0.due ? 'срок · ' + esc(prettyDateRu(s0.due)) : 'без срока') + '</span></div>' +
+          '<h3>' + esc(s0.title) + '</h3>' +
+          '<p class="small muted" style="margin:4px 0 10px">Простой шаг: сделать и закрыть, без вопроса и сверки.' + (stps.length > 1 ? ' Ещё шагов: ' + (stps.length - 1) + '.' : '') + '</p>' +
+          '<div class="ticket-foot"><span></span><button class="btn ghost sm" onclick="APP.openSub(\'decision\',\'questions\')">Открыть шаги <span aria-hidden="true">→</span></button></div></article>';
+      }
       return '<div class="section-label">Ваше решение</div>' +
         '<article class="bet-ticket empty"><div class="ticket-top"><span class="tag">Свободно</span></div>' +
         '<h3>Пока нет активного решения</h3>' +
         '<p class="small muted" style="margin:0 0 14px">Запишите одно решение и вопрос, на который пока нет ответа. Остальное можно позже.</p>' +
-        '<button class="btn sm primary" onclick="APP.openNewBet()">Записать решение</button></article>';
+        '<button class="btn sm primary" onclick="APP.openNewBet(\'decision\')">Записать решение</button></article>';
     }
     var linked = (state.forecasts || []).filter(function (f) { return f.dId === d.id; });
     var fc = linked.filter(function (f) { return f.done === null || f.done === undefined; })[0] || linked[0];
@@ -2892,7 +2932,7 @@ DATA.changelog = [
     decisionsDue().forEach(function (d) {
       items.push({ date: d.due || '', title: 'Решение: «' + d.title + '»', sub: 'срок проверки наступил', isDue: true });
     });
-    (state.decisions || []).filter(function (d) { return d.status === 'open' && d.due && d.due > today; }).forEach(function (d) {
+    (state.decisions || []).filter(function (d) { return d.status === 'open' && d.kind !== 'step' && d.due && d.due > today; }).forEach(function (d) {
       items.push({ date: d.due, title: 'Решение: «' + d.title + '»', sub: 'срок проверки', isDue: false });
     });
     (state.forecasts || []).filter(function (f) { return (f.done === null || f.done === undefined) && f.date && f.date > today; }).forEach(function (f) {
@@ -3435,19 +3475,37 @@ DATA.changelog = [
   function viewQuestions() {
     var ds = state.decisions || [];
     var active = ds.filter(function (d) { return d.status === 'open'; });
+    var fullActive = active.filter(function (d) { return d.kind !== 'step'; });
+    var stepsAll = ds.filter(function (d) { return d.kind === 'step'; });
+    var fullAll = ds.filter(function (d) { return d.kind !== 'step'; });
+    var mode = state.newDecMode === 'decision' ? 'decision' : 'step';
+    var filter = ['all', 'step', 'decision'].indexOf(state.decFilter) >= 0 ? state.decFilter : 'all';
     var groundChecks = (state.grounds || []).map(function (g) {
       var cid = 'dcg_' + String(g.id).replace(/[^a-zA-Z0-9_-]/g, '');
       var on = String(state.dcGroundDraft || '') === String(g.id);
-      return '<label class="dcground-row" for="' + esc(cid) + '"><input type="checkbox" class="dc-ground" id="' + esc(cid) + '" value="' + esc(g.id) + '"' + (on ? ' checked' : '') + '><span><b>' + esc(g.claim) + '</b><small> — ' + esc(groundStatusLabel(g.status)) + ', ' + (g.confidence || 0) + '%</small></span></label>';
+      var confTxt = (g.confidence === null || g.confidence === undefined || g.confidence === '') ? '' : ', ' + (+g.confidence) + '%';
+      return '<label class="dcground-row" for="' + esc(cid) + '"><input type="checkbox" class="dc-ground" id="' + esc(cid) + '" value="' + esc(g.id) + '"' + (on ? ' checked' : '') + '><span><b>' + esc(g.claim) + '</b><small> — ' + esc(groundStatusLabel(g.status)) + confTxt + '</small></span></label>';
     }).join('');
     var groundsField = (state.grounds || []).length
       ? '<div class="dcgrounds"><div class="section-label">Опора для решения <span class="muted">(если есть)</span></div>' + groundChecks + '</div>'
       : '<p class="small muted dcgrounds-empty">Опор пока нет. <button class="linkbtn" onclick="APP.openSub(\'opora\',\'check\')">Проверить утверждение →</button></p>';
+    var modeSwitch = '<div class="dec-mode-switch" role="group" aria-label="Что записать">' +
+      '<button class="segbtn' + (mode === 'step' ? ' on' : '') + '" onclick="APP.setDecMode(\'step\')" aria-pressed="' + (mode === 'step' ? 'true' : 'false') + '">Просто шаг</button>' +
+      '<button class="segbtn' + (mode === 'decision' ? ' on' : '') + '" onclick="APP.setDecMode(\'decision\')" aria-pressed="' + (mode === 'decision' ? 'true' : 'false') + '">Решение с проверкой</button></div>';
     var form = '';
-    if (active.length >= 3) {
-      form = '<div class="warnbox">В работе уже 3 решения — это максимум, чтобы не распыляться. Завершите или отложите одно, чтобы добавить новое.</div>';
+    if (mode === 'step') {
+      form = '<div class="card dec-new" id="newDecSheet"><h3 style="margin-top:2px">Новый шаг</h3>' + modeSwitch +
+        '<p class="small muted" style="margin:8px 0 4px">Простое действие: сделать и закрыть. Вопрос, опора и сверка не нужны.</p>' +
+        '<div class="dcform">' +
+        '<div class="fld wide"><label for="dc_title">Шаг</label><input id="dc_title" placeholder="Напр. «Позвонить клиенту»" autocomplete="off"><div class="ferr" id="dc_title_err" role="alert"></div></div>' +
+        '<div class="fld"><label for="dc_due_step">Когда сделать <span class="muted">(необязательно)</span></label><input id="dc_due_step" type="date"></div>' +
+        '<div class="fld wide"><button class="btn primary" onclick="APP.addDecision()">Записать шаг</button></div></div>' +
+        '<p class="note">Шаг можно позже углубить до решения с проверкой — тогда появятся вопрос, опоры и срок.</p></div>';
+    } else if (fullActive.length >= 3) {
+      form = '<div class="card dec-new" id="newDecSheet"><h3 style="margin-top:2px">Новое решение с проверкой</h3>' + modeSwitch +
+        '<div class="warnbox">В работе уже 3 решения — это максимум, чтобы не распыляться. Завершите или отложите одно, чтобы добавить новое. Простой шаг можно записать в режиме «Просто шаг».</div></div>';
     } else {
-      form = '<div class="card dec-new" id="newDecSheet"><h3 style="margin-top:2px">Новое решение</h3>' +
+      form = '<div class="card dec-new" id="newDecSheet"><h3 style="margin-top:2px">Новое решение с проверкой</h3>' + modeSwitch +
         '<div class="dcform">' +
         '<div class="fld wide"><label for="dc_title">Решение</label><input id="dc_title" placeholder="Напр. «Запускаю пилот с одной клиникой»" autocomplete="off"><div class="ferr" id="dc_title_err" role="alert"></div></div>' +
         '<div class="fld wide"><label for="dc_question">Вопрос, на который пока нет ответа</label><input id="dc_question" placeholder="Напр. «Заплатит ли клиника за пилот?»" value="' + esc(state.dcDraftQ || '') + '" autocomplete="off"><div class="ferr" id="dc_question_err" role="alert"></div></div>' +
@@ -3464,27 +3522,31 @@ DATA.changelog = [
         criteriaHintHtml() +
         '<p class="note">Обязательны только <b>решение</b> и <b>вопрос</b>. Остальное можно дополнить позже. «Записать результат» — когда результат есть; «Отложить» — сознательно отпустить.</p></div>';
     }
+    var filterFn = function (d) { return filter === 'all' ? true : (filter === 'step' ? d.kind === 'step' : d.kind !== 'step'); };
+    var visibleDs = ds.filter(filterFn);
     if (!ds.length) {
       return '<div class="dec-empty">' +
         '<div class="kicker">Мои решения</div>' +
-        '<h2 style="margin-top:2px">Решения начинаются с одного вопроса</h2>' +
-        '<p class="sub">Запишите одно решение и вопрос, на который пока нет ответа. Это займёт меньше минуты; остальное — позже.</p>' +
-        (state.free ? '<div class="quote">Вопрос, который вы хотели проверить: «' + esc(state.free) + '». Превратите его в одно решение ниже.</div>' : '') +
+        '<h2 style="margin-top:2px">Что хотите записать?</h2>' +
+        '<p class="sub">Шаг — простое действие без проверки. Решение с проверкой — выбор и вопрос, на который пока нет ответа.</p>' +
+        (state.free ? '<div class="quote">Вопрос, который вы хотели проверить: «' + esc(state.free) + '».</div>' : '') +
         (form || '') +
-        '<p class="note" style="margin-top:8px"><button class="linkbtn" onclick="APP.openSub(\'what\',\'test\')">Не знаете направление? Пройти тест: что делать →</button></p></div>';
+        '<p class="note" style="margin-top:8px"><button class="linkbtn" onclick="APP.openSub(\'base\',\'test\')">Не знаете направление? Пройти тест: что делать →</button></p></div>';
     }
     var selId = state.selDec ? String(state.selDec) : '';
-    var sel = ds.filter(function (d) { return String(d.id) === selId; })[0] || active[0] || ds[0];
-    var ordered = ds.filter(function (d) { return d.status === 'open'; }).concat(ds.filter(function (d) { return d.status !== 'open'; }));
-    var list = ordered.map(function (d) {
+    var sel = visibleDs.filter(function (d) { return String(d.id) === selId; })[0] || visibleDs.filter(function (d) { return d.status === 'open'; })[0] || visibleDs[0] || ds[0];
+    var ordered = visibleDs.filter(function (d) { return d.status === 'open'; }).concat(visibleDs.filter(function (d) { return d.status !== 'open'; }));
+    var list = ordered.length ? ordered.map(function (d) {
+      var isStep = d.kind === 'step';
       var st = d.status === 'done' ? 'завершено' : (d.status === 'drop' ? 'отложено' : 'в работе');
       var dc = d.status === 'done' ? ' done' : (d.status === 'drop' ? ' drop' : '');
       return '<button class="bet-list-item' + (String(d.id) === String(sel.id) ? ' on' : '') + dc + '" onclick="APP.selectDecision(\'' + d.id + '\')" aria-pressed="' + (String(d.id) === String(sel.id) ? 'true' : 'false') + '">' +
-        '<div class="li-date">' + esc(st + ' · ' + (d.due ? 'до ' + prettyDateRu(d.due) : 'без срока')) + '</div>' +
+        '<div class="li-date">' + esc((isStep ? 'шаг' : 'решение') + ' · ' + st + ' · ' + (d.due ? 'до ' + prettyDateRu(d.due) : 'без срока')) + '</div>' +
         '<b>' + esc(d.title) + '</b>' +
-        '<span>' + esc(d.question || 'Вопрос пока не сформулирован') + '</span></button>';
-    }).join('');
+        '<span>' + esc(isStep ? (d.artifact || 'простой шаг') : (d.question || 'Вопрос пока не сформулирован')) + '</span></button>';
+    }).join('') : '<p class="muted small" style="margin:8px 0">В этом фильтре пока пусто.</p>';
     var d = sel;
+    var isStepSel = d.kind === 'step';
     var dleft = d.due ? Math.ceil((new Date(d.due) - Date.now()) / 864e5) : null;
     var closing = state.dcClosing === d.id;
     var linked = (state.forecasts || []).filter(function (f) { return f.dId === d.id; });
@@ -3494,35 +3556,67 @@ DATA.changelog = [
     }).join('<br>') : '';
     var stTxt = d.status === 'done' ? 'завершено ✓' : (d.status === 'drop' ? 'отложено' : 'в работе');
     var stCls = d.status === 'done' ? 'ok' : (d.status === 'drop' ? '' : 'warn');
-    var actions = closing
-      ? '<div class="minstep" style="margin:10px 0 0"><b>Что получилось и что я понял?</b>' +
-        '<textarea id="dc_result" rows="3" class="wint" style="margin-top:6px" aria-label="Что получилось и что я понял?" placeholder="Факт и вывод: что получилось на самом деле и что вы из этого поняли?">' + esc(d.result || '') + '</textarea>' +
-        '<div class="row" style="margin-top:6px"><button class="btn sm primary" onclick="APP.finishDecision(\'' + d.id + '\')">Сохранить результат</button>' +
-        '<button class="btn sm ghost" onclick="APP.cancelDecisionResult()">Отмена</button></div></div>'
-      : '<div class="row dec-actions">' +
-        (d.status === 'open'
-          ? '<button class="btn sm" onclick="APP.closeDecision(\'' + d.id + '\')">Записать результат</button>' +
-            '<button class="btn sm ghost" onclick="APP.setDecision(\'' + d.id + '\',\'drop\')">Отложить</button>'
-          : '<button class="btn sm ghost" onclick="APP.setDecision(\'' + d.id + '\',\'open\')">Вернуть в работу</button>') +
-        '<button class="btn sm ghost" onclick="APP.delDecision(\'' + d.id + '\')">Удалить</button></div>';
-    var detail = '<div class="detail dec-detail" id="decDetail">' +
-      '<div class="ticket-top"><span class="tag ' + stCls + '">' + stTxt + '</span><span class="ticket-date">' + (d.due ? 'срок · ' + esc(prettyDateRu(d.due)) : 'без срока') + '</span></div>' +
-      '<h2>' + esc(d.title) + '</h2>' +
-      (d.question ? '<blockquote>«' + esc(d.question) + '»</blockquote>' : '<blockquote>Вопрос пока не сформулирован — добавьте его, чтобы было что проверять.</blockquote>') +
-      '<dl class="dc-fields">' +
-      '<dt>Результат к сроку</dt><dd>' + esc(d.artifact || '— пока не описан') + '</dd>' +
-      '<dt>Срок проверки</dt><dd>' + esc(d.due || '—') + (dleft !== null ? ' <span class="muted small">(' + (dleft >= 0 ? 'осталось ' + dleft + ' дн.' : 'срок прошёл') + ')</span>' : '') + '</dd>' +
-      '<dt>Опора</dt><dd class="small">' + decisionGroundsHtml(d) + '</dd>' +
-      (((d.errorCost || d.reversibility)) ? '<dt>Цена ошибки и обратимость</dt><dd class="small">' + esc(labelOf(ERR_COST, d.errorCost) || '—') + ' · ' + esc(labelOf(REVERSIBILITY, d.reversibility) || '—') + '</dd>' : '') +
-      (d.learn ? '<dt>Чему научиться</dt><dd>' + esc(d.learn) + '</dd>' : '') +
-      (d.audience ? '<dt>Кому это нужно</dt><dd>' + esc(d.audience) + '</dd>' : '') +
-      (linkedHtml ? '<dt>Прогнозы</dt><dd class="small">' + linkedHtml + '</dd>' : '') +
-      (d.result ? '<dt>Что получилось и что я понял</dt><dd>' + esc(d.result) + '</dd>' : '') +
-      '</dl>' + actions + '</div>';
-    return '<div class="dc-toolbar"><div><span class="small muted">В работе: ' + active.length + ' из 3 · всего: ' + ds.length + '</span></div>' +
-      '<button class="btn primary" onclick="APP.openNewBet()">Новое решение +</button></div>' +
+    var actions = '';
+    var detail = '';
+    if (isStepSel) {
+      var upgrading = String(state.stepUpgradeId || '') === String(d.id);
+      if (upgrading) {
+        actions = '<div class="minstep" style="margin:10px 0 0"><b>Углубить шаг до решения</b>' +
+          '<p class="small muted" style="margin:4px 0 6px">Сформулируйте вопрос, на который пока нет ответа. После этого шаг станет решением с проверкой.</p>' +
+          '<label for="dc_step_question" class="small">Вопрос, на который пока нет ответа</label>' +
+          '<input id="dc_step_question" class="wint" style="margin-top:4px" placeholder="Напр. «Заплатит ли клиент?»" autocomplete="off">' +
+          '<div class="ferr" id="dc_step_question_err" role="alert"></div>' +
+          '<div class="row" style="margin-top:6px"><button class="btn sm primary" onclick="APP.finishPromoteStep(\'' + d.id + '\')">Сохранить как решение</button>' +
+          '<button class="btn sm ghost" onclick="APP.cancelPromoteStep()">Отмена</button></div></div>';
+      } else {
+        actions = '<div class="row dec-actions">' +
+          (d.status === 'open'
+            ? '<button class="btn sm primary" onclick="APP.closeStep(\'' + d.id + '\')">Сделано</button>' +
+              '<button class="btn sm" onclick="APP.askPromoteStep(\'' + d.id + '\')">Углубить до решения</button>'
+            : '<button class="btn sm ghost" onclick="APP.setDecision(\'' + d.id + '\',\'open\')">Вернуть в работу</button>') +
+          '<button class="btn sm ghost" onclick="APP.delDecision(\'' + d.id + '\')">Удалить</button></div>';
+      }
+      detail = '<div class="detail dec-detail" id="decDetail">' +
+        '<div class="ticket-top"><span class="tag ' + stCls + '">Шаг · ' + stTxt + '</span><span class="ticket-date">' + (d.due ? 'срок · ' + esc(prettyDateRu(d.due)) : 'без срока') + '</span></div>' +
+        '<h2>' + esc(d.title) + '</h2>' +
+        '<p class="small muted" style="margin:6px 0 0">Простой шаг: без вопроса, опоры и сверки. Закройте его кнопкой «Сделано» — или углубите до решения, если появилась неопределённость.</p>' +
+        (d.due ? '<p class="small muted" style="margin:6px 0 0">Срок: ' + esc(d.due) + (dleft !== null ? ' (' + (dleft >= 0 ? 'осталось ' + dleft + ' дн.' : 'срок прошёл') + ')' : '') + '</p>' : '') +
+        actions + '</div>';
+    } else {
+      actions = closing
+        ? '<div class="minstep" style="margin:10px 0 0"><b>Что получилось и что я понял?</b>' +
+          '<textarea id="dc_result" rows="3" class="wint" style="margin-top:6px" aria-label="Что получилось и что я понял?" placeholder="Факт и вывод: что получилось на самом деле и что вы из этого поняли?">' + esc(d.result || '') + '</textarea>' +
+          '<div class="row" style="margin-top:6px"><button class="btn sm primary" onclick="APP.finishDecision(\'' + d.id + '\')">Сохранить результат</button>' +
+          '<button class="btn sm ghost" onclick="APP.cancelDecisionResult()">Отмена</button></div></div>'
+        : '<div class="row dec-actions">' +
+          (d.status === 'open'
+            ? '<button class="btn sm" onclick="APP.closeDecision(\'' + d.id + '\')">Записать результат</button>' +
+              '<button class="btn sm ghost" onclick="APP.setDecision(\'' + d.id + '\',\'drop\')">Отложить</button>'
+            : '<button class="btn sm ghost" onclick="APP.setDecision(\'' + d.id + '\',\'open\')">Вернуть в работу</button>') +
+          '<button class="btn sm ghost" onclick="APP.delDecision(\'' + d.id + '\')">Удалить</button></div>';
+      detail = '<div class="detail dec-detail" id="decDetail">' +
+        '<div class="ticket-top"><span class="tag ' + stCls + '">Решение · ' + stTxt + '</span><span class="ticket-date">' + (d.due ? 'срок · ' + esc(prettyDateRu(d.due)) : 'без срока') + '</span></div>' +
+        '<h2>' + esc(d.title) + '</h2>' +
+        (d.question ? '<blockquote>«' + esc(d.question) + '»</blockquote>' : '<blockquote>Вопрос пока не сформулирован — добавьте его, чтобы было что проверять.</blockquote>') +
+        '<dl class="dc-fields">' +
+        '<dt>Результат к сроку</dt><dd>' + esc(d.artifact || '— пока не описан') + '</dd>' +
+        '<dt>Срок проверки</dt><dd>' + esc(d.due || '—') + (dleft !== null ? ' <span class="muted small">(' + (dleft >= 0 ? 'осталось ' + dleft + ' дн.' : 'срок прошёл') + ')</span>' : '') + '</dd>' +
+        '<dt>Опора</dt><dd class="small">' + decisionGroundsHtml(d) + '</dd>' +
+        (((d.errorCost || d.reversibility)) ? '<dt>Цена ошибки и обратимость</dt><dd class="small">' + esc(labelOf(ERR_COST, d.errorCost) || '—') + ' · ' + esc(labelOf(REVERSIBILITY, d.reversibility) || '—') + '</dd>' : '') +
+        (d.learn ? '<dt>Чему научиться</dt><dd>' + esc(d.learn) + '</dd>' : '') +
+        (d.audience ? '<dt>Кому это нужно</dt><dd>' + esc(d.audience) + '</dd>' : '') +
+        (linkedHtml ? '<dt>Прогнозы</dt><dd class="small">' + linkedHtml + '</dd>' : '') +
+        (d.result ? '<dt>Что получилось и что я понял</dt><dd>' + esc(d.result) + '</dd>' : '') +
+        '</dl>' + actions + '</div>';
+    }
+    var filters = [['all', 'Все', ds.length], ['step', 'Шаги', stepsAll.length], ['decision', 'С проверкой', fullAll.length]].map(function (x) {
+      return '<button class="segbtn' + (filter === x[0] ? ' on' : '') + '" onclick="APP.setDecFilter(\'' + x[0] + '\')" aria-pressed="' + (filter === x[0] ? 'true' : 'false') + '">' + x[1] + ' (' + x[2] + ')</button>';
+    }).join('');
+    return '<div class="dc-toolbar"><div><span class="small muted">Решений в работе: ' + fullActive.length + ' из 3 · шагов: ' + active.filter(function (x) { return x.kind === 'step'; }).length + ' · всего: ' + ds.length + '</span></div>' +
+      '<button class="btn primary" onclick="APP.openNewBet()">Добавить +</button></div>' +
+      '<div class="seg dec-filter" role="group" aria-label="Фильтр">' + filters + '</div>' +
       '<div class="bets-grid"><div><div class="section-label">Список</div><div class="bet-list">' + list + '</div></div>' + detail + '</div>' +
-      (active.length < 3 ? '<div class="dec-form-wrap">' + form + '</div>' : form);
+      (fullActive.length < 3 ? '<div class="dec-form-wrap">' + form + '</div>' : form);
   }
 
   function buildPlanMd() {
@@ -3541,6 +3635,12 @@ DATA.changelog = [
     out.push('## Решения на 90 дней');
     if (!ds.length) out.push('- (пока нет)');
     ds.forEach(function (d, i) {
+      if (d.kind === 'step') {
+        out.push('### ' + (i + 1) + '. ' + d.title + ' [шаг · ' + (d.status === 'done' ? 'сделано' : d.status === 'drop' ? 'отложено' : 'в работе') + ']');
+        out.push('- Срок: ' + (d.due || '—'));
+        out.push('');
+        return;
+      }
       out.push('### ' + (i + 1) + '. ' + d.title + ' [' + (d.status === 'done' ? 'готово' : d.status === 'drop' ? 'отпущено' : 'в работе') + ']');
       out.push('- Вопрос: ' + (d.question || '—'));
       out.push('- Артефакт: ' + (d.artifact || '—'));
@@ -3565,10 +3665,10 @@ DATA.changelog = [
     if (grs.length) {
       out.push('## Опора (проверенные утверждения)');
       grs.forEach(function (g) {
-        out.push('### ' + g.claim + ' [' + groundStatusLabel(g.status) + ', ' + (g.confidence || 0) + '%]');
+        out.push('### ' + g.claim + ' [' + groundStatusLabel(g.status) + ', ' + confText(g.confidence) + ']');
         out.push('- Откуда известно: ' + groundSourceLabel(g.sourceKind) + (g.source ? ' — ' + g.source : ''));
         out.push('- Что говорят данные: ' + (g.baseRate || '—'));
-        out.push('- Что опровергло бы: ' + (g.disconfirm || '—'));
+        out.push('- Что заставит передумать: ' + (g.disconfirm || '—'));
         out.push('- Пересмотреть: ' + (g.reviewAt || '—'));
         out.push('');
       });
@@ -4939,7 +5039,7 @@ DATA.changelog = [
     state.hypo = { way: '', a: {}, d: {} }; state.earnSkill = 'all'; state.earnKind = 'all'; state.earnSpeed = 'all'; state.earnCat = 'all';
     state.digest = []; state.fnFocus = ''; state.reviews = []; state.wiz = null; state.wizStep = 0; state.wizDeep = false; state.wizActive = false; state.demo = false; state.subs = {}; state.tab = 'today'; state.onboardDone = false;
     state.tplSourcesHidden = false; state.pick = ''; state.path = null; state.srs = []; state.srsShow = ''; state.dcClosing = ''; state.refTab = 'principles'; state.lvShowAll = false; state.feedExpanded = false; state.selDec = '';
-    state.grounds = []; state.updates = []; state.criteria = { values: [], redLines: [], risk: 'medium', horizon: 'year' }; state.oporaFilter = 'all'; state.groundEdit = ''; state.dcGroundDraft = ''; state.firstRun = blankFirstRun(); state.firstRunDone = false;
+    state.grounds = []; state.updates = []; state.criteria = { values: [], redLines: [], risk: 'medium', horizon: 'year' }; state.oporaFilter = 'all'; state.groundEdit = ''; state.dcGroundDraft = ''; state.newDecMode = 'step'; state.decFilter = 'all'; state.stepUpgradeId = ''; state.firstRun = blankFirstRun(); state.firstRunDone = false;
   }
 
   function sanitizeImport(d) {
@@ -4955,6 +5055,7 @@ DATA.changelog = [
     }
     var qn = list('questions'); if (qn) out.questions = qn.filter(function (x) { return typeof x.text === 'string'; });
     ['decisions', 'forecasts', 'notes', 'reviews', 'digest'].forEach(function (k) { var a = list(k); if (a) out[k] = a; });
+    if (out.decisions) out.decisions.forEach(function (d) { if (d && d.kind !== 'step' && d.kind !== 'decision') d.kind = (d.question || d.due || (d.groundIds && d.groundIds.length) || d.result || d.closedAt) ? 'decision' : 'step'; });
     var ex = list('extraSources'); if (ex) out.extraSources = ex;
     ['audit', 'abilities', 'plan', 'sources', 'subs', 'feedHidden'].forEach(function (k) {
       if (d[k] === undefined) return;
@@ -4991,6 +5092,8 @@ DATA.changelog = [
     if (typeof d.oporaFilter === 'string') out.oporaFilter = d.oporaFilter;
     if (typeof d.groundEdit === 'string') out.groundEdit = d.groundEdit;
     if (typeof d.dcGroundDraft === 'string') out.dcGroundDraft = d.dcGroundDraft;
+    if (d.newDecMode === 'step' || d.newDecMode === 'decision') out.newDecMode = d.newDecMode;
+    if (['all', 'step', 'decision'].indexOf(d.decFilter) >= 0) out.decFilter = d.decFilter;
     if (typeof d.firstRunDone === 'boolean') out.firstRunDone = d.firstRunDone;
     if (d.firstRun && typeof d.firstRun === 'object' && !Array.isArray(d.firstRun)) {
       var fd = blankFirstRun();
@@ -5156,7 +5259,7 @@ DATA.changelog = [
     firstRunFinish: function (dest) {
       state.firstRunDone = true; state.onboardDone = true;
       save();
-      if (dest === 'decision') { state.tab = 'decision'; state.subs = state.subs || {}; state.subs.decision = 'questions'; afterNav(); APP.openNewBet(); }
+      if (dest === 'decision') { state.tab = 'decision'; state.subs = state.subs || {}; state.subs.decision = 'questions'; afterNav(); APP.openNewBet('decision'); }
       else { state.tab = 'today'; state.subs = state.subs || {}; state.subs.today = ''; afterNav(); }
     },
     openOnboard: function () {
@@ -5173,13 +5276,26 @@ DATA.changelog = [
       var el = $('decDetail');
       if (el && typeof window !== 'undefined' && window.innerWidth <= 860) { try { el.scrollIntoView({ block: 'start' }); } catch (e) {} }
     },
-    openNewBet: function () {
+    openNewBet: function (mode) {
+      state.newDecMode = (mode === 'decision' || mode === 'step') ? mode : 'step';
+      state.selDec = null; state.stepUpgradeId = '';
+      save();
       APP.openSub('decision', 'questions');
       var el = $('dc_title');
       if (el) {
         try { el.scrollIntoView({ block: 'center' }); } catch (e) {}
         try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) {} }
       }
+    },
+    setDecMode: function (mode) {
+      state.newDecMode = (mode === 'decision') ? 'decision' : 'step';
+      save(); render(true);
+      setTimeout(function () { var i = $('dc_title'); if (i && i.offsetParent) { try { i.focus(); } catch (e) {} } }, 30);
+    },
+    setDecFilter: function (f) {
+      state.decFilter = ['all', 'step', 'decision'].indexOf(f) >= 0 ? f : 'all';
+      state.selDec = ''; state.stepUpgradeId = '';
+      save(); render(true);
     },
     openGuide: function () {
       obSet = 'guide'; obStep = 0; state.onboardDone = true; save(); renderOnboard();
@@ -5202,7 +5318,7 @@ DATA.changelog = [
     onboardFinish: function (dest) {
       state.onboardDone = true;
       hideModal();
-      if (dest === 'bet' || dest === 'questions') APP.openNewBet();
+      if (dest === 'bet' || dest === 'questions') APP.openNewBet('decision');
       else if (dest === 'test') APP.openSub('what', 'test');
       else if (dest === 'demo') APP.loadDemo();
       else { save(); render(); }
@@ -5697,9 +5813,9 @@ DATA.changelog = [
       if (!q) return;
       state.qPromoteId = String(q.id);
       state.dcDraftQ = q.text;
+      state.newDecMode = 'decision'; state.selDec = ''; state.decFilter = 'all';
       save();
-      state.tab = 'decision'; state.subs = state.subs || {}; state.subs.decision = 'questions';
-      afterNav();
+      APP.openSub('decision', 'questions');
       var el = $('dc_question'); if (el) { try { el.focus(); } catch (e) {} }
     },
     setSourceScore: function (id, v) {
@@ -5723,33 +5839,66 @@ DATA.changelog = [
       var g = groundById(id); if (!g) return;
       state.dcGroundDraft = String(id);
       state.dcDraftQ = '';
-      save(); APP.openNewBet();
+      save(); APP.openNewBet('decision');
       var el = $('dc_title'); if (el) { try { el.value = 'Проверить: ' + g.claim; } catch (e) {} }
     },
     addDecision: function () {
-      var t = $('dc_title'), q = $('dc_question'), a = $('dc_artifact'), d = $('dc_due'), l = $('dc_learn'), au = $('dc_audience'), ec = $('dc_errcost'), rv = $('dc_rev');
+      var t = $('dc_title');
       if (!t) return;
       setFieldError('dc_title_err', 'dc_title', '');
+      var title = t.value.trim();
+      var isStep = state.newDecMode !== 'decision';
+      if (isStep) {
+        if (!title) { setFieldError('dc_title_err', 'dc_title', 'Напишите шаг — одно действие.'); t.focus(); return; }
+        var dueStep = $('dc_due_step');
+        var sid = 'd' + Date.now();
+        state.decisions.push({ id: sid, kind: 'step', title: title, due: dueStep ? dueStep.value : '', status: 'open' });
+        state.selDec = sid; state.stepUpgradeId = ''; state.decFilter = 'all';
+        save(); render(true); return;
+      }
+      var q = $('dc_question'), a = $('dc_artifact'), d = $('dc_due'), l = $('dc_learn'), au = $('dc_audience'), ec = $('dc_errcost'), rv = $('dc_rev');
       setFieldError('dc_question_err', 'dc_question', '');
-      var title = t.value.trim(); if (!title) { setFieldError('dc_title_err', 'dc_title', 'Напишите, что вы выбираете — одну фразу.'); t.focus(); return; }
+      if (!title) { setFieldError('dc_title_err', 'dc_title', 'Напишите, что вы выбираете — одну фразу.'); t.focus(); return; }
       var question = q ? q.value.trim() : '';
       if (!question) { setFieldError('dc_question_err', 'dc_question', 'Сформулируйте вопрос, на который пока нет ответа.'); if (q) q.focus(); return; }
-      if (openDecisions() >= 3) return;
+      var fullOpen = (state.decisions || []).filter(function (x) { return x.status === 'open' && x.kind !== 'step'; }).length;
+      if (fullOpen >= 3) return;
       var nid = 'd' + Date.now();
       var gids = Array.prototype.slice.call(document.querySelectorAll('.dc-ground:checked')).map(function (el) { return String(el.value); });
       var errCost = ec && ['low', 'medium', 'high'].indexOf(ec.value) >= 0 ? ec.value : '';
       var rev = rv && ['easy', 'hard', 'irreversible'].indexOf(rv.value) >= 0 ? rv.value : '';
-      state.decisions.push({ id: nid, title: title, question: question, artifact: a ? a.value.trim() : '', due: d ? d.value : '', learn: l ? l.value.trim() : '', audience: au ? au.value.trim() : '', groundIds: gids, errorCost: errCost, reversibility: rev, status: 'open' });
+      state.decisions.push({ id: nid, kind: 'decision', title: title, question: question, artifact: a ? a.value.trim() : '', due: d ? d.value : '', learn: l ? l.value.trim() : '', audience: au ? au.value.trim() : '', groundIds: gids, errorCost: errCost, reversibility: rev, status: 'open' });
       gids.forEach(function (gid) {
         var g = groundById(gid);
         if (g) { g.linkedDecisions = Array.isArray(g.linkedDecisions) ? g.linkedDecisions : []; if (g.linkedDecisions.indexOf(nid) < 0) g.linkedDecisions.push(nid); g.updatedAt = new Date().toISOString(); }
       });
-      state.selDec = nid;
+      state.selDec = nid; state.decFilter = 'all'; state.stepUpgradeId = '';
       if (state.qPromoteId) {
         var pq = (state.questions || []).filter(function (x) { return String(x.id) === state.qPromoteId; })[0];
         if (pq) pq.status = 'bet';
       }
       state.dcDraftQ = ''; state.qPromoteId = ''; state.dcGroundDraft = '';
+      save(); render(true);
+    },
+    closeStep: function (id) {
+      var d = (state.decisions || []).filter(function (x) { return String(x.id) === String(id); })[0];
+      if (!d || d.kind !== 'step') return;
+      d.status = 'done'; d.closedAt = todayIso(); state.selDec = String(id); state.stepUpgradeId = '';
+      save(); render(true);
+    },
+    askPromoteStep: function (id) {
+      state.selDec = String(id); state.stepUpgradeId = String(id); save(); render(true);
+      setTimeout(function () { var el = $('dc_step_question'); if (el && el.offsetParent) { try { el.focus(); } catch (e) {} } }, 30);
+    },
+    cancelPromoteStep: function () { state.stepUpgradeId = ''; save(); render(true); },
+    finishPromoteStep: function (id) {
+      var d = (state.decisions || []).filter(function (x) { return String(x.id) === String(id); })[0];
+      if (!d || d.kind !== 'step') return;
+      var el = $('dc_step_question'), v = el ? el.value.trim() : '';
+      if (!v) { setFieldError('dc_step_question_err', 'dc_step_question', 'Сформулируйте вопрос, на который пока нет ответа.'); if (el) el.focus(); return; }
+      d.kind = 'decision'; d.question = v;
+      if (!Array.isArray(d.groundIds)) d.groundIds = [];
+      state.stepUpgradeId = ''; state.selDec = String(id);
       save(); render(true);
     },
     setDecision: function (id, st) {
@@ -5781,6 +5930,7 @@ DATA.changelog = [
       (state.grounds || []).forEach(function (g) { g.linkedDecisions = (g.linkedDecisions || []).filter(function (x) { return String(x) !== String(id); }); });
       state.updates = (state.updates || []).filter(function (u) { return !(u && u.sourceType === 'decision' && String(u.sourceId) === String(id)); });
       if (state.selDec === String(id)) state.selDec = '';
+      if (String(state.stepUpgradeId || '') === String(id)) state.stepUpgradeId = '';
       save(); render(true);
     },
     planMd: function () { return buildPlanMd(); },
