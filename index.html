@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f2eee3">
-<title>Система рычагов — личная система решений</title>
-<meta name="description" content="Меньше читать. Точнее решать. Учиться на результатах: фундамент из рычагов, решения и вопросы, разведка источников и сверка прогнозов. Локально, без регистрации.">
+<title>Fulcrum — личная система опоры</title>
+<meta name="description" content="Меньше иллюзий. Больше опоры: Fulcrum помогает отличить знание от красивого утверждения, выбрать решение и проверить его в срок. Локально, без регистрации.">
 <link rel="canonical" href="https://dogvanpi.github.io/sistema-rychagov/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Система рычагов">
+<meta property="og:site_name" content="Fulcrum">
 <meta property="og:locale" content="ru_RU">
-<meta property="og:title" content="Система рычагов — меньше читать, точнее решать">
-<meta property="og:description" content="Личная система решений: фундамент → решение → разведка и обучение → сверка. Рычаги, вопросы, источники, прогнозы. Данные — только в браузере.">
+<meta property="og:title" content="Fulcrum — меньше иллюзий, больше опоры">
+<meta property="og:description" content="Fulcrum — личная система опоры: меньше иллюзий, больше опоры. Проверяйте, на что опираетесь, выбирайте решение и сверяйте результат. Данные — только в браузере.">
 <meta property="og:url" content="https://dogvanpi.github.io/sistema-rychagov/">
 <meta property="og:image" content="https://dogvanpi.github.io/sistema-rychagov/icon-512.png">
 <meta name="twitter:card" content="summary">
@@ -837,8 +837,8 @@ table.tbl tr:hover td{background:color-mix(in srgb,var(--ink) 2.5%,transparent)}
 <header class="top">
   <div class="topin">
     <div class="brand" onclick="APP.go('today')" title="На главную">
-      <span class="logo" aria-hidden="true">СР</span>
-      <div class="brandtxt"><b>Система рычагов</b><small>полевой журнал решений</small></div>
+      <span class="logo" aria-hidden="true">F</span>
+      <div class="brandtxt"><b>Fulcrum</b><small>личная система опоры</small></div>
     </div>
     <nav class="tabs" id="tabs" aria-label="Разделы"></nav>
     <button class="iconbtn" id="aboutBtn" onclick="APP.openAbout()" title="О проекте" aria-label="О проекте">?</button>
@@ -1849,6 +1849,15 @@ table.tbl tr:hover td{background:color-mix(in srgb,var(--ink) 2.5%,transparent)}
 DATA.changelog = [
   {
     date: '31 декабря 2026',
+    title: 'Проект теперь называется Fulcrum',
+    items: [
+      'Новое имя — Fulcrum: личная система опоры. «Система рычагов» было рабочим названием.',
+      'Fulcrum — точка опоры рычага. Смысл прежний: меньше иллюзий, больше опоры; большая пересборка сайта впереди.',
+      'Данные, темы и разделы пока остаются на месте — меняется только имя.'
+    ]
+  },
+  {
+    date: '31 декабря 2026',
     title: '«Сегодня» без лозунгов',
     items: [
       'Заголовок на «Сегодня» теперь показывает ваш следующий шаг: «Пора сверить: 1 прогноз», «Найти источник и разобрать один пункт», «Записать первое решение» и так далее.',
@@ -2511,7 +2520,7 @@ DATA.changelog = [
   function viewToday() {
     if (isFreshUser()) {
       return demoBar() + '<section class="hero todayhero">' +
-        '<div class="kicker">Система рычагов</div>' +
+        '<div class="kicker">Fulcrum · личная система опоры</div>' +
         '<h1>Сначала — одно решение.<br>Потом — всё остальное.</h1>' +
         '<p class="lead">Вы принимаете решения в море информации. Сайт помогает выбрать фундамент — рычаги, которые платят почти всегда, — записать решение и проверить его фактами.</p>' +
         '<p class="small muted" style="margin-top:8px">Фундамент → Решение → Разведка и обучение → Сверка. Данные хранятся только в вашем браузере.</p>' +
@@ -3129,7 +3138,7 @@ DATA.changelog = [
 
   function buildPlanMd() {
     var out = [];
-    out.push('# Система рычагов — план и решения');
+    out.push('# Fulcrum — план и решения');
     out.push('Дата: ' + new Date().toISOString().slice(0, 10));
     out.push('');
     if (state.answers) {
@@ -4450,7 +4459,7 @@ DATA.changelog = [
     },
     openAbout: function () {
       showModal('<button class="mx" onclick="APP.closeModal()" aria-label="Закрыть">✕</button>' +
-        '<div class="kicker">О проекте</div><h2>Система рычагов</h2>' +
+        '<div class="kicker">О проекте</div><h2>Fulcrum</h2>' +
         '<p class="sub">Личная система решений: фундамент → решение → разведка и обучение → сверка.</p>' +
         '<p class="sub"><b>Кому:</b> самостоятельным людям, которые принимают решения и тонут в источниках — фрилансерам, консультантам, основателям, авторам.</p>' +
         '<p class="sub"><b>Цель:</b> меньше читать, точнее решать и учиться на результатах. Сначала — ваши решения и вопросы, потом источники под них. 95% можно пропускать.</p>' +
