@@ -313,6 +313,26 @@ details.closed summary{cursor:pointer;color:var(--muted);font-size:13px;padding:
   .lenslist li{flex-direction:row}
   .rowacts .btn{font-size:12.5px;padding:5px 9px}
 }
+
+.startopts{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px}
+.startopt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink)}
+.startopt:hover{border-color:var(--accent);background:var(--accentbg)}
+.startopt b{display:block;font-size:15px}
+.startopt small{display:block;color:var(--muted);margin-top:2px;font-size:13px}
+.startsum{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:6px 0 10px;font-size:13.5px;line-height:1.6;color:var(--muted);background:var(--panel2)}
+.startsum b{color:var(--ink);font-weight:600}
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.step3{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.step3 b{display:block;font-size:15px;margin-bottom:2px}
+.step3 p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.45}
+.snum{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;border-radius:50%;background:var(--accentbg);color:var(--accent2);font-size:12px;font-weight:700;margin-bottom:6px}
+.starterhint{border:1px dashed var(--accent);background:var(--accentbg);border-radius:12px;padding:11px 14px;margin-bottom:14px;font-size:13.5px;line-height:1.55}
+.starterhint b{font-weight:600}
+.helpgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.hstep{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.hstep b{display:block;font-size:14px;margin-bottom:3px}
+.hstep p{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+@media(max-width:720px){.steps3,.helpgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -330,6 +350,7 @@ details.closed summary{cursor:pointer;color:var(--muted);font-size:13px;padding:
     </nav>
     <div class="topacts">
       <button class="btn ghost" onclick="openAssets()">Активы</button>
+      <button class="iconbtn" onclick="openHelp()" title="Как пользоваться" aria-label="Как пользоваться">?</button>
       <button class="iconbtn" onclick="toggleTheme()" title="Светлая / тёмная тема" aria-label="Тема">◐</button>
       <button class="btn primary" onclick="openNewQuestion()">+ Вопрос</button>
     </div>
@@ -346,6 +367,7 @@ details.closed summary{cursor:pointer;color:var(--muted);font-size:13px;padding:
   <div class="footin">
     <span>Fulcrum · всё в этом браузере · без аккаунта и трекеров</span>
     <span class="footlinks">
+      <button class="linkbtn" onclick="openHelp()">Как пользоваться</button>
       <button class="linkbtn" onclick="exportJSON()">Копия JSON</button>
       <button class="linkbtn" onclick="exportMD()">Копия Markdown</button>
       <button class="linkbtn" onclick="document.getElementById('importFile').click()">Загрузить копию</button>
@@ -539,10 +561,16 @@ function emptyHero(){
   return '<p class="kicker">Начало</p>'+
     '<section class="card qhero emptyhero">'+
       '<h2 class="qtitle">Что вы сейчас <em>не знаете?</em></h2>'+
-      '<p class="qwhy">Один вопрос, который стоит ответа. Начните с него — линзы помогут задать следующие, а срок — проверить ответ фактом.</p>'+
-      '<div class="herobtns"><button class="btn primary" onclick="openNewQuestion()">+ Вопрос</button>'+
-      '<button class="btn" onclick="loadDemo()">Посмотреть на примере</button></div>'+
-      '<p class="small muted" style="margin:14px 0 0">Всё хранится только в этом браузере. Без аккаунта и трекеров.</p>'+
+      '<p class="qwhy">Fulcrum доводит <b>один вопрос</b> до проверяемого ответа: вы записываете, на что опираетесь и какие вопросы себе задаёте, делаете один шаг с сигналом и сроком — и сверяете с фактом. Это не заметки и не читалка: после сверки вопрос закрывается, а вывод остаётся.</p>'+
+      '<div class="steps3">'+
+        '<div class="step3"><span class="snum">1</span><b>Вопрос</b><p>То, что вы сейчас не знаете или не можете решить.</p></div>'+
+        '<div class="step3"><span class="snum">2</span><b>Опоры и линзы</b><p>На что опереться и какие вопросы задать себе.</p></div>'+
+        '<div class="step3"><span class="snum">3</span><b>Проверка и сверка</b><p>Один шаг с сигналом и сроком → факт → вывод.</p></div>'+
+      '</div>'+
+      '<div class="herobtns"><button class="btn primary" onclick="openStartTest()">Подобрать стартовую точку</button>'+
+      '<button class="btn" onclick="openNewQuestion()">У меня уже есть вопрос</button>'+
+      '<button class="btn ghost" onclick="loadDemo()">Посмотреть на примере</button></div>'+
+      '<p class="small muted" style="margin:14px 0 0">Когда заходить: <b>предстоит выбор</b> · <b>смущает убеждение</b> · <b>делаете ставку</b>. Всё хранится в этом браузере — без аккаунта и трекеров.</p>'+
     '</section>';
 }
 function demoBanner(){
@@ -622,8 +650,9 @@ function questionDetail(q){
   const checkHtml = check || '<p class="small muted" style="margin:0">Пока нет проверки. Эксперимент — действие с сигналом и сроком; прогноз — вероятность, база и дата.</p>';
 
   const prompt = buildPrompt(q);
+  const starterHint = q.starter ? '<div class="starterhint"><b>Стартовая точка.</b> Дальше по шагам: 1) прочитайте вопросы линз и допишите, где есть что сказать; 2) добавьте проверку — «+ Эксперимент» (действие + сигнал + срок) или «+ Прогноз»; 3) когда срок наступит, «Проверка» → «Записать результат» — вывод уйдёт в «Что я знаю». <button class="linkbtn" onclick="dismissStarter()">скрыть</button></div>' : '';
 
-  return '<div><button class="back" onclick="ui.q=null;render()">← Все вопросы</button></div>'+
+  return '<div><button class="back" onclick="ui.q=null;render()">← Все вопросы</button></div>'+starterHint+
     '<div class="dgrid">'+
       '<div class="dcol">'+
         '<section class="card dhead">'+
@@ -1419,6 +1448,96 @@ function resetAll(){
     state = blankState(); save(); ui.q = null; ui.tab = 'questions'; render(); toast('Сброшено');
   });
 }
+
+/* ---------- START: как пользоваться и стартовая точка ---------- */
+const STARTS = {
+  choice: {kind:'choice', lens:['Инверсия','Тест за неделю','Цена ошибки'], levers:['S4','S7','A2'], next:'Провести один дешёвый тест на неделю', label:'Выбор', ph:'напр. «вкладывать 3 месяца в агентов для обзоров»'},
+  fact: {kind:'fact', lens:['Базовые частоты','Отбор','Чужие глаза'], levers:['S3','A8','S4'], next:'Найти 2 независимых источника или мета-обзора', label:'Проверка факта', ph:'напр. «20–30% результатов в моей области не воспроизводятся»'},
+  forecast: {kind:'forecast', lens:['База прогноза','Вероятность и диапазон','Второй порядок'], levers:['S4','S6','A4'], next:'Записать прогноз: вероятность, база и дата', label:'Прогноз', ph:'напр. «разбор соберёт 1000 прочтений за месяц»'},
+  stuck: {kind:'choice', lens:['Тест за неделю','Простое','Слабое звено'], levers:['S2','S4','S5'], next:'Выбрать одно действие на 7 дней с сигналом', label:'Застрял', ph:'напр. «написать первый разбор»'}
+};
+const START_TYPES = [
+  ['choice','Не знаю, что делать дальше','Предстоит выбор — вариант есть, уверенности нет'],
+  ['fact','Не уверен, правда ли то, что я думаю','Убеждение, кейс, «все говорят» — надо проверить'],
+  ['forecast','Хочу понять, что будет, если…','Ставка, на которую нужен ответ к дате'],
+  ['stuck','Много читаю и собираю, но не делаю','Знаний хватает — не хватает шага']
+];
+function startQuestionText(typ, topic){
+  const t = String(topic || '').trim().replace(/[.?!]+$/,'');
+  if(!t) return typ === 'choice' ? 'Что мне выбрать?' : typ === 'fact' ? 'Правда ли то, что я думаю?' : typ === 'forecast' ? 'Что будет, если…?' : 'С чего начать?';
+  if(typ === 'choice') return 'Стоит ли: ' + t + '?';
+  if(typ === 'fact') return 'Правда ли, что ' + t + '?';
+  if(typ === 'forecast') return 'Что будет, если ' + t + '?';
+  return 'С чего начать: ' + t + '?';
+}
+function lensByName(name){ for(let i = 0; i < LENSES.length; i++){ if(LENSES[i][0] === name) return LENSES[i]; } return null; }
+
+function openHelp(){
+  showModal(
+    '<div class="kicker" style="margin-bottom:6px">Как пользоваться</div><h3>Путь одного вопроса</h3>'+
+    '<div class="helpgrid">'+
+      '<div class="hstep"><b>1. Вопрос</b><p>Запишите то, чего не знаете или не можете решить. Одна фраза — от ответа зависит конкретное решение.</p></div>'+
+      '<div class="hstep"><b>2. Опоры и линзы</b><p>Что проверили другие (15 рычагов) и что проверили вы. Линзы — вопросы, которые вы бы сами себе не задали.</p></div>'+
+      '<div class="hstep"><b>3. Проверка</b><p>Эксперимент — действие с сигналом и сроком. Прогноз — вероятность, база и дата, когда узнать исход.</p></div>'+
+      '<div class="hstep"><b>4. Сверка</b><p>Срок наступил — записываете, что вышло на самом деле. Вывод уходит в «Что я знаю», факт — в «Мои опоры».</p></div>'+
+    '</div>'+
+    '<p class="small muted" style="margin:12px 0 6px"><b>Когда сюда идти:</b> предстоит выбор · смущает убеждение · делаете ставку. Один вопрос за раз; приложение молчит, пока срок не наступил.</p>'+
+    '<div class="mrow"><button class="btn sm primary" onclick="openStartTest()">Подобрать стартовую точку</button><button class="btn sm" onclick="closeModal();loadDemo()">Посмотреть на примере</button><button class="btn sm ghost" onclick="closeModal()">Закрыть</button></div>'
+  );
+}
+function openStartTest(){
+  ui.st = {step:1, typ:'', topic:'', horizon:0};
+  renderStartTest();
+}
+function renderStartTest(){
+  const st = ui.st || (ui.st = {step:1, typ:'', topic:'', horizon:0});
+  let h = '<div class="kicker" style="margin-bottom:6px">Стартовая точка · ' + (st.step <= 3 ? 'шаг ' + st.step + ' из 3' : 'результат') + '</div>';
+  if(st.step === 1){
+    h += '<h3>Что сейчас ближе всего?</h3>'+
+      '<div class="startopts">'+START_TYPES.map(t =>
+        '<button type="button" class="startopt" onclick="pickStartType(\''+t[0]+'\')"><b>'+esc(t[1])+'</b><small>'+esc(t[2])+'</small></button>').join('')+'</div>'+
+      '<div class="mrow"><button class="btn sm ghost" onclick="closeModal()">Отмена</button></div>';
+  } else if(st.step === 2){
+    h += '<h3>О чём это?</h3><p class="small muted">Одна фраза — дальше поправите.</p>'+
+      '<div class="fld"><label for="st_topic">Тема</label><input type="text" id="st_topic" value="'+esc(st.topic)+'" placeholder="'+esc(STARTS[st.typ].ph)+'" onkeydown="if(event.key===\'Enter\')startTopicNext()"></div>'+
+      '<div class="mrow"><button class="btn sm primary" onclick="startTopicNext()">Дальше</button><button class="btn sm ghost" onclick="startBack()">Назад</button><button class="btn sm ghost" onclick="startTopicSkip()">Пропустить</button></div>';
+  } else if(st.step === 3){
+    h += '<h3>Когда нужен ответ?</h3>'+
+      '<div class="startopts">'+[['Через неделю',7],['Через месяц',30],['Через 3 месяца',90],['Пока без срока',0]].map(x =>
+        '<button type="button" class="startopt" onclick="pickStartHorizon('+x[1]+')"><b>'+esc(x[0])+'</b></button>').join('')+'</div>'+
+      '<div class="mrow"><button class="btn sm ghost" onclick="startBack()">Назад</button></div>';
+  } else {
+    const cfg = STARTS[st.typ] || STARTS.choice;
+    const title = startQuestionText(st.typ, st.topic);
+    const lensNames = cfg.lens.join(' · ');
+    const levNames = cfg.levers.map(id => LEVERS[id] ? LEVERS[id].name : id).join(' · ');
+    h += '<h3>Ваша стартовая точка</h3>'+
+      '<div class="fld"><label for="st_title">Вопрос <span class="muted">(можно поправить)</span></label><textarea id="st_title" rows="2">'+esc(title)+'</textarea></div>'+
+      '<div class="fld"><label for="st_next">Первый шаг <span class="muted">(можно поправить)</span></label><input type="text" id="st_next" value="'+esc(cfg.next)+'"></div>'+
+      '<div class="startsum"><div><b>Тип:</b> '+esc(KIND[cfg.kind])+' · <b>срок:</b> '+(st.horizon ? fmtDate(addDaysIso(st.horizon)) : 'без срока')+'</div>'+
+      '<div><b>Линзы:</b> '+esc(lensNames)+'</div><div><b>Опоры:</b> '+esc(levNames)+'</div></div>'+
+      '<div class="mrow"><button class="btn sm primary" onclick="createStartQuestion()">Создать вопрос</button><button class="btn sm ghost" onclick="startBack()">Назад</button><button class="btn sm ghost" onclick="closeModal()">Отмена</button></div>';
+  }
+  showModal(h);
+  if(st.step === 2){ setTimeout(() => { const t = document.getElementById('st_topic'); if(t) t.focus(); }, 50); }
+}
+function pickStartType(t){ ui.st.typ = t; ui.st.step = 2; renderStartTest(); }
+function startBack(){ ui.st.step = Math.max(1, ui.st.step - 1); renderStartTest(); }
+function startTopicNext(){ ui.st.topic = val('st_topic'); ui.st.step = 3; renderStartTest(); }
+function startTopicSkip(){ ui.st.topic = ''; ui.st.step = 3; renderStartTest(); }
+function pickStartHorizon(n){ ui.st.horizon = n; ui.st.step = 4; renderStartTest(); }
+function createStartQuestion(){
+  const st = ui.st || {};
+  const cfg = STARTS[st.typ] || STARTS.choice;
+  const title = val('st_title'); if(!title){ toast('Напишите вопрос'); return; }
+  const next = val('st_next');
+  const lenses = cfg.lens.map(name => { const l = lensByName(name); return {id: uid('l'), lens: name, q: l ? l[1] : '', note: ''}; });
+  const q = {id: uid('q'), kind: cfg.kind, status: 'open', title, why: '', next, due: st.horizon ? addDaysIso(st.horizon) : '', lenses, assets: [], links: cfg.levers.slice(), starter: true, created: Date.now()};
+  state.questions.unshift(q); state.demo = false; save();
+  closeModal(); ui.tab = 'questions'; ui.q = q.id; render(); window.scrollTo({top:0});
+  toast('Вопрос создан. Дальше — проверка.');
+}
+function dismissStarter(){ const q = qById(ui.q); if(q){ q.starter = false; save(); render(); } }
 
 /* ---------- init ---------- */
 applyTheme();
