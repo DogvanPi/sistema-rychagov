@@ -160,7 +160,7 @@ h3.mid{font-family:var(--serif);font-size:19px;font-weight:500;margin:0 0 8px}
 .lsearch{flex:1;min-width:180px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;font-size:14px;color:var(--ink);outline:none}
 .lsearch:focus{border-color:var(--accent)}
 .lrows{display:flex;flex-direction:column;gap:6px}
-.lrow{display:grid;grid-template-columns:42px 215px 1fr 56px 44px;gap:10px;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer;transition:.15s}
+.lrow{display:grid;grid-template-columns:42px 215px 1fr 56px 66px;gap:10px;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer;transition:.15s}
 .lrow:hover{border-color:var(--accent)}
 .ltier{width:26px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:700;letter-spacing:.02em}
 .ltier.S{background:var(--forecastbg);color:var(--forecast)}
@@ -249,6 +249,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px}
   .qgrid{grid-template-columns:1fr;}
   .qact{justify-content:flex-start}
   .lrow{grid-template-columns:34px 1fr 48px;row-gap:2px}
+  .lrow .focstar{display:none}
   .lrow .lone{grid-column:2/4;white-space:normal}
   .lrow .ltype{display:none}
   .lrow .evdots{grid-column:3;text-align:right}
@@ -344,6 +345,12 @@ details.closed summary{cursor:pointer;color:var(--muted);font-size:13px;padding:
 .maprow p{margin:4px 0 8px;font-size:13.5px;line-height:1.45;color:var(--muted)}
 .maprowhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
 .auditprompt{max-height:480px;overflow:auto;font-size:12px;line-height:1.55}
+.larrwrap{display:flex;align-items:center;justify-content:flex-end;gap:2px}
+.focstar{font-size:16px;line-height:1;color:var(--muted);padding:3px 5px;border-radius:8px;cursor:pointer}
+.focstar:hover{background:var(--accentbg);color:var(--accent)}
+.focstar.on{color:var(--accent)}
+.focusblock{border:1px solid var(--accent);background:var(--accentbg);border-radius:14px;padding:14px 16px 10px;margin:0 0 16px}
+.focusblock .leverrow{margin-bottom:4px}
 .ameta{display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.5}
 .asummary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 18px;margin-top:8px}
 @media(max-width:720px){.asummary{grid-template-columns:1fr}}
@@ -516,7 +523,7 @@ function blankState(){
     v: VER, theme: 'light', demo: false, created: Date.now(), lastBackup: '',
     questions: [], experiments: [], forecasts: [], grounds: [], journal: [],
     assets: DEFAULT_GROUPS.map(n => ({name: n, items: []})),
-    audit: null, auditDraft: null
+    audit: null, auditDraft: null, focus: []
   };
 }
 function normalize(d){
@@ -537,6 +544,7 @@ function normalize(d){
   }
   s.audit = (d.audit && typeof d.audit === 'object') ? d.audit : null;
   s.auditDraft = (d.auditDraft && typeof d.auditDraft === 'object') ? d.auditDraft : null;
+  s.focus = Array.isArray(d.focus) ? d.focus.filter(id => typeof id === 'string') : [];
   return s;
 }
 function load(){
@@ -672,7 +680,19 @@ function renderQuestions(){
   el.innerHTML = h;
 }
 
-function leverLinkRow(id, qid, withRemove){
+function focusIds(){ return (Array.isArray(state.focus) ? state.focus : []).filter(id => !!LEVERS[id]); }
+function isFocus(id){ return focusIds().indexOf(id) >= 0; }
+function toggleFocus(id){
+  if(!Array.isArray(state.focus)) state.focus = [];
+  const i = state.focus.indexOf(id);
+  if(i >= 0) state.focus.splice(i, 1); else state.focus.push(id);
+  save();
+  const b = document.getElementById('focbtn');
+  if(b){ const on = i < 0; b.textContent = on ? '★ В фокусе' : '☆ В фокус'; b.classList.toggle('primary', !on); }
+  render();
+  toast(i >= 0 ? 'Убрано из фокуса' : 'В фокусе: ' + (LEVERS[id] ? LEVERS[id].name : id));
+}
+function leverLinkRow(id, qid, withRemove, focusRemove){
   const L = LEVERS[id]; if(!L) return '';
   return '<div class="leverrow">'+
     '<button class="leverlink" onclick="openLever(\''+id+'\', \''+qid+'\')">'+
@@ -680,6 +700,7 @@ function leverLinkRow(id, qid, withRemove){
       '<span class="llname">'+esc(L.name)+' <span class="ltypetag">'+esc(LEVER_TYPE[id]||'')+'</span></span>'+
       '<span class="llone">'+esc(L.one)+'</span></button>'+
     (withRemove ? '<button class="mini" title="Убрать из вопроса" onclick="unlinkLever(\''+qid+'\', \''+id+'\')">×</button>' : '')+
+    (focusRemove ? '<button class="mini" title="Убрать из фокуса" onclick="toggleFocus(\''+id+'\')">×</button>' : '')+
   '</div>';
 }
 
@@ -747,6 +768,7 @@ function questionDetail(q){
         '<section class="card">'+
           '<div class="sechead"><h3 class="mid">Опоры</h3><span class="small muted">на что опираюсь</span></div>'+
           links+
+          '<p class="small muted" style="margin:8px 0 0">Опора в вопросе — рычаг, который должен сработать, чтобы ответ был «да». Если это важно вам просто сейчас — отмечайте ★ в разделе «Опоры».</p>'+
           '<div class="cardfoot"><button class="btn sm" onclick="openLeverPicker(\''+q.id+'\')">+ Опора</button></div>'+
         '</section>'+
         '<section class="card">'+
@@ -911,14 +933,16 @@ function openLever(id, qid){
     : 'Это эвристика или практика — не доказательство. Проверяйте на себе.';
   const dis = DISCONFIRM[id] || 'Если бы независимые данные показали, что эффекта нет в вашей ситуации.';
   let ctx;
+  const inF = isFocus(id);
+  const focBtn = '<button class="btn sm' + (inF ? '' : ' primary') + '" id="focbtn" onclick="toggleFocus(\''+id+'\')">' + (inF ? '★ В фокусе' : '☆ В фокус') + '</button>';
   if(qid){
     const q = qById(qid);
     const linked = q && q.links.includes(id);
-    ctx = linked
+    ctx = focBtn + (linked
       ? '<button class="btn sm" onclick="unlinkLever(\''+qid+'\', \''+id+'\');closeModal()">Убрать из вопроса</button>'
-      : '<button class="btn sm primary" onclick="linkLever(\''+qid+'\', \''+id+'\');closeModal()">Добавить к вопросу</button>';
+      : '<button class="btn sm primary" onclick="linkLever(\''+qid+'\', \''+id+'\');closeModal()">Добавить к вопросу</button>');
   } else {
-    ctx = '<button class="btn sm primary" onclick="openLeverToQuestion(\''+id+'\')">Взять в вопрос</button>';
+    ctx = focBtn + '<button class="btn sm" onclick="openLeverToQuestion(\''+id+'\')">Взять в вопрос</button>';
   }
   showModal(
     '<div class="kicker" style="margin-bottom:6px">'+(L.tier === 'S' ? 'Tier S · делать первым' : 'Tier A · по контексту')+'</div>'+
@@ -956,9 +980,10 @@ function openLeverPicker(qid){
   showModal(
     '<div class="kicker" style="margin-bottom:6px">Опоры</div><h3>Добавить опору к вопросу</h3>'+
     '<input class="lsearch" id="lvp_q" placeholder="Поиск по рычагам…" oninput="filterLeverPicker(this.value)">'+
-    '<div class="lvlist" id="lvp_list">'+Object.keys(LEVERS).map(id => {
+    '<p class="small muted" style="margin:0 0 8px">Опора в вопросе — рычаг, который должен сработать, чтобы ответ был «да». ★ — то, что у вас в фокусе.</p>'+
+    '<div class="lvlist" id="lvp_list">'+Object.keys(LEVERS).sort((a, b) => (isFocus(b) ? 1 : 0) - (isFocus(a) ? 1 : 0)).map(id => {
       const L = LEVERS[id]; const on = q.links.includes(id);
-      return '<button class="lvpick'+(on ? ' on' : '')+'" data-t="'+esc((L.name + ' ' + L.one).toLowerCase())+'" onclick="toggleLeverPicker(\''+qid+'\', \''+id+'\')"><span class="ltier '+L.tier+'">'+L.tier+'</span><span class="grow"><b>'+esc(L.name)+'</b><small>'+esc(L.one)+'</small></span><span>'+(on ? '✓' : '+')+'</span></button>';
+      return '<button class="lvpick'+(on ? ' on' : '')+'" data-t="'+esc((L.name + ' ' + L.one).toLowerCase())+'" onclick="toggleLeverPicker(\''+qid+'\', \''+id+'\')"><span class="ltier '+L.tier+'">'+L.tier+'</span><span class="grow"><b>'+esc(L.name)+'</b><small>'+(isFocus(id) ? '★ в фокусе · ' : '')+esc(L.one)+'</small></span><span>'+(on ? '✓' : '+')+'</span></button>';
     }).join('')+'</div>'+
     '<div class="mrow"><button class="btn sm ghost" onclick="closeModal()">Готово</button></div>'
   );
@@ -982,16 +1007,21 @@ function renderLevers(){
     const f = ui.lvFilter;
     const ids = Object.keys(LEVERS).filter(id => f === 'all' || LEVERS[id].tier === f);
     const rows = ids.map(id => {
-      const L = LEVERS[id]; const dots = '●'.repeat(L.ev) + '○'.repeat(3 - L.ev);
+      const L = LEVERS[id]; const dots = '●'.repeat(L.ev) + '○'.repeat(3 - L.ev); const onF = isFocus(id);
       return '<button class="lrow" onclick="openLever(\''+id+'\')">'+
         '<span class="ltier '+L.tier+'">'+L.tier+'</span>'+
         '<span class="lname">'+esc(L.name)+' <span class="ltype">'+esc(LEVER_TYPE[id] || '')+'</span></span>'+
         '<span class="lone">'+esc(L.one)+'</span>'+
         '<span class="evdots" title="основание: '+L.ev+'/3">'+dots+'</span>'+
-        '<span class="arr muted">→</span></button>';
+        '<span class="larrwrap"><span class="focstar'+(onF ? ' on' : '')+'" title="'+(onF ? 'Убрать из фокуса' : 'В фокус')+'" onclick="event.stopPropagation();toggleFocus(\''+id+'\')">'+(onF ? '★' : '☆')+'</span><span class="arr muted">→</span></span>'+
+        '</button>';
     }).join('');
+    const fids = focusIds();
+    const focusBlock = fids.length
+      ? '<div class="focusblock"><div class="sechead" style="margin-bottom:8px"><h3 class="mid">Сейчас в фокусе</h3><span class="small muted">на что опираюсь — без привязки к вопросу</span></div>'+fids.map(id => leverLinkRow(id, '', false, true)).join('')+'</div>'
+      : '';
     const flt = [['all','Все'],['S','S'],['A','A']].map(x => '<button class="segbtn'+(ui.lvFilter === x[0] ? ' on' : '')+'" onclick="ui.lvFilter=\''+x[0]+'\';render()">'+x[1]+'</button>').join('');
-    body = '<p class="lead" style="margin-top:0;margin-bottom:14px">Готовые опоры — то, что уже проверило человечество. У каждой: суть, минимальный шаг, тип утверждения и уровень основания. Нажмите, чтобы открыть.</p>'+
+    body = focusBlock + '<p class="lead" style="margin-top:0;margin-bottom:14px">Готовые опоры — то, что уже проверило человечество: суть, минимальный шаг, тип и основание. Нажмите, чтобы открыть. <b>★ — в фокус:</b> то, на что вы опираетесь сейчас, независимо от вопросов; в вопросе опора — это рычаг, который должен сработать, чтобы ответ был «да».</p>'+
       '<div class="ltoolbar"><div class="seg">'+flt+'</div>'+
       '<input class="lsearch" id="lvq" placeholder="Поиск по рычагам…" oninput="filterRows(this.value)"></div>'+
       '<div class="lrows" id="lrows">'+rows+'</div>'+
@@ -1884,6 +1914,14 @@ function exportAuditPrompt(){
   toast('Промпт сохранён в файл');
 }
 
+function focusTop(){
+  const t = (state.audit && state.audit.top) || [];
+  if(!Array.isArray(state.focus)) state.focus = [];
+  let added = 0;
+  t.forEach(id => { if(LEVERS[id] && state.focus.indexOf(id) < 0){ state.focus.push(id); added++; } });
+  save(); render();
+  toast(added ? 'В фокусе: ' + t.filter(id => LEVERS[id]).map(id => LEVERS[id].name).join(', ') : 'Уже в фокусе');
+}
 function auditResultHtml(){
   const A = state.audit;
   if(!A || !A.done) return '';
@@ -1925,6 +1963,7 @@ function auditResultHtml(){
     '<div class="sec"><section class="card">'+
       '<h3 class="mid">Фокус-рычаги</h3><p class="small muted" style="margin:0 0 6px">На что опираться в первую очередь — по вашим ответам. Нажмите, чтобы открыть.</p>'+
       topHtml+
+      (top.length ? '<div class="cardfoot"><button class="btn sm" onclick="focusTop()">★ Все три в фокус</button></div>' : '')+
     '</section></div>'+
     '<div class="sec"><section class="card">'+
       '<h3 class="mid">Проба на 2 недели</h3>'+
