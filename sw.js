@@ -1,6 +1,6 @@
 /* Fulcrum — service worker: сеть в приоритете, кэш как запасной. */
-const CACHE = 'fulcrum-v16';
-const ASSETS = ['./index.html', './feed.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'fulcrum-v17';
+const ASSETS = ['./index.html', './v1.html', './feed.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(ASSETS.map((u) => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
