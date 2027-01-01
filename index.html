@@ -1720,12 +1720,12 @@ function renderAudit(){
       '<div class="fld"><label for="aud_runway">На сколько хватит сбережений, если доходы пропадут</label><select id="aud_runway" class="sel"><option value="">— выберите —</option>' + AUDIT_Q.runway.map(o => '<option value="' + o.id + '"' + (a.runway === o.id ? ' selected' : '') + '>' + esc(o.label) + '</option>').join('') + '</select></div>'+
       '<div class="mrow"><button class="btn sm primary" onclick="audNext()">Дальше</button><button class="btn sm ghost" onclick="audBack()">Назад</button></div>';
   } else if(st === 3){
-    h += '<h3>Доступ, люди, репутация, право</h3><p class="small muted">Раскройте то, что есть, отметьте готовое или напишите своё. Пустые пропускайте.</p>'+
+    h += '<h3>Доступ, люди, репутация, собственность</h3><p class="small muted">Это то, чего про вас не знает ни одна модель: чем вы можете пользоваться, к кому обратиться, что о вас уже знают, что вам принадлежит. С этими пунктами ИИ предложит пробу, которая опирается на ваш доступ, а без них — общие советы. Нечего вписать — пропустите шаг.</p>'+
       audPresetBlock('access', 'Доступ', 'Данные, сервисы, оборудование, сообщества, к чему у вас есть доступ.', 'или напишите своё: доступ к лаборатории')+
       audPresetBlock('people', 'Люди', 'Кого можно попросить или кому написать — типаж, без имён.', 'или напишите своё: 2 бывших коллеги')+
       audPresetBlock('reputation', 'Аудитория и репутация', 'Что о вас уже знают другие: подписчики, публикации, отзывы.', 'или напишите своё: 300 подписчиков')+
       audPresetBlock('ownership', 'Собственность', 'Что принадлежит вам: домен, код, права, договор, оборудование.', 'или напишите своё: домен и готовый код')+
-      '<div class="mrow"><button class="btn sm primary" onclick="audNext()">Дальше</button><button class="btn sm ghost" onclick="audBack()">Назад</button></div>';
+      '<div class="mrow"><button class="btn sm primary" onclick="audNext()">Дальше</button><button class="btn sm ghost" onclick="audBack()">Назад</button><button class="linkbtn" style="margin-left:auto" onclick="audSkipStep()">Пропустить шаг →</button></div>';
   } else if(st === 4){
     h += '<h3>Что вы делаете сами</h3><p class="small muted">То, к чему тянет без денег и принуждения. И то, чего точно не будете делать.</p>'+
       '<div class="fld"><label>Что делаю даже без оплаты и принуждения</label><div class="kindpick">' + AUDIT_Q.drive.map(o => audChip(o.label, a.drive.indexOf(o.id) >= 0, 'audToggle(\'drive\',\'' + o.id + '\')')).join('') + '</div></div>'+
@@ -1757,6 +1757,7 @@ function audPick(key, id){
 function audNext(){ audCollect(); if((ui.aud.step || 1) < 5){ ui.aud.step = (ui.aud.step || 1) + 1; audSaveDraft(); renderAudit(); } }
 function audBack(){ audCollect(); ui.aud.step = Math.max(1, (ui.aud.step || 1) - 1); audSaveDraft(); renderAudit(); }
 function audCancel(){ audCollect(); audSaveDraft(); closeModal(); }
+function audSkipStep(){ audCollect(); ui.aud.step = Math.min(5, (ui.aud.step || 1) + 1); audSaveDraft(); renderAudit(); }
 
 function auditScore(a){
   const sc = {};
