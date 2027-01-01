@@ -335,6 +335,14 @@ details.closed summary{cursor:pointer;color:var(--muted);font-size:13px;padding:
 .hstep p{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
 @media(max-width:720px){.steps3,.helpgrid{grid-template-columns:1fr}}
 @media(min-width:1500px){body{font-size:17px}.narrow{max-width:980px}.wrap,.topin,.footin{max-width:1280px}}
+.mapsec{margin:6px 0 10px}
+.mapsec b{font-size:14.5px}
+.mapsec p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
+.mapformula{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--muted);margin:8px 0 12px}
+.mapformula span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.maprow{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px;background:var(--panel)}
+.maprow p{margin:4px 0 8px;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.maprowhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
 </style>
 </head>
 <body>
@@ -572,7 +580,7 @@ function emptyHero(){
       '<div class="herobtns"><button class="btn primary" onclick="openStartTest()">Подобрать стартовую точку</button>'+
       '<button class="btn" onclick="openNewQuestion()">У меня уже есть вопрос</button>'+
       '<button class="btn ghost" onclick="loadDemo()">Посмотреть на примере</button></div>'+
-      '<p class="small muted" style="margin:14px 0 0">Когда заходить: <b>предстоит выбор</b> · <b>смущает убеждение</b> · <b>делаете ставку</b>. Всё хранится в этом браузере — без аккаунта и трекеров.</p>'+
+      '<p class="small muted" style="margin:14px 0 0">Когда заходить: <b>предстоит выбор</b> · <b>смущает убеждение</b> · <b>делаете ставку</b>. Всё хранится в этом браузере — без аккаунта и трекеров.</p><p class="small" style="margin:8px 0 0"><button class="linkbtn" onclick="openStartMap()">Не знаю, чем заняться → куда направить усилия</button></p>'+
     '</section>';
 }
 function demoBanner(){
@@ -1474,6 +1482,50 @@ function startQuestionText(typ, topic){
 }
 function lensByName(name){ for(let i = 0; i < LENSES.length; i++){ if(LENSES[i][0] === name) return LENSES[i]; } return null; }
 
+const PROBES = [
+  {label:'Показать людям', kind:'choice', horizon:14,
+   q:'Разобрать свою тему и показать людям за 2 недели',
+   next:'Написать короткий разбор и показать 10 людям',
+   signal:'≥1 содержательный ответ или вопрос', lens:['Внимание других','Доверие','Простое'], levers:['S6','S7','A4'],
+   what:'Внимание и доверие дорожают: когда всё умеет ИИ, идут к тем, кому верят. Один публичный разбор — дешёвая проверка, откликается ли тема людям.'},
+  {label:'Сделать инструмент', kind:'choice', horizon:14,
+   q:'Сделать маленький инструмент на ИИ и отдать 5 людям',
+   next:'Собрать прототип за 3 дня и показать 5 людям',
+   signal:'≥1 человек реально пользуется или просит доработку', lens:['Узкое место','Продажа','Защита'], levers:['S5','S7','A4'],
+   what:'Исполнение дешевеет: прототип собирается за дни. Проверка не в том, получится ли, а в том, нужен ли он кому-то.'},
+  {label:'Найти свой вопрос', kind:'fact', horizon:14,
+   q:'Какой вопрос в моей области никто не задаёт?',
+   next:'Прогнать область через 3 линзы и поговорить с 3 людьми',
+   signal:'вопрос, за который цепляются другие', lens:['Инверсия','Другая область','Чужие глаза'], levers:['S3','A1','A8'],
+   what:'Хороший вопрос не заказать у ИИ — его находят на пересечении областей. Широта нужна именно для этого.'},
+  {label:'Продать', kind:'forecast', horizon:14,
+   q:'Найдётся ли платящий за то, что я умею, за 2 недели?',
+   next:'Предложить одно конкретное предложение 10 тёплым контактам',
+   signal:'≥1 «сколько стоит?» или оплата', lens:['Продажа','Цена ошибки','База прогноза'], levers:['A4','S7','A3'],
+   what:'Когда исполнение дёшево, платят за результат и ответственность, а не за часы. Проверяется десятью разговорами, а не резюме.'},
+  {label:'Получить доступ', kind:'choice', horizon:30,
+   q:'Какой доступ, данные или право стоит получить мне в ближайший месяц?',
+   next:'Написать одному человеку с предложением о сотрудничестве или доступе',
+   signal:'доступ или договорённость на руках', lens:['Активы','Данные и доступ','Собственность'], levers:['A7','A1','S7'],
+   what:'Данные, доступ, лицензии и договоры — то, чего нет у ИИ и что нельзя скопировать. Это вход в любую из предыдущих проб.'}
+];
+function openStartMap(){
+  showModal(
+    '<div class="kicker" style="margin-bottom:6px">С чего начать</div>'+
+    '<h3>Когда не знаешь, чем заняться</h3>'+
+    '<div class="mapsec"><b>Что изменилось</b><p>Исполнение дешевеет: код, текст, дизайн, расчёты ИИ делает за часы. Дорожает то, чего он не делает за вас: <b>вопросы</b>, <b>внимание</b> людей, <b>доверие</b>, <b>право и доступ</b>, умение <b>продать</b> — и то, что вы уже накопили.</p>'+
+    '<p>Поэтому старт — не «выучить ещё одну профессию», а соединить свои активы с тем, что дорожает, и проверить это одним дешёвым действием.</p></div>'+
+    '<div class="mapsec"><b>Широта — это фон, а не старт</b><p>Широкий охват нужен, чтобы задавать хорошие вопросы. Но широта работает вместе с действием: 1–2 темы в неделю — через линзы, и одну из них — делом. «Сначала выучить всё» — анти-рычаг «продуктивное потребление».</p></div>'+
+    '<div class="mapformula"><span>активы</span>×<span>тема и доступ</span>×<span>что дорожает</span>→<b>проба на 2 недели</b></div>'+
+    '<div class="maplist">'+PROBES.map((p, i) => '<div class="maprow"><div class="maprowhead"><b>'+esc(p.label)+'</b><span class="small muted">сигнал: '+esc(p.signal)+'</span></div><p>'+esc(p.what)+'</p><button class="btn sm" onclick="pickProbe('+i+')">Взять эту пробу →</button></div>').join('')+'</div>'+
+    '<div class="mrow"><button class="btn sm ghost" onclick="openStartTest()">Подобрать стартовую точку</button><button class="btn sm ghost" onclick="closeModal()">Закрыть</button></div>'
+  );
+}
+function pickProbe(i){
+  const p = PROBES[i]; if(!p) return;
+  ui.st = {step:4, typ: p.kind === 'forecast' ? 'forecast' : 'choice', topic:'', horizon: p.horizon, probe: p, title: p.q};
+  renderStartTest();
+}
 function openHelp(){
   showModal(
     '<div class="kicker" style="margin-bottom:6px">Как пользоваться</div><h3>Путь одного вопроса</h3>'+
@@ -1484,7 +1536,7 @@ function openHelp(){
       '<div class="hstep"><b>4. Сверка</b><p>Срок наступил — записываете, что вышло на самом деле. Вывод уходит в «Что я знаю», факт — в «Мои опоры».</p></div>'+
     '</div>'+
     '<p class="small muted" style="margin:12px 0 6px"><b>Когда сюда идти:</b> предстоит выбор · смущает убеждение · делаете ставку. Один вопрос за раз; приложение молчит, пока срок не наступил.</p>'+
-    '<div class="mrow"><button class="btn sm primary" onclick="openStartTest()">Подобрать стартовую точку</button><button class="btn sm" onclick="closeModal();loadDemo()">Посмотреть на примере</button><button class="btn sm ghost" onclick="closeModal()">Закрыть</button></div>'
+    '<div class="mrow"><button class="btn sm primary" onclick="openStartTest()">Подобрать стартовую точку</button><button class="btn sm" onclick="openStartMap()">Куда направить усилия</button><button class="btn sm ghost" onclick="closeModal();loadDemo()">Посмотреть на примере</button><button class="btn sm ghost" onclick="closeModal()">Закрыть</button></div>'
   );
 }
 function openStartTest(){
@@ -1509,15 +1561,16 @@ function renderStartTest(){
         '<button type="button" class="startopt" onclick="pickStartHorizon('+x[1]+')"><b>'+esc(x[0])+'</b></button>').join('')+'</div>'+
       '<div class="mrow"><button class="btn sm ghost" onclick="startBack()">Назад</button></div>';
   } else {
-    const cfg = STARTS[st.typ] || STARTS.choice;
-    const title = startQuestionText(st.typ, st.topic);
+    const cfg = st.probe || STARTS[st.typ] || STARTS.choice;
+    const title = st.title || startQuestionText(st.typ, st.topic);
     const lensNames = cfg.lens.join(' · ');
     const levNames = cfg.levers.map(id => LEVERS[id] ? LEVERS[id].name : id).join(' · ');
     h += '<h3>Ваша стартовая точка</h3>'+
       '<div class="fld"><label for="st_title">Вопрос <span class="muted">(можно поправить)</span></label><textarea id="st_title" rows="2">'+esc(title)+'</textarea></div>'+
       '<div class="fld"><label for="st_next">Первый шаг <span class="muted">(можно поправить)</span></label><input type="text" id="st_next" value="'+esc(cfg.next)+'"></div>'+
       '<div class="startsum"><div><b>Тип:</b> '+esc(KIND[cfg.kind])+' · <b>срок:</b> '+(st.horizon ? fmtDate(addDaysIso(st.horizon)) : 'без срока')+'</div>'+
-      '<div><b>Линзы:</b> '+esc(lensNames)+'</div><div><b>Опоры:</b> '+esc(levNames)+'</div></div>'+
+      '<div><b>Линзы:</b> '+esc(lensNames)+'</div><div><b>Опоры:</b> '+esc(levNames)+'</div>'+
+      (st.probe ? '<div><b>Проверка:</b> '+esc(st.probe.signal)+'</div>' : '')+'</div>'+
       '<div class="mrow"><button class="btn sm primary" onclick="createStartQuestion()">Создать вопрос</button><button class="btn sm ghost" onclick="startBack()">Назад</button><button class="btn sm ghost" onclick="closeModal()">Отмена</button></div>';
   }
   showModal(h);
@@ -1530,14 +1583,17 @@ function startTopicSkip(){ ui.st.topic = ''; ui.st.step = 3; renderStartTest(); 
 function pickStartHorizon(n){ ui.st.horizon = n; ui.st.step = 4; renderStartTest(); }
 function createStartQuestion(){
   const st = ui.st || {};
-  const cfg = STARTS[st.typ] || STARTS.choice;
+  const cfg = st.probe || STARTS[st.typ] || STARTS.choice;
   const title = val('st_title'); if(!title){ toast('Напишите вопрос'); return; }
   const next = val('st_next');
   const lenses = cfg.lens.map(name => { const l = lensByName(name); return {id: uid('l'), lens: name, q: l ? l[1] : '', note: ''}; });
   const q = {id: uid('q'), kind: cfg.kind, status: 'open', title, why: '', next, due: st.horizon ? addDaysIso(st.horizon) : '', lenses, assets: [], links: cfg.levers.slice(), starter: true, created: Date.now()};
+  if(st.probe && st.probe.signal){
+    state.experiments.unshift({id: uid('e'), status: 'open', qid: q.id, title: next || st.probe.next, signal: st.probe.signal, due: addDaysIso(st.probe.horizon), createdAt: Date.now()});
+  }
   state.questions.unshift(q); state.demo = false; save();
   closeModal(); ui.tab = 'questions'; ui.q = q.id; render(); window.scrollTo({top:0});
-  toast('Вопрос создан. Дальше — проверка.');
+  toast(st.probe ? 'Проба создана: вопрос и проверка' : 'Вопрос создан. Дальше — проверка.');
 }
 function dismissStarter(){ const q = qById(ui.q); if(q){ q.starter = false; save(); render(); } }
 
