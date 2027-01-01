@@ -343,6 +343,10 @@ details.closed summary{cursor:pointer;color:var(--muted);font-size:13px;padding:
 .maprow{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:8px;background:var(--panel)}
 .maprow p{margin:4px 0 8px;font-size:13.5px;line-height:1.45;color:var(--muted)}
 .maprowhead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.auditprompt{max-height:480px;overflow:auto;font-size:12px;line-height:1.55}
+.ameta{display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.5}
+.asummary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 18px;margin-top:8px}
+@media(max-width:720px){.asummary{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -474,7 +478,8 @@ function blankState(){
   return {
     v: VER, theme: 'light', demo: false, created: Date.now(), lastBackup: '',
     questions: [], experiments: [], forecasts: [], grounds: [], journal: [],
-    assets: DEFAULT_GROUPS.map(n => ({name: n, items: []}))
+    assets: DEFAULT_GROUPS.map(n => ({name: n, items: []})),
+    audit: null, auditDraft: null
   };
 }
 function normalize(d){
@@ -493,6 +498,8 @@ function normalize(d){
   if(Array.isArray(d.assets) && d.assets.length){
     s.assets = d.assets.filter(g => g && typeof g === 'object' && typeof g.name === 'string').map(g => ({name: g.name, items: Array.isArray(g.items) ? g.items.filter(x => typeof x === 'string') : []}));
   }
+  s.audit = (d.audit && typeof d.audit === 'object') ? d.audit : null;
+  s.auditDraft = (d.auditDraft && typeof d.auditDraft === 'object') ? d.auditDraft : null;
   return s;
 }
 function load(){
@@ -529,8 +536,8 @@ function confirmModal(title, text, okLabel, cb){
 function confirmOk(){ const cb = _confirmCb; _confirmCb = null; closeModal(); if(typeof cb === 'function') cb(); }
 
 /* ---------- navigation / render ---------- */
-function go(tab){ ui.tab = tab; ui.q = null; render(); window.scrollTo({top:0}); }
-function openQuestion(id){ ui.q = id; ui.tab = 'questions'; render(); window.scrollTo({top:0}); }
+function go(tab){ ui.tab = tab; ui.q = null; ui.auditResult = false; render(); window.scrollTo({top:0}); }
+function openQuestion(id){ ui.q = id; ui.tab = 'questions'; ui.auditResult = false; render(); window.scrollTo({top:0}); }
 
 function render(){
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
@@ -577,10 +584,12 @@ function emptyHero(){
         '<div class="step3"><span class="snum">2</span><b>Опоры и линзы</b><p>На что опереться и какие вопросы задать себе.</p></div>'+
         '<div class="step3"><span class="snum">3</span><b>Проверка и сверка</b><p>Один шаг с сигналом и сроком → факт → вывод.</p></div>'+
       '</div>'+
-      '<div class="herobtns"><button class="btn primary" onclick="openStartTest()">Подобрать стартовую точку</button>'+
-      '<button class="btn" onclick="openNewQuestion()">У меня уже есть вопрос</button>'+
+      '<div class="herobtns"><button class="btn primary" onclick="openAudit()">'+((state.auditDraft && state.auditDraft.step > 1) ? 'Продолжить разбор' : 'Пройти разбор')+'</button>'+
+      '<button class="btn" onclick="openStartTest()">Подобрать стартовую точку</button>'+
       '<button class="btn ghost" onclick="loadDemo()">Посмотреть на примере</button></div>'+
-      '<p class="small muted" style="margin:14px 0 0">Когда заходить: <b>предстоит выбор</b> · <b>смущает убеждение</b> · <b>делаете ставку</b>. Всё хранится в этом браузере — без аккаунта и трекеров.</p><p class="small" style="margin:8px 0 0"><button class="linkbtn" onclick="openStartMap()">Не знаю, чем заняться → куда направить усилия</button></p>'+
+      '<p class="small muted" style="margin:14px 0 0">Разбор — это инвентаризация активов, фокус-рычаги и промпт для ИИ. Всё хранится в этом браузере — без аккаунта и трекеров.</p>'+
+      '<p class="small" style="margin:8px 0 0"><button class="linkbtn" onclick="openStartMap()">Не знаю, чем заняться → куда направить усилия</button>'+
+      ((state.audit && state.audit.done) ? ' · <button class="linkbtn" onclick="ui.auditResult=true;render()">открыть мой разбор →</button>' : '')+'</p>'+
     '</section>';
 }
 function demoBanner(){
@@ -598,6 +607,7 @@ function backupNudge(){
 
 function renderQuestions(){
   const el = document.getElementById('view-questions');
+  if(ui.auditResult && state.audit && state.audit.done){ el.innerHTML = auditResultHtml(); return; }
   if(ui.q){
     const q = qById(ui.q);
     if(q){ el.innerHTML = questionDetail(q); return; }
@@ -1507,7 +1517,12 @@ const PROBES = [
    q:'Какой доступ, данные или право стоит получить мне в ближайший месяц?',
    next:'Написать одному человеку с предложением о сотрудничестве или доступе',
    signal:'доступ или договорённость на руках', lens:['Активы','Данные и доступ','Собственность'], levers:['A7','A1','S7'],
-   what:'Данные, доступ, лицензии и договоры — то, чего нет у ИИ и что нельзя скопировать. Это вход в любую из предыдущих проб.'}
+   what:'Данные, доступ, лицензии и договоры — то, чего нет у ИИ и что нельзя скопировать. Это вход в любую из предыдущих проб.'},
+  {label:'Вернуть базу', kind:'choice', horizon:14,
+   q:'Что вернёт мне силы и внимание за 2 недели?',
+   next:'Выбрать одно: сон 7–8 часов / утро без телефона / прогулка каждый день — и держать 14 дней',
+   signal:'к концу второй недели больше сил (оценка 1–10 выросла)', lens:['Слабое звено','Простое','Мера'], levers:['S1','S2','S4'],
+   what:'Если просели сон и внимание, не работает ничего остальное. Сначала база, потом рычаги.'}
 ];
 function openStartMap(){
   showModal(
@@ -1526,6 +1541,318 @@ function pickProbe(i){
   ui.st = {step:4, typ: p.kind === 'forecast' ? 'forecast' : 'choice', topic:'', horizon: p.horizon, probe: p, title: p.q};
   renderStartTest();
 }
+/* ---------- РАЗБОР: инвентаризация → фокус-рычаги → промпт для ИИ ---------- */
+const AUDIT_Q = {
+  situation: [
+    {id:'clarity', label:'Не знаю, чем заняться — нужен выбор направления', w:{A2:2, S4:1}},
+    {id:'project', label:'Есть дело или проект — буксует, неясно, куда вкладывать силы', w:{A2:1, S5:1, S7:1}},
+    {id:'income', label:'Нужны деньги — какую гипотезу заработка проверить', w:{A4:2, S7:1, S5:1}},
+    {id:'learn', label:'Читаю и учусь, но в действиях результата нет', w:{S3:2, S2:1}},
+    {id:'energy', label:'Сон и силы просели — на остальное не тянет', w:{S1:3, S2:1}}
+  ],
+  skills: [
+    {id:'text', label:'Текст и смысл', w:{S6:1}},
+    {id:'analysis', label:'Анализ и проверка', w:{S4:1, A3:1}},
+    {id:'code', label:'Код и автоматизация', w:{S5:1}},
+    {id:'visual', label:'Визуал', w:{S6:1}},
+    {id:'video', label:'Видео', w:{}},
+    {id:'people', label:'Люди и продажи', w:{A4:1}}
+  ],
+  hours: [
+    {id:'lt3', label:'меньше 3 ч/нед', w:{S1:2, S2:2, S4:1}},
+    {id:'3_7', label:'3–7 ч/нед', w:{S2:1, S3:1}},
+    {id:'7_15', label:'7–15 ч/нед', w:{S5:1, S7:1}},
+    {id:'15p', label:'15+ ч/нед', w:{S5:2, S7:2, A4:1}}
+  ],
+  runway: [
+    {id:'none', label:'подушки нет', w:{A6:1}},
+    {id:'lt3', label:'меньше 3 месяцев', w:{A6:1}},
+    {id:'3_6', label:'3–6 месяцев', w:{}},
+    {id:'6p', label:'больше 6 месяцев', w:{}}
+  ],
+  drive: [
+    {id:'explore', label:'Разбираюсь, как всё устроено — ищу ответы и проверяю', w:{S3:1, S4:1}},
+    {id:'hands', label:'Делаю руками: пишу, собираю, рисую, программирую', w:{S6:1, S5:1}},
+    {id:'help', label:'Помогаю людям: объясняю, советую, поддерживаю', w:{A4:1, A1:1, S3:1}},
+    {id:'organize', label:'Организую: планирую, довожу до конца, соединяю людей', w:{A5:1, A1:1}},
+    {id:'new', label:'Пробую новое — но быстро переключаюсь', w:{A2:1, S4:1}},
+    {id:'none', label:'Пока ничто не зажигает — и это тоже ответ', w:{S4:1}}
+  ],
+  dislikes: [
+    {id:'sell', label:'Общаться с клиентами, продавать', w:{A4:-2}},
+    {id:'pub', label:'Писать публично', w:{S6:-3}},
+    {id:'tech', label:'Разбираться в технике', w:{S5:-2, A5:-1}},
+    {id:'camera', label:'Говорить на камеру', w:{}},
+    {id:'routine', label:'Долгая рутина', w:{}}
+  ],
+  bottleneck: [
+    {id:'money', label:'Денег: доход ниже расходов или нет запаса', w:{A4:2, A6:1}},
+    {id:'knowledge', label:'Знаний и навыка: не хватает умения под задачу', w:{S3:2, S5:1}},
+    {id:'time', label:'Времени: всё держится на мне, много рутины', w:{A5:2, S5:1}},
+    {id:'energy', label:'Сил и энергии: не высыпаюсь, нет тонуса', w:{S1:2, S2:1}},
+    {id:'people', label:'Людей и связей: нет круга и заказчиков', w:{A1:2, A4:1}},
+    {id:'clarity', label:'Ясности: не понимаю, куда двигаться', w:{S4:2, S2:1}},
+    {id:'attention', label:'Внимания: не могу сосредоточиться', w:{S2:2, S1:1}}
+  ],
+  horizon: [
+    {id:'weeks', label:'Недели — нужен быстрый результат', w:{A4:1}},
+    {id:'months', label:'2–3 месяца — можно строить', w:{S7:1}},
+    {id:'half', label:'Полгода и больше — готов строить актив', w:{S7:2, S6:1, S3:1}}
+  ]
+};
+function audLabel(list, id){ for(let i = 0; i < list.length; i++){ if(list[i].id === id) return list[i].label; } return ''; }
+function audBlank(){ return {step:1, situation:'', skills:[], topics:'', hours:'', runway:'', access:'', people:'', reputation:'', ownership:'', drive:[], driveText:'', dislikes:[], tried:'', bottleneck:'', horizon:''}; }
+function openAudit(fresh){
+  if(!fresh && state.auditDraft && typeof state.auditDraft === 'object'){ ui.aud = JSON.parse(JSON.stringify(state.auditDraft)); }
+  else { ui.aud = audBlank(); }
+  renderAudit();
+}
+function audSaveDraft(){ state.auditDraft = JSON.parse(JSON.stringify(ui.aud)); save(); }
+function audCollect(){
+  const a = ui.aud || (ui.aud = audBlank());
+  ['topics','access','people','reputation','ownership','driveText','tried'].forEach(k => { const el = document.getElementById('aud_' + k); if(el) a[k] = String(el.value || '').trim(); });
+  ['hours','runway'].forEach(k => { const el = document.getElementById('aud_' + k); if(el) a[k] = el.value || ''; });
+  return a;
+}
+function audChip(label, on, act){ return '<button type="button" class="kindbtn' + (on ? ' on' : '') + '" onclick="' + act + '">' + esc(label) + '</button>'; }
+
+function renderAudit(){
+  const a = ui.aud || (ui.aud = audBlank());
+  const st = a.step || 1;
+  let h = '<div class="kicker" style="margin-bottom:6px">Разбор · шаг ' + st + ' из 5</div>';
+  if(st === 1){
+    h += '<h3>Где вы сейчас?</h3><p class="small muted">От ответа зависит, что разбор посоветует первым.</p>'+
+      '<div class="startopts">' + AUDIT_Q.situation.map(o => '<button type="button" class="startopt" onclick="audPick(\'situation\',\'' + o.id + '\')"><b>' + esc(o.label) + '</b></button>').join('') + '</div>'+
+      '<div class="mrow"><button class="btn sm ghost" onclick="audCancel()">Отмена</button></div>';
+  } else if(st === 2){
+    h += '<h3>Что у вас уже есть?</h3><p class="small muted">Отметьте всё, что подходит. Это ваши активы — они сохранятся в раздел «Активы».</p>'+
+      '<div class="fld"><label>Навыки</label><div class="kindpick">' + AUDIT_Q.skills.map(o => audChip(o.label, a.skills.indexOf(o.id) >= 0, 'audToggle(\'skills\',\'' + o.id + '\')')).join('') + '</div></div>'+
+      '<div class="fld"><label for="aud_topics">Темы, где вы сильнее среднего <span class="muted">(через запятую)</span></label><input type="text" id="aud_topics" value="' + esc(a.topics || '') + '" placeholder="напр. научные обзоры, LLM-агенты, сон"></div>'+
+      '<div class="fld"><label for="aud_hours">Сколько часов в неделю готовы вкладывать</label><select id="aud_hours" class="sel"><option value="">— выберите —</option>' + AUDIT_Q.hours.map(o => '<option value="' + o.id + '"' + (a.hours === o.id ? ' selected' : '') + '>' + esc(o.label) + '</option>').join('') + '</select></div>'+
+      '<div class="fld"><label for="aud_runway">На сколько хватит сбережений, если доходы пропадут</label><select id="aud_runway" class="sel"><option value="">— выберите —</option>' + AUDIT_Q.runway.map(o => '<option value="' + o.id + '"' + (a.runway === o.id ? ' selected' : '') + '>' + esc(o.label) + '</option>').join('') + '</select></div>'+
+      '<div class="mrow"><button class="btn sm primary" onclick="audNext()">Дальше</button><button class="btn sm ghost" onclick="audBack()">Назад</button></div>';
+  } else if(st === 3){
+    h += '<h3>Доступ, люди, репутация, право</h3><p class="small muted">Что у вас есть такого, чего нет у других. Пустые поля пропускайте.</p>'+
+      '<div class="fld"><label for="aud_access">Доступ: данные, лаборатории, инструменты, сообщества</label><input type="text" id="aud_access" value="' + esc(a.access || '') + '" placeholder="напр. доступ к PubMed и университету"></div>'+
+      '<div class="fld"><label for="aud_people">Люди: кого можно попросить или кому написать</label><input type="text" id="aud_people" value="' + esc(a.people || '') + '" placeholder="напр. 3 бывших коллеги, 2 клиента"></div>'+
+      '<div class="fld"><label for="aud_reputation">Аудитория и репутация: подписчики, публикации, отзывы</label><input type="text" id="aud_reputation" value="' + esc(a.reputation || '') + '" placeholder="напр. 240 подписчиков, 2 разбора"></div>'+
+      '<div class="fld"><label for="aud_ownership">Собственность: домен, код, лицензия, договор</label><input type="text" id="aud_ownership" value="' + esc(a.ownership || '') + '" placeholder="напр. домен, лицензия на тексты"></div>'+
+      '<div class="mrow"><button class="btn sm primary" onclick="audNext()">Дальше</button><button class="btn sm ghost" onclick="audBack()">Назад</button></div>';
+  } else if(st === 4){
+    h += '<h3>Что вы делаете сами</h3><p class="small muted">То, к чему тянет без денег и принуждения. И то, чего точно не будете делать.</p>'+
+      '<div class="fld"><label>Что делаю даже без оплаты и принуждения</label><div class="kindpick">' + AUDIT_Q.drive.map(o => audChip(o.label, a.drive.indexOf(o.id) >= 0, 'audToggle(\'drive\',\'' + o.id + '\')')).join('') + '</div></div>'+
+      '<div class="fld"><label for="aud_driveText">Что именно? <span class="muted">(одна фраза)</span></label><input type="text" id="aud_driveText" value="' + esc(a.driveText || '') + '" placeholder="напр. разбираться, как устроены обзоры, и писать разборы"></div>'+
+      '<div class="fld"><label>Чего точно не буду делать</label><div class="kindpick">' + AUDIT_Q.dislikes.map(o => audChip(o.label, a.dislikes.indexOf(o.id) >= 0, 'audToggle(\'dislikes\',\'' + o.id + '\')')).join('') + '</div></div>'+
+      '<div class="fld"><label for="aud_tried">Что пробовали за последний год и чем кончилось</label><textarea id="aud_tried" rows="2" placeholder="напр. прошёл 2 курса — не дошло до действия; написал разбор — 3 отзыва">' + esc(a.tried || '') + '</textarea></div>'+
+      '<div class="mrow"><button class="btn sm primary" onclick="audNext()">Дальше</button><button class="btn sm ghost" onclick="audBack()">Назад</button></div>';
+  } else {
+    h += '<h3>Узкое место и горизонт</h3><p class="small muted">Что сильнее всего мешает сейчас — и на какой срок можно вкладываться.</p>'+
+      '<div class="fld"><label>Чего сильнее всего не хватает</label><div class="kindpick">' + AUDIT_Q.bottleneck.map(o => audChip(o.label, a.bottleneck === o.id, 'audPick(\'bottleneck\',\'' + o.id + '\')')).join('') + '</div></div>'+
+      '<div class="fld"><label>На какой срок можно вкладываться без быстрых денег</label><div class="kindpick">' + AUDIT_Q.horizon.map(o => audChip(o.label, a.horizon === o.id, 'audPick(\'horizon\',\'' + o.id + '\')')).join('') + '</div></div>'+
+      '<div class="mrow"><button class="btn sm primary" onclick="audFinish()">Показать разбор</button><button class="btn sm ghost" onclick="audBack()">Назад</button></div>';
+  }
+  showModal(h);
+}
+function audToggle(key, id){
+  audCollect();
+  const arr = ui.aud[key] || (ui.aud[key] = []);
+  const i = arr.indexOf(id);
+  if(i >= 0) arr.splice(i, 1); else arr.push(id);
+  audSaveDraft(); renderAudit();
+}
+function audPick(key, id){
+  audCollect();
+  ui.aud[key] = (ui.aud[key] === id) ? '' : id;
+  if(key === 'situation' && ui.aud.situation){ ui.aud.step = 2; }
+  audSaveDraft(); renderAudit();
+}
+function audNext(){ audCollect(); if((ui.aud.step || 1) < 5){ ui.aud.step = (ui.aud.step || 1) + 1; audSaveDraft(); renderAudit(); } }
+function audBack(){ audCollect(); ui.aud.step = Math.max(1, (ui.aud.step || 1) - 1); audSaveDraft(); renderAudit(); }
+function audCancel(){ audCollect(); audSaveDraft(); closeModal(); }
+
+function auditScore(a){
+  const sc = {};
+  const add = w => { if(!w) return; for(const k in w){ sc[k] = (sc[k] || 0) + w[k]; } };
+  const one = (list, id) => { for(let i = 0; i < list.length; i++){ if(list[i].id === id) return list[i]; } return null; };
+  const s = one(AUDIT_Q.situation, a.situation); if(s) add(s.w);
+  (a.skills || []).forEach(id => { const o = one(AUDIT_Q.skills, id); if(o) add(o.w); });
+  const h = one(AUDIT_Q.hours, a.hours); if(h) add(h.w);
+  (a.drive || []).forEach(id => { const o = one(AUDIT_Q.drive, id); if(o) add(o.w); });
+  (a.dislikes || []).forEach(id => { const o = one(AUDIT_Q.dislikes, id); if(o) add(o.w); });
+  const b = one(AUDIT_Q.bottleneck, a.bottleneck); if(b) add(b.w);
+  const hz = one(AUDIT_Q.horizon, a.horizon); if(hz) add(hz.w);
+  return sc;
+}
+function auditTopLevers(a){
+  const sc = auditScore(a);
+  return Object.keys(sc).filter(k => sc[k] > 0 && LEVERS[k]).sort((x, y) => (sc[y] - sc[x]) || ((LEVERS[y].tier === 'S' ? 1 : 0) - (LEVERS[x].tier === 'S' ? 1 : 0)) || (x < y ? -1 : 1)).slice(0, 3).map(k => ({id: k, score: sc[k]}));
+}
+function suggestProbe(a){
+  const sk = a.skills || [], dis = a.dislikes || [];
+  const noSell = dis.indexOf('sell') >= 0, noWrite = dis.indexOf('pub') >= 0, noTech = dis.indexOf('tech') >= 0;
+  if(a.situation === 'energy' || a.bottleneck === 'energy') return 5;
+  if(a.situation === 'income' || a.bottleneck === 'money') return noSell ? 1 : 3;
+  if(a.situation === 'clarity' || a.bottleneck === 'clarity') return noWrite ? 1 : 2;
+  if(a.situation === 'learn' || a.bottleneck === 'knowledge') return noWrite ? 1 : 0;
+  if(a.bottleneck === 'time' || a.bottleneck === 'people' || a.bottleneck === 'attention') return noTech ? 0 : 1;
+  if(String(a.access || '').trim()) return 4;
+  if(sk.indexOf('code') >= 0) return 1;
+  return noWrite ? 1 : 0;
+}
+function applyAuditToAssets(a){
+  const addItems = (group, items) => {
+    const list = (items || []).filter(Boolean);
+    if(!list.length) return;
+    let g = null;
+    for(let i = 0; i < state.assets.length; i++){ if(state.assets[i].name === group) g = state.assets[i]; }
+    if(!g){ g = {name: group, items: []}; state.assets.push(g); }
+    list.forEach(it => { if(it && g.items.indexOf(it) < 0) g.items.push(it); });
+  };
+  const split = v => String(v || '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
+  const skillLabels = (a.skills || []).map(id => audLabel(AUDIT_Q.skills, id)).filter(Boolean);
+  addItems('Навыки и области', skillLabels.concat(split(a.topics)));
+  addItems('Данные и доступ', split(a.access));
+  addItems('Люди и аудитория', split(a.people));
+  addItems('Репутация и доверие', split(a.reputation));
+  addItems('Право и собственность', split(a.ownership));
+  addItems('Деньги и время', [audLabel(AUDIT_Q.hours, a.hours), audLabel(AUDIT_Q.runway, a.runway)]);
+}
+function audFinish(){
+  const a = audCollect();
+  if(!a.situation){ ui.aud.step = 1; toast('Выберите, где вы сейчас'); renderAudit(); return; }
+  if(!a.bottleneck){ toast('Выберите, чего сильнее всего не хватает'); return; }
+  if(!a.horizon){ toast('Выберите срок'); return; }
+  const top = auditTopLevers(a).map(x => x.id);
+  const probe = suggestProbe(a);
+  applyAuditToAssets(a);
+  state.audit = {done: true, answers: JSON.parse(JSON.stringify(a)), top, probe, doneAt: Date.now()};
+  state.auditDraft = null;
+  save(); closeModal();
+  ui.auditResult = true; ui.tab = 'questions'; ui.q = null; render(); window.scrollTo({top: 0});
+  toast('Разбор готов');
+}
+
+function buildAuditPrompt(A){
+  A = A || state.audit;
+  if(!A || !A.answers) return '';
+  const a = A.answers;
+  const q = AUDIT_Q;
+  const lab = (list, id) => audLabel(list, id);
+  const labs = (list, ids) => (ids || []).map(id => lab(list, id)).filter(Boolean).join('; ');
+  const or = (v, d) => (v && String(v).trim()) ? String(v).trim() : (d || '—');
+  const driveStr = (labs(q.drive, a.drive) + (a.driveText ? ' — ' + a.driveText : '')).trim();
+  const levers = (A.top || []).map(id => {
+    const L = LEVERS[id];
+    return L ? (L.name + ' (' + (LEVER_TYPE[id] || '') + ', основание ' + L.ev + '/3)' + (L.one ? ' — ' + L.one : '')) : id;
+  }).join('\n  ');
+  const lines = [
+    'Ты — партнёр по стратегии, а не коуч. Отвечай по-русски, коротко и предметно.',
+    'Не льсти и не давай общих советов («развивайся», «пробуй», «делай контент»).',
+    'Опирайся только на факты из профиля ниже; каждое утверждение связывай с конкретным пунктом профиля или с базовой частотой. Если данных не хватает — задай не больше 3 уточняющих вопросов в конце.',
+    'Исходи из того, что исполнение (код, текст, дизайн, расчёты) дешевеет и делается ИИ; ценность — в вопросах, внимании людей, доверии, праве и доступе, собственности и умении продать.',
+    '',
+    '---- ПРОФИЛЬ ----',
+    'Ситуация: ' + or(lab(q.situation, a.situation)),
+    'Узкое место: ' + or(lab(q.bottleneck, a.bottleneck)),
+    'Горизонт: ' + or(lab(q.horizon, a.horizon)),
+    'Делаю сам, без денег и принуждения: ' + or(driveStr),
+    'Навыки: ' + or(labs(q.skills, a.skills)),
+    'Темы, где я сильнее среднего: ' + or(a.topics),
+    'Доступ: ' + or(a.access),
+    'Люди: ' + or(a.people),
+    'Аудитория и репутация: ' + or(a.reputation),
+    'Собственность: ' + or(a.ownership),
+    'Время: ' + or(lab(q.hours, a.hours)) + '; подушка: ' + or(lab(q.runway, a.runway)),
+    'Не буду делать: ' + or(labs(q.dislikes, a.dislikes)),
+    'Что пробовал и чем кончилось: ' + or(a.tried),
+    'Фокус-рычаги (по моим ответам, с уровнем основания):',
+    '  ' + (levers || '—'),
+    '',
+    '---- ЗАДАЧА ----',
+    '1) Что в моём профиле самое сильное (2–3 пункта, без лести) и главный риск самообмана.',
+    '2) Три разные пробы на 2–4 недели. Для каждой:',
+    '   (a) на какой ресурс из профиля она опирается;',
+    '   (b) что конкретно я делаю — с объёмом («3 письма 5 людям», а не «заняться нетворкингом»);',
+    '   (c) сигнал успеха за 2 недели;',
+    '   (d) что должно быть правдой, чтобы это не сработало (и как проверить это дёшево);',
+    '   (e) что останется у меня, если сработает (актив).',
+    '3) Выбери первую из трёх и объясни, почему именно она.',
+    '4) Сформулируй один вопрос в формате «Стоит ли …?» и один прогноз с вероятностью и датой.',
+    '5) Три уточняющих вопроса, ответы на которые изменят твой совет.',
+    '',
+    'Формат: markdown, заголовки, без воды. Каждое утверждение — со ссылкой на пункт профиля или на базовую частоту.'
+  ];
+  return lines.join('\n');
+}
+function copyAuditPrompt(){
+  const text = buildAuditPrompt();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(() => toast('Промпт скопирован')).catch(() => toast('Скопируйте текст вручную'));
+  } else { toast('Скопируйте текст вручную'); }
+}
+function exportAuditPrompt(){
+  download('fulcrum-razbor-' + todayIso() + '.md', buildAuditPrompt(), 'text/markdown;charset=utf-8');
+  toast('Промпт сохранён в файл');
+}
+
+function auditResultHtml(){
+  const A = state.audit;
+  if(!A || !A.done) return '';
+  const a = A.answers || {};
+  const top = (A.top || []).filter(id => !!LEVERS[id]);
+  const probe = PROBES[A.probe] || PROBES[0];
+  const driveLabels = (a.drive || []).map(id => audLabel(AUDIT_Q.drive, id)).filter(Boolean).join('; ');
+  const disLabels = (a.dislikes || []).map(id => audLabel(AUDIT_Q.dislikes, id)).filter(Boolean).join('; ');
+  const skillsLabels = (a.skills || []).map(id => audLabel(AUDIT_Q.skills, id)).filter(Boolean).join(', ');
+
+  const rows = [];
+  rows.push('<div><b>Сейчас:</b> ' + esc(audLabel(AUDIT_Q.situation, a.situation)) + '</div>');
+  rows.push('<div><b>Узкое место:</b> ' + esc(audLabel(AUDIT_Q.bottleneck, a.bottleneck)) + '</div>');
+  rows.push('<div><b>Горизонт:</b> ' + esc(audLabel(AUDIT_Q.horizon, a.horizon)) + '</div>');
+  if(driveLabels || a.driveText) rows.push('<div><b>Делаю без денег и принуждения:</b> ' + esc((driveLabels + (a.driveText ? ' — ' + a.driveText : '')).trim()) + '</div>');
+  if(disLabels) rows.push('<div><b>Не буду делать:</b> ' + esc(disLabels) + '</div>');
+  if(a.tried) rows.push('<div><b>Пробовал:</b> ' + esc(a.tried) + '</div>');
+
+  const tags = [];
+  if(skillsLabels) tags.push(skillsLabels);
+  [a.topics, a.access, a.people, a.reputation, a.ownership].forEach(v => { if(v && String(v).trim()) tags.push(String(v).trim()); });
+  const hr = [audLabel(AUDIT_Q.hours, a.hours), audLabel(AUDIT_Q.runway, a.runway)].filter(Boolean).join(' · ');
+  if(hr) tags.push(hr);
+
+  const topHtml = top.length
+    ? top.map(id => leverLinkRow(id, '', false)).join('')
+    : '<p class="small muted" style="margin:0">Рычаг не выделился — уточните ответы разбора.</p>';
+
+  return '<div><button class="back" onclick="ui.auditResult=false;render()">← Все вопросы</button></div>'+
+    '<p class="kicker">Ваш разбор · ' + esc(fmtTs(A.doneAt)) + '</p>'+
+    '<h2 class="serif big">Что у меня есть и куда направить силы</h2>'+
+    '<p class="lead">Ответы собраны в один профиль: активы, фокус-рычаги, одна проба — и промпт, с которым можно идти в ИИ за планом.</p>'+
+    '<div class="sec"><section class="card">'+
+      '<h3 class="mid">Картина</h3>'+
+      '<div class="ameta">' + rows.join('') + '</div>'+
+      (tags.length ? '<div class="lab" style="margin-top:12px">Активы — сохранены в раздел «Активы»</div><div class="tags">' + tags.map(t => '<span class="tag">' + esc(t) + '</span>').join('') + '</div>' : '')+
+      '<div class="cardfoot"><button class="btn sm" onclick="openAudit(true)">Пройти заново</button></div>'+
+    '</section></div>'+
+    '<div class="sec"><section class="card">'+
+      '<h3 class="mid">Фокус-рычаги</h3><p class="small muted" style="margin:0 0 6px">На что опираться в первую очередь — по вашим ответам. Нажмите, чтобы открыть.</p>'+
+      topHtml+
+    '</section></div>'+
+    '<div class="sec"><section class="card">'+
+      '<h3 class="mid">Проба на 2 недели</h3>'+
+      '<div class="qmeta" style="margin-bottom:4px"><span class="chip k-' + esc(probe.kind) + '">' + esc(KIND[probe.kind] || probe.kind) + '</span><span class="chip">сигнал: ' + esc(probe.signal) + '</span></div>'+
+      '<p class="qwhy" style="margin:0 0 10px">' + esc(probe.what) + '</p>'+
+      '<div class="exp" style="margin:0"><p class="etitle" style="margin:0 0 4px">' + esc(probe.q) + '</p><p class="eline"><b>Шаг:</b> ' + esc(probe.next) + '</p></div>'+
+      '<div class="cardfoot"><button class="btn sm primary" onclick="pickProbe(' + (A.probe || 0) + ')">Взять эту пробу →</button><button class="btn sm ghost" onclick="openStartMap()">Другие пробы →</button></div>'+
+    '</section></div>'+
+    '<div class="sec"><section class="card">'+
+      '<h3 class="mid">Промпт для ИИ</h3>'+
+      '<p class="small muted" style="margin:0 0 8px">Скопируйте и отправьте в любую модель (ChatGPT, Claude, Gemini, DeepSeek). Внутри — ваш профиль и требования к ответу: три пробы, выбор первой, вопрос и прогноз. Ответ вставьте в заметку вопроса или в «Что я знаю».</p>'+
+      '<pre class="promptbox auditprompt" id="auditPrompt">' + esc(buildAuditPrompt(A)) + '</pre>'+
+      '<div class="cardfoot"><button class="btn sm primary" onclick="copyAuditPrompt()">Скопировать промпт</button><button class="btn sm" onclick="exportAuditPrompt()">Скачать .md</button></div>'+
+      '<p class="small muted" style="margin:10px 0 0">Промпт уходит тому, кому вы его отправите — в нём ваши ответы из разбора.</p>'+
+    '</section></div>';
+}
+
 function openHelp(){
   showModal(
     '<div class="kicker" style="margin-bottom:6px">Как пользоваться</div><h3>Путь одного вопроса</h3>'+
@@ -1536,7 +1863,7 @@ function openHelp(){
       '<div class="hstep"><b>4. Сверка</b><p>Срок наступил — записываете, что вышло на самом деле. Вывод уходит в «Что я знаю», факт — в «Мои опоры».</p></div>'+
     '</div>'+
     '<p class="small muted" style="margin:12px 0 6px"><b>Когда сюда идти:</b> предстоит выбор · смущает убеждение · делаете ставку. Один вопрос за раз; приложение молчит, пока срок не наступил.</p>'+
-    '<div class="mrow"><button class="btn sm primary" onclick="openStartTest()">Подобрать стартовую точку</button><button class="btn sm" onclick="openStartMap()">Куда направить усилия</button><button class="btn sm ghost" onclick="closeModal();loadDemo()">Посмотреть на примере</button><button class="btn sm ghost" onclick="closeModal()">Закрыть</button></div>'
+    '<div class="mrow"><button class="btn sm primary" onclick="openAudit()">Пройти разбор</button><button class="btn sm" onclick="openStartTest()">Подобрать стартовую точку</button><button class="btn sm" onclick="openStartMap()">Куда направить усилия</button><button class="btn sm ghost" onclick="closeModal();loadDemo()">Посмотреть на примере</button><button class="btn sm ghost" onclick="closeModal()">Закрыть</button></div>'
   );
 }
 function openStartTest(){
@@ -1592,7 +1919,7 @@ function createStartQuestion(){
     state.experiments.unshift({id: uid('e'), status: 'open', qid: q.id, title: next || st.probe.next, signal: st.probe.signal, due: addDaysIso(st.probe.horizon), createdAt: Date.now()});
   }
   state.questions.unshift(q); state.demo = false; save();
-  closeModal(); ui.tab = 'questions'; ui.q = q.id; render(); window.scrollTo({top:0});
+  closeModal(); ui.tab = 'questions'; ui.auditResult = false; ui.q = q.id; render(); window.scrollTo({top:0});
   toast(st.probe ? 'Проба создана: вопрос и проверка' : 'Вопрос создан. Дальше — проверка.');
 }
 function dismissStarter(){ const q = qById(ui.q); if(q){ q.starter = false; save(); render(); } }
