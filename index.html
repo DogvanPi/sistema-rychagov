@@ -273,6 +273,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 .lenslist .lensbody{min-width:0}
 .lenslist .acts{display:flex;gap:2px;flex:0 0 auto}
 .lensnote{font-size:12.5px;color:var(--muted);margin:4px 0 0;white-space:pre-wrap}
+.lensans{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:8px 10px;font:13.5px/1.45 var(--sans);resize:vertical;min-height:34px;margin-top:8px;outline:none;overflow:hidden}
+.lensans:focus{border-color:var(--accent)}
+.lensans::placeholder{color:var(--muted)}
 .tag .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0 0 0 4px;line-height:1}
 .tag .x:hover{color:var(--ink)}
 .tagx{display:inline-flex;align-items:center}
@@ -655,7 +658,7 @@ function renderQuestions(){
   if(ui.auditResult && state.audit && state.audit.done){ el.innerHTML = auditResultHtml(); return; }
   if(ui.q){
     const q = qById(ui.q);
-    if(q){ el.innerHTML = questionDetail(q); return; }
+    if(q){ el.innerHTML = questionDetail(q); document.querySelectorAll('.lensans').forEach(lensGrow); return; }
     ui.q = null;
   }
   const active = activeQs(), closed = closedQs();
@@ -709,7 +712,7 @@ function questionDetail(q){
   const lensList = items.length
     ? '<ul class="lenslist">' + items.map(l =>
         '<li><div class="lensbody"><span class="lname">'+esc(l.lens || 'Линза')+'</span><p class="lq">'+esc(l.q)+'</p>'+
-        (l.note ? '<p class="lensnote">'+esc(l.note)+'</p>' : '')+'</div>'+
+        '<textarea class="lensans" rows="1" placeholder="ваш ответ: что знаю · что можно проверить" oninput="lensGrow(this)" onchange="saveLensNote(\''+q.id+'\', \''+l.id+'\', this.value)">'+esc(l.note || '')+'</textarea></div>'+
         '<span class="acts"><button class="mini" title="Изменить" onclick="editLensItem(\''+q.id+'\', \''+l.id+'\')">✎</button>'+
         '<button class="mini" title="Убрать" onclick="delLensItem(\''+q.id+'\', \''+l.id+'\')">×</button></span></li>').join('') + '</ul>'
     : '<p class="small muted" style="margin:0">Пока линзы не применены. «Применить линзы» — выбрать из 29 приёмов и получить вопросы к себе.</p>';
@@ -749,6 +752,7 @@ function questionDetail(q){
 
         '<section class="card">'+
           '<div class="sechead"><h3 class="mid">Линзы → вопросы, которые стоит задать</h3><span class="small muted">'+(items.length ? items.length + ' применено' : '29 линз')+'</span></div>'+
+          '<p class="small muted" style="margin:-2px 0 10px">Линза — взгляд на ваш вопрос с другой стороны. Под каждым вопросом линзы пишите свой ответ: что вы знаете и что можно проверить. Ответы попадают в промпт для ИИ и в ваше решение.</p>'+
           lensList+
           '<div class="cardfoot">'+
             '<button class="btn sm" onclick="openLensPicker(\''+q.id+'\')">Применить линзы</button>'+
@@ -796,9 +800,16 @@ function delQuestion(id){
   });
 }
 function buildPrompt(q){
-  const lensNames = (q.lenses && q.lenses.length) ? q.lenses.map(l => l.lens).join(', ') : 'инверсия, база прогноза, узкое место, тест за неделю, собственность';
+  const lensList = (q.lenses || []);
+  const lensNames = lensList.length ? lensList.map(l => l.lens).join(', ') : 'инверсия, база прогноза, узкое место, тест за неделю, собственность';
+  const answered = lensList.filter(l => l.note && String(l.note).trim());
+  const links = (q.links || []).map(id => LEVERS[id] ? LEVERS[id].name : '').filter(Boolean);
+  let tail = '';
+  if(q.next) tail += '\n\nМой следующий шаг: ' + q.next;
+  if(links.length) tail += '\nОпираюсь на рычаги: ' + links.join(', ') + '.';
+  if(answered.length) tail += '\n\nМои ответы на вопросы линз:\n' + answered.map(l => '- ' + (l.lens || 'Линза') + ' — «' + l.q + '»\n  Мой ответ: ' + String(l.note).trim()).join('\n');
   return 'Ты — партнёр по мышлению. Не давай готовых ответов и не льсти. Задай мне 5 вопросов по моему вопросу: «' + q.title + '». ' +
-    'Используй линзы: ' + lensNames + '. Отдельно скажи, что должно быть правдой, чтобы ответ был «нет», и какой самый дешёвый тест даст ответ за неделю.';
+    'Используй линзы: ' + lensNames + '. Отдельно скажи, что должно быть правдой, чтобы ответ был «нет», и какой самый дешёвый тест даст ответ за неделю.' + tail;
 }
 function copyPrompt(qid){
   const q = qById(qid); if(!q) return;
@@ -866,7 +877,7 @@ function openLensPicker(qid){
   const q = qById(qid); if(!q) return;
   showModal(
     '<div class="kicker" style="margin-bottom:6px">Линзы</div><h3>Какие линзы применить?</h3>'+
-    '<p class="small muted">Отметьте приёмы — они добавятся к вопросу как вопросы к себе.</p>'+
+    '<p class="small muted">Линза — это вопрос, который вы задаёте себе о своём вопросе. Возьмите 2–4, не все: потом в карточке вопроса под каждым напишете свой ответ, и он уйдёт в промпт для ИИ.</p>'+
     '<input class="lsearch" id="lp_q" placeholder="Поиск по линзам…" oninput="filterLensPicker(this.value)">'+
     '<div class="lvlist" id="lp_list">'+LENSES.map((l, i) => {
       const on = (q.lenses || []).some(x => x.lens === l[0] && x.q === l[1]);
@@ -918,6 +929,11 @@ function saveLensItem(qid, lid){
   it.q = text; it.note = val('le_note');
   save(); closeModal(); render(); toast('Сохранено');
 }
+function saveLensNote(qid, lid, v){
+  const q = qById(qid); const it = q && q.lenses.find(x => x.id === lid); if(!it) return;
+  it.note = String(v || '').trim(); save();
+}
+function lensGrow(el){ el.style.height = 'auto'; el.style.height = Math.max(34, el.scrollHeight) + 'px'; }
 function delLensItem(qid, lid){
   const q = qById(qid); if(!q) return;
   q.lenses = q.lenses.filter(x => x.id !== lid);
