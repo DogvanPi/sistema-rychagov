@@ -373,6 +373,16 @@ details.closed summary{cursor:pointer;color:var(--muted);font-size:13px;padding:
 .apick input[type=text]{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:11px 13px;font:15.5px/1.45 var(--sans);outline:none}
 .apick input[type=text]:focus{border-color:var(--accent)}
 .apick .kindpick{margin-bottom:10px}
+.skillgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.skillcard{display:flex;align-items:flex-start;gap:11px;border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:12px 14px;cursor:pointer;font:inherit;color:var(--ink);text-align:left;width:100%}
+.skillcard:hover{border-color:var(--accent);background:var(--accentbg)}
+.skillcard.on{border-color:var(--accent);background:var(--accentbg)}
+.skillcard .skb{flex:1 1 auto;min-width:0}
+.skillcard b{display:block;font-size:16px;font-weight:600;line-height:1.25}
+.skillcard small{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.35}
+.skillcard .skc{flex:0 0 auto;width:21px;height:21px;border:1px solid var(--line);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;margin-top:2px;background:var(--bg)}
+.skillcard.on .skc{border-color:var(--accent);color:var(--accent);background:var(--panel)}
+@media(max-width:600px){.skillgrid{grid-template-columns:1fr}}
 @media(max-width:600px){.modal-card.m-audit{padding:22px 18px 20px}.m-audit h3{font-size:24px}.apick summary{font-size:15px}.apick summary .aprev{display:none}}
 </style>
 </head>
@@ -1578,12 +1588,12 @@ const AUDIT_Q = {
     {id:'energy', label:'Сон и силы просели — на остальное не тянет', w:{S1:3, S2:1}}
   ],
   skills: [
-    {id:'text', label:'Текст и смысл', w:{S6:1}},
-    {id:'analysis', label:'Анализ и проверка', w:{S4:1, A3:1}},
-    {id:'code', label:'Код и автоматизация', w:{S5:1}},
-    {id:'visual', label:'Визуал', w:{S6:1}},
-    {id:'video', label:'Видео', w:{}},
-    {id:'people', label:'Люди и продажи', w:{A4:1}}
+    {id:'text', label:'Текст и смысл', d:'пишете так, что понятно и дочитывают', w:{S6:1}},
+    {id:'analysis', label:'Анализ и проверка', d:'находите, где врут числа и слова', w:{S4:1, A3:1}},
+    {id:'code', label:'Код и автоматизация', d:'скрипты, агенты, пайплайны', w:{S5:1}},
+    {id:'visual', label:'Визуал', d:'схемы, презентации, интерфейсы', w:{S6:1}},
+    {id:'video', label:'Видео', d:'съёмка, монтаж, ролики', w:{}},
+    {id:'people', label:'Люди и продажи', d:'переговоры, клиенты, сообщество', w:{A4:1}}
   ],
   hours: [
     {id:'lt3', label:'меньше 3 ч/нед', w:{S1:2, S2:2, S4:1}},
@@ -1643,11 +1653,20 @@ const AUDIT_PRESETS = {
   ownership: [
     'домен', 'готовый код или проект', 'права на тексты или лицензия', 'договор или контракт',
     'оборудование или устройство', 'наработанные данные и архив', 'права на имя или товарный знак'
+  ],
+  topics: [
+    'научные обзоры', 'LLM-агенты', 'сон и восстановление', 'питание и тело', 'психология и поведение',
+    'инвестиции и деньги', 'продукт и UX', 'история и первоисточники', 'образование и обучение'
   ]
 };
 function attrsJs(v){ return String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function audItems(v){ return String(v || '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean); }
 function audOpen(key, isOpen){ if(!ui.aud) return; if(!ui.aud._open) ui.aud._open = {}; ui.aud._open[key] = !!isOpen; }
+function skillCard(o){
+  const on = (ui.aud && ui.aud.skills) ? ui.aud.skills.indexOf(o.id) >= 0 : false;
+  return '<button type="button" class="skillcard' + (on ? ' on' : '') + '" onclick="audToggle(\'skills\',\'' + o.id + '\')">' +
+    '<span class="skb"><b>' + esc(o.label) + '</b><small>' + esc(o.d || '') + '</small></span><span class="skc">✓</span></button>';
+}
 function audPresetBlock(key, title, hint, ph){
   const a = ui.aud || (ui.aud = audBlank());
   const items = audItems(a[key]);
@@ -1694,9 +1713,9 @@ function renderAudit(){
       '<div class="startopts">' + AUDIT_Q.situation.map(o => '<button type="button" class="startopt" onclick="audPick(\'situation\',\'' + o.id + '\')"><b>' + esc(o.label) + '</b></button>').join('') + '</div>'+
       '<div class="mrow"><button class="btn sm ghost" onclick="audCancel()">Отмена</button></div>';
   } else if(st === 2){
-    h += '<h3>Что у вас уже есть?</h3><p class="small muted">Отметьте всё, что подходит. Это ваши активы — они сохранятся в раздел «Активы».</p>'+
-      '<div class="fld"><label>Навыки</label><div class="kindpick">' + AUDIT_Q.skills.map(o => audChip(o.label, a.skills.indexOf(o.id) >= 0, 'audToggle(\'skills\',\'' + o.id + '\')')).join('') + '</div></div>'+
-      '<div class="fld"><label for="aud_topics">Темы, где вы сильнее среднего <span class="muted">(через запятую)</span></label><input type="text" id="aud_topics" value="' + esc(a.topics || '') + '" placeholder="напр. научные обзоры, LLM-агенты, сон"></div>'+
+    h += '<h3>Что у вас уже есть?</h3><p class="small muted">Отметьте, что подходит. Это ваши активы — они сохранятся в раздел «Активы».</p>'+
+      '<div class="fld"><label>Навыки — то, что умеете хотя бы на рабочем уровне</label><div class="skillgrid">' + AUDIT_Q.skills.map(skillCard).join('') + '</div></div>'+
+      audPresetBlock('topics', 'Темы, где вы сильнее среднего', 'Где вы судите лучше большинства: не «читал про», а «могу объяснить и проверить».', 'или напишите своё: напр. рынок труда в ИИ')+
       '<div class="fld"><label for="aud_hours">Сколько часов в неделю готовы вкладывать</label><select id="aud_hours" class="sel"><option value="">— выберите —</option>' + AUDIT_Q.hours.map(o => '<option value="' + o.id + '"' + (a.hours === o.id ? ' selected' : '') + '>' + esc(o.label) + '</option>').join('') + '</select></div>'+
       '<div class="fld"><label for="aud_runway">На сколько хватит сбережений, если доходы пропадут</label><select id="aud_runway" class="sel"><option value="">— выберите —</option>' + AUDIT_Q.runway.map(o => '<option value="' + o.id + '"' + (a.runway === o.id ? ' selected' : '') + '>' + esc(o.label) + '</option>').join('') + '</select></div>'+
       '<div class="mrow"><button class="btn sm primary" onclick="audNext()">Дальше</button><button class="btn sm ghost" onclick="audBack()">Назад</button></div>';
