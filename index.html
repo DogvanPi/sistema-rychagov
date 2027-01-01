@@ -347,6 +347,33 @@ details.closed summary{cursor:pointer;color:var(--muted);font-size:13px;padding:
 .ameta{display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.5}
 .asummary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 18px;margin-top:8px}
 @media(max-width:720px){.asummary{grid-template-columns:1fr}}
+.modal-card.m-audit{max-width:900px;padding:32px 38px 30px}
+.m-audit h3{font-size:32px;margin:8px 0 6px}
+.m-audit .kicker{font-size:12px;margin-bottom:4px}
+.m-audit .lead,.m-audit .small{font-size:15px}
+.m-audit .fld{margin:16px 0}
+.m-audit .fld label{font-size:14.5px;margin-bottom:6px;color:var(--muted)}
+.m-audit .fld input[type=text],.m-audit .fld textarea,.m-audit .sel{font-size:16px;padding:12px 14px;border-radius:12px}
+.m-audit .kindpick{gap:8px}
+.m-audit .kindbtn{font-size:15px;padding:9px 15px}
+.m-audit .startopts{gap:10px}
+.m-audit .startopt{padding:16px 18px;border-radius:14px}
+.m-audit .startopt b{font-size:17.5px;line-height:1.3}
+.m-audit .mrow{margin-top:22px}
+.m-audit .btn.sm{font-size:15px;padding:10px 18px}
+.apick{border:1px solid var(--line);border-radius:14px;padding:0 16px;background:var(--bg);margin:10px 0}
+.apick summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:15px 0;font-size:16px;font-weight:600;color:var(--ink)}
+.apick summary::-webkit-details-marker{display:none}
+.apick summary .atit{flex:0 0 auto}
+.apick summary .aprev{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;font-size:13.5px;color:var(--muted);text-align:right}
+.apick summary .arr{flex:0 0 auto;border:1px solid var(--line);border-radius:999px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);transition:transform .15s}
+.apick[open] summary .arr{transform:rotate(180deg);border-color:var(--accent);color:var(--accent)}
+.apick .abody{padding:0 0 16px}
+.apick .ahint{font-size:13.5px;color:var(--muted);margin:0 0 10px}
+.apick input[type=text]{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:11px 13px;font:15.5px/1.45 var(--sans);outline:none}
+.apick input[type=text]:focus{border-color:var(--accent)}
+.apick .kindpick{margin-bottom:10px}
+@media(max-width:600px){.modal-card.m-audit{padding:22px 18px 20px}.m-audit h3{font-size:24px}.apick summary{font-size:15px}.apick summary .aprev{display:none}}
 </style>
 </head>
 <body>
@@ -522,8 +549,8 @@ function applyTheme(){ document.documentElement.setAttribute('data-theme', state
 function toggleTheme(){ state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); save(); }
 
 /* ---------- modal ---------- */
-function showModal(html){
-  document.getElementById('modal-root').innerHTML = '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="modal-card" role="dialog" aria-modal="true"><button class="mx" onclick="closeModal()" aria-label="Закрыть">✕</button>' + html + '</div></div>';
+function showModal(html, cls){
+  document.getElementById('modal-root').innerHTML = '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="modal-card' + (cls ? ' ' + cls : '') + '" role="dialog" aria-modal="true"><button class="mx" onclick="closeModal()" aria-label="Закрыть">✕</button>' + html + '</div></div>';
   document.body.style.overflow = 'hidden';
 }
 function closeModal(){ document.getElementById('modal-root').innerHTML = ''; document.body.style.overflow = ''; }
@@ -1600,6 +1627,48 @@ const AUDIT_Q = {
     {id:'half', label:'Полгода и больше — готов строить актив', w:{S7:2, S6:1, S3:1}}
   ]
 };
+const AUDIT_PRESETS = {
+  access: [
+    'доступ к библиотеке и PubMed', 'подписка на платные API и данные', 'лицензия на программу или сервис',
+    'доступ к лаборатории или оборудованию', 'закрытый чат или сообщество', 'архив данных которого нет у других', 'домен и хостинг'
+  ],
+  people: [
+    '3–5 бывших коллег которым можно написать', '2–3 клиента или заказчика', 'человек который уже это сделал',
+    'наставник или старший коллега', 'люди в тематических чатах', 'пока никого — начну с нуля'
+  ],
+  reputation: [
+    'подписчики в Telegram', 'статья или публикация', 'отзывы или рекомендации',
+    'выступление или подкаст', 'профиль на профильном сайте', 'пока ничего публичного'
+  ],
+  ownership: [
+    'домен', 'готовый код или проект', 'права на тексты или лицензия', 'договор или контракт',
+    'оборудование или устройство', 'наработанные данные и архив', 'права на имя или товарный знак'
+  ]
+};
+function attrsJs(v){ return String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function audItems(v){ return String(v || '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean); }
+function audOpen(key, isOpen){ if(!ui.aud) return; if(!ui.aud._open) ui.aud._open = {}; ui.aud._open[key] = !!isOpen; }
+function audPresetBlock(key, title, hint, ph){
+  const a = ui.aud || (ui.aud = audBlank());
+  const items = audItems(a[key]);
+  const open = (a._open && a._open[key]) ? ' open' : '';
+  return '<details class="apick"' + open + ' ontoggle="audOpen(\'' + key + '\', this.open)">' +
+    '<summary><span class="atit">' + esc(title) + '</span><span class="aprev">' + (items.length ? esc(items.join(', ')) : 'не выбрано') + '</span><span class="arr">▾</span></summary>' +
+    '<div class="abody"><p class="ahint">' + esc(hint) + '</p>' +
+    '<div class="kindpick">' + (AUDIT_PRESETS[key] || []).map(x => audChip(x, items.indexOf(x) >= 0, 'audPreset(\'' + key + '\',\'' + attrsJs(x) + '\')')).join('') + '</div>' +
+    '<input type="text" id="aud_' + key + '" value="' + esc(a[key] || '') + '" placeholder="' + esc(ph) + '">' +
+    '</div></details>';
+}
+function audPreset(key, item){
+  audCollect();
+  const items = audItems(ui.aud[key]);
+  const i = items.indexOf(item);
+  if(i >= 0) items.splice(i, 1); else items.push(item);
+  ui.aud[key] = items.join(', ');
+  if(!ui.aud._open) ui.aud._open = {};
+  ui.aud._open[key] = true;
+  audSaveDraft(); renderAudit();
+}
 function audLabel(list, id){ for(let i = 0; i < list.length; i++){ if(list[i].id === id) return list[i].label; } return ''; }
 function audBlank(){ return {step:1, situation:'', skills:[], topics:'', hours:'', runway:'', access:'', people:'', reputation:'', ownership:'', drive:[], driveText:'', dislikes:[], tried:'', bottleneck:'', horizon:''}; }
 function openAudit(fresh){
@@ -1632,11 +1701,11 @@ function renderAudit(){
       '<div class="fld"><label for="aud_runway">На сколько хватит сбережений, если доходы пропадут</label><select id="aud_runway" class="sel"><option value="">— выберите —</option>' + AUDIT_Q.runway.map(o => '<option value="' + o.id + '"' + (a.runway === o.id ? ' selected' : '') + '>' + esc(o.label) + '</option>').join('') + '</select></div>'+
       '<div class="mrow"><button class="btn sm primary" onclick="audNext()">Дальше</button><button class="btn sm ghost" onclick="audBack()">Назад</button></div>';
   } else if(st === 3){
-    h += '<h3>Доступ, люди, репутация, право</h3><p class="small muted">Что у вас есть такого, чего нет у других. Пустые поля пропускайте.</p>'+
-      '<div class="fld"><label for="aud_access">Доступ: данные, лаборатории, инструменты, сообщества</label><input type="text" id="aud_access" value="' + esc(a.access || '') + '" placeholder="напр. доступ к PubMed и университету"></div>'+
-      '<div class="fld"><label for="aud_people">Люди: кого можно попросить или кому написать</label><input type="text" id="aud_people" value="' + esc(a.people || '') + '" placeholder="напр. 3 бывших коллеги, 2 клиента"></div>'+
-      '<div class="fld"><label for="aud_reputation">Аудитория и репутация: подписчики, публикации, отзывы</label><input type="text" id="aud_reputation" value="' + esc(a.reputation || '') + '" placeholder="напр. 240 подписчиков, 2 разбора"></div>'+
-      '<div class="fld"><label for="aud_ownership">Собственность: домен, код, лицензия, договор</label><input type="text" id="aud_ownership" value="' + esc(a.ownership || '') + '" placeholder="напр. домен, лицензия на тексты"></div>'+
+    h += '<h3>Доступ, люди, репутация, право</h3><p class="small muted">Раскройте то, что есть, отметьте готовое или напишите своё. Пустые пропускайте.</p>'+
+      audPresetBlock('access', 'Доступ', 'Данные, сервисы, оборудование, сообщества, к чему у вас есть доступ.', 'или напишите своё: доступ к лаборатории')+
+      audPresetBlock('people', 'Люди', 'Кого можно попросить или кому написать — типаж, без имён.', 'или напишите своё: 2 бывших коллеги')+
+      audPresetBlock('reputation', 'Аудитория и репутация', 'Что о вас уже знают другие: подписчики, публикации, отзывы.', 'или напишите своё: 300 подписчиков')+
+      audPresetBlock('ownership', 'Собственность', 'Что принадлежит вам: домен, код, права, договор, оборудование.', 'или напишите своё: домен и готовый код')+
       '<div class="mrow"><button class="btn sm primary" onclick="audNext()">Дальше</button><button class="btn sm ghost" onclick="audBack()">Назад</button></div>';
   } else if(st === 4){
     h += '<h3>Что вы делаете сами</h3><p class="small muted">То, к чему тянет без денег и принуждения. И то, чего точно не будете делать.</p>'+
@@ -1651,7 +1720,7 @@ function renderAudit(){
       '<div class="fld"><label>На какой срок можно вкладываться без быстрых денег</label><div class="kindpick">' + AUDIT_Q.horizon.map(o => audChip(o.label, a.horizon === o.id, 'audPick(\'horizon\',\'' + o.id + '\')')).join('') + '</div></div>'+
       '<div class="mrow"><button class="btn sm primary" onclick="audFinish()">Показать разбор</button><button class="btn sm ghost" onclick="audBack()">Назад</button></div>';
   }
-  showModal(h);
+  showModal(h, 'm-audit');
 }
 function audToggle(key, id){
   audCollect();
