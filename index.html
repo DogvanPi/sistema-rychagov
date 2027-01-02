@@ -438,11 +438,9 @@ details.closed summary{cursor:pointer;color:var(--muted);font-size:13px;padding:
   <div class="footin">
     <span>Fulcrum · всё в этом браузере · без аккаунта и трекеров</span>
     <span class="footlinks">
-      <button class="linkbtn" onclick="openHelp()">Как пользоваться</button>
       <button class="linkbtn" onclick="exportJSON()">Копия JSON</button>
       <button class="linkbtn" onclick="exportMD()">Копия Markdown</button>
       <button class="linkbtn" onclick="document.getElementById('importFile').click()">Загрузить копию</button>
-      <button class="linkbtn" onclick="loadDemo()">Пример</button>
       <button class="linkbtn" onclick="resetAll()">Сбросить</button>
       <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="onImportFile(this)">
     </span>
@@ -640,18 +638,16 @@ function emptyHero(){
   return '<p class="kicker">Начало</p>'+
     '<section class="card qhero emptyhero">'+
       '<h2 class="qtitle">Что вы сейчас <em>не знаете?</em></h2>'+
-      '<p class="qwhy">Fulcrum доводит <b>один вопрос</b> до проверяемого ответа: вы записываете, на что опираетесь и какие вопросы себе задаёте, делаете один шаг с сигналом и сроком — и сверяете с фактом. Это не заметки и не читалка: после сверки вопрос закрывается, а вывод остаётся.</p>'+
+      '<p class="qwhy">Fulcrum доводит <b>один вопрос</b> до проверяемого ответа — и оставляет вывод.</p>'+
       '<div class="steps3">'+
         '<div class="step3"><span class="snum">1</span><b>Вопрос</b><p>То, что вы сейчас не знаете или не можете решить.</p></div>'+
         '<div class="step3"><span class="snum">2</span><b>Опоры и линзы</b><p>На что опереться и какие вопросы задать себе.</p></div>'+
         '<div class="step3"><span class="snum">3</span><b>Проверка и сверка</b><p>Один шаг с сигналом и сроком → факт → вывод.</p></div>'+
       '</div>'+
       '<div class="herobtns"><button class="btn primary" onclick="openAudit()">'+((state.auditDraft && state.auditDraft.step > 1) ? 'Продолжить разбор' : 'Пройти разбор')+'</button>'+
-      '<button class="btn" onclick="openStartTest()">Подобрать стартовую точку</button>'+
       '<button class="btn ghost" onclick="loadDemo()">Посмотреть на примере</button></div>'+
-      '<p class="small muted" style="margin:14px 0 0">Разбор — это инвентаризация активов, фокус-рычаги и промпт для ИИ. Всё хранится в этом браузере — без аккаунта и трекеров.</p>'+
-      '<p class="small" style="margin:8px 0 0"><button class="linkbtn" onclick="openStartMap()">Не знаю, чем заняться → куда направить усилия</button>'+
-      ((state.audit && state.audit.done) ? ' · <button class="linkbtn" onclick="go(\'me\')">обо мне →</button>' : '')+'</p>'+
+      '<p class="small muted" style="margin:14px 0 0">Разбор — 5 шагов: ситуация, активы, тяга, узкое место, горизонт → фокус-рычаги, проба и промпт для ИИ.</p>'+
+      ((state.audit && state.audit.done) ? '<p class="small" style="margin:8px 0 0"><button class="linkbtn" onclick="go(\'me\')">обо мне →</button></p>' : '')+
     '</section>';
 }
 function demoBanner(){
