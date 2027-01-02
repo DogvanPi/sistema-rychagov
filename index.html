@@ -2101,16 +2101,16 @@ function renderMe(){ const el = document.getElementById('view-me'); if(el) el.in
 
 function openHelp(){
   showModal(
-    '<div class="kicker" style="margin-bottom:6px">Как пользоваться</div><h3>Путь одного вопроса</h3>'+
+    '<div class="kicker" style="margin-bottom:6px">Как пользоваться</div><h3>Где что лежит</h3>'+
     '<div class="helpgrid">'+
-      '<div class="hstep"><b>1. Вопрос</b><p>Запишите то, чего не знаете или не можете решить. Одна фраза — от ответа зависит конкретное решение.</p></div>'+
-      '<div class="hstep"><b>2. Опоры и линзы</b><p>Что проверили другие (15 рычагов) и что проверили вы. Линзы — вопросы, которые вы бы сами себе не задали.</p></div>'+
-      '<div class="hstep"><b>3. Проверка</b><p>Эксперимент — действие с сигналом и сроком. Прогноз — вероятность, база и дата, когда узнать исход.</p></div>'+
-      '<div class="hstep"><b>4. Сверка</b><p>Срок наступил — записываете, что вышло на самом деле. Вывод уходит в «Что я знаю», факт — в «Мои опоры».</p></div>'+
+      '<div class="hstep"><b>Вопросы</b><p>Один вопрос — одна карточка: линзы (вопросы к себе), опоры (что должно сработать), проверка и активы.</p></div>'+
+      '<div class="hstep"><b>Опоры</b><p>15 рычагов и 6 анти-рычагов с основанием, 29 линз, что проверил сам. ★ — отметить то, на что опираетесь сейчас.</p></div>'+
+      '<div class="hstep"><b>Проверка</b><p>Все эксперименты и прогнозы со сроками. Срок наступил — записываете результат, вывод уходит в «Что я знаю».</p></div>'+
+      '<div class="hstep"><b>Обо мне</b><p>Профиль разбора, активы, фокус, промпт для ИИ и история разборов. Ответы можно менять.</p></div>'+
     '</div>'+
-    '<p class="small muted" style="margin:12px 0 6px"><b>Когда сюда идти:</b> предстоит выбор · смущает убеждение · делаете ставку. Один вопрос за раз; приложение молчит, пока срок не наступил.</p>'+
-    '<p class="small muted" style="margin:0 0 8px"><b>Обо мне</b> — вкладка, где лежат профиль разбора, активы, фокус и промпт для ИИ. Ответы можно менять: активы и промпт пересоберутся.</p>'+
-    '<div class="mrow"><button class="btn sm primary" onclick="openAudit()">Пройти разбор</button><button class="btn sm" onclick="openStartTest()">Подобрать стартовую точку</button><button class="btn sm" onclick="openStartMap()">Куда направить усилия</button><button class="btn sm ghost" onclick="closeModal();loadDemo()">Посмотреть на примере</button><button class="btn sm ghost" onclick="closeModal()">Закрыть</button></div>'
+    '<p class="small muted" style="margin:12px 0 6px">Один вопрос за раз. Приложение молчит, пока срок не наступил.</p>'+
+    '<p class="small muted" style="margin:0 0 8px">Ещё: <button class="linkbtn" onclick="openStartTest()">подобрать стартовую точку</button> · <button class="linkbtn" onclick="openStartMap()">куда направить усилия</button></p>'+
+    '<div class="mrow"><button class="btn sm ghost" onclick="closeModal()">Закрыть</button></div>'
   );
 }
 function openStartTest(){
