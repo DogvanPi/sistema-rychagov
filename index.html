@@ -420,7 +420,6 @@ details.closed summary{cursor:pointer;color:var(--muted);font-size:13px;padding:
       <button class="tab" data-tab="me" role="tab" onclick="go('me')">Обо мне</button>
     </nav>
     <div class="topacts">
-      <button class="iconbtn" onclick="openHelp()" title="Как пользоваться" aria-label="Как пользоваться">?</button>
       <button class="iconbtn" onclick="toggleTheme()" title="Светлая / тёмная тема" aria-label="Тема">◐</button>
       <button class="btn primary" onclick="openNewQuestion()">+ Вопрос</button>
     </div>
@@ -438,6 +437,7 @@ details.closed summary{cursor:pointer;color:var(--muted);font-size:13px;padding:
   <div class="footin">
     <span>Fulcrum · всё в этом браузере · без аккаунта и трекеров</span>
     <span class="footlinks">
+      <button class="linkbtn" onclick="openHelp()">Как пользоваться</button>
       <button class="linkbtn" onclick="exportJSON()">Копия JSON</button>
       <button class="linkbtn" onclick="exportMD()">Копия Markdown</button>
       <button class="linkbtn" onclick="document.getElementById('importFile').click()">Загрузить копию</button>
@@ -2101,16 +2101,37 @@ function renderMe(){ const el = document.getElementById('view-me'); if(el) el.in
 
 function openHelp(){
   showModal(
-    '<div class="kicker" style="margin-bottom:6px">Как пользоваться</div><h3>Где что лежит</h3>'+
-    '<div class="helpgrid">'+
-      '<div class="hstep"><b>Вопросы</b><p>Один вопрос — одна карточка: линзы (вопросы к себе), опоры (что должно сработать), проверка и активы.</p></div>'+
-      '<div class="hstep"><b>Опоры</b><p>15 рычагов и 6 анти-рычагов с основанием, 29 линз, что проверил сам. ★ — отметить то, на что опираетесь сейчас.</p></div>'+
-      '<div class="hstep"><b>Проверка</b><p>Все эксперименты и прогнозы со сроками. Срок наступил — записываете результат, вывод уходит в «Что я знаю».</p></div>'+
-      '<div class="hstep"><b>Обо мне</b><p>Профиль разбора, активы, фокус, промпт для ИИ и история разборов. Ответы можно менять.</p></div>'+
-    '</div>'+
-    '<p class="small muted" style="margin:12px 0 6px">Один вопрос за раз. Приложение молчит, пока срок не наступил.</p>'+
-    '<p class="small muted" style="margin:0 0 8px">Ещё: <button class="linkbtn" onclick="openStartTest()">подобрать стартовую точку</button> · <button class="linkbtn" onclick="openStartMap()">куда направить усилия</button></p>'+
-    '<div class="mrow"><button class="btn sm ghost" onclick="closeModal()">Закрыть</button></div>'
+    '<div class="kicker" style="margin-bottom:6px">Как пользоваться</div>' +
+    '<h3>Один вопрос → проверяемый ответ</h3>' +
+    '<p>Fulcrum доводит <b>один вопрос</b> до проверяемого ответа: записываете, что знаете и на что опираетесь, делаете один шаг с сигналом и сроком — и сверяете с фактом.</p>' +
+    '<p class="lab" style="margin-top:16px">Цикл вопроса</p>' +
+    '<ul class="why">' +
+      '<li><b>Вопрос.</b> Одна фраза, тип — факт, прогноз или выбор, и срок, когда ждёте ответ.</li>' +
+      '<li><b>Линзы.</b> Вопросы, которые вы задаёте себе о своём вопросе. Под каждой линзой — поле ответа: что знаете и что можно проверить. Ответы попадают в промпт для ИИ.</li>' +
+      '<li><b>Опоры.</b> Рычаги, которые должны сработать, чтобы ответ был «да»: не «что мне важно», а из чего состоит решение этого вопроса.</li>' +
+      '<li><b>Проверка.</b> Эксперимент (действие + сигнал + срок) или прогноз (вероятность, база, дата). Срок наступил — «Записать результат», вывод уходит в «Что я знаю».</li>' +
+    '</ul>' +
+    '<p class="lab" style="margin-top:16px">Что где лежит</p>' +
+    '<ul class="why">' +
+      '<li><b>Вопросы</b> — ваши вопросы и всё вокруг одного: линзы, опоры, проверка, активы.</li>' +
+      '<li><b>Опоры</b> — 15 рычагов и 6 анти-рычагов с основанием, 29 линз, «Мои опоры» (что проверили сами) и «Что я знаю». ★ — отметить то, на что опираетесь сейчас.</li>' +
+      '<li><b>Проверка</b> — все эксперименты и прогнозы со сроками; там же калибровка прогнозов.</li>' +
+      '<li><b>Обо мне</b> — профиль разбора, фокус-рычаги, проба, промпт для ИИ, активы и история разборов. Ответы можно менять.</li>' +
+    '</ul>' +
+    '<p class="lab" style="margin-top:16px">Разбор и промпт</p>' +
+    '<ul class="why">' +
+      '<li><b>Разбор</b> — 5 шагов: ситуация → навыки и темы → доступ, люди, репутация, собственность → тяга и запреты → узкое место и горизонт. В конце — 3 фокус-рычага, одна проба на 2 недели и промпт.</li>' +
+      '<li><b>Промпт</b> собирается на лету из профиля, активов и фокуса. Скопируйте в любую модель — получите 3 пробы, выбор первой, вопрос и прогноз с датой.</li>' +
+      '<li><b>Фокус ★</b> — то, на что опираетесь сейчас, без привязки к вопросу; из окна рычага его можно «Взять в вопрос».</li>' +
+    '</ul>' +
+    '<p class="lab" style="margin-top:16px">Данные</p>' +
+    '<ul class="why">' +
+      '<li>Всё хранится в этом браузере: без аккаунта, сервера и трекеров. Копия — «Копия JSON» или «Копия Markdown» в подвале.</li>' +
+      '<li>Приложение молчит, пока срок не наступил: ни стриков, ни ежедневных ритуалов.</li>' +
+    '</ul>' +
+    '<p class="small muted" style="margin:14px 0 4px">Ещё: <button class="linkbtn" onclick="openStartTest()">подобрать стартовую точку</button> · <button class="linkbtn" onclick="openStartMap()">куда направить усилия</button></p>' +
+    '<div class="mrow"><button class="btn sm ghost" onclick="closeModal()">Закрыть</button></div>',
+    'm-audit'
   );
 }
 function openStartTest(){
