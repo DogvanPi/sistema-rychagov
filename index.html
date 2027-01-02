@@ -417,9 +417,9 @@ details.closed summary{cursor:pointer;color:var(--muted);font-size:13px;padding:
       <button class="tab on" data-tab="questions" role="tab" onclick="go('questions')">Вопросы</button>
       <button class="tab" data-tab="levers" role="tab" onclick="go('levers')">Опоры</button>
       <button class="tab" data-tab="check" role="tab" onclick="go('check')">Проверка</button>
+      <button class="tab" data-tab="me" role="tab" onclick="go('me')">Обо мне</button>
     </nav>
     <div class="topacts">
-      <button class="btn ghost" onclick="openAssets()">Активы</button>
       <button class="iconbtn" onclick="openHelp()" title="Как пользоваться" aria-label="Как пользоваться">?</button>
       <button class="iconbtn" onclick="toggleTheme()" title="Светлая / тёмная тема" aria-label="Тема">◐</button>
       <button class="btn primary" onclick="openNewQuestion()">+ Вопрос</button>
@@ -431,6 +431,7 @@ details.closed summary{cursor:pointer;color:var(--muted);font-size:13px;padding:
   <section id="view-questions"></section>
   <section id="view-levers" class="hidden"></section>
   <section id="view-check" class="hidden"></section>
+  <section id="view-me" class="hidden"></section>
 </main>
 
 <footer>
@@ -535,7 +536,7 @@ function blankState(){
     v: VER, theme: 'light', demo: false, created: Date.now(), lastBackup: '',
     questions: [], experiments: [], forecasts: [], grounds: [], journal: [],
     assets: DEFAULT_GROUPS.map(n => ({name: n, items: []})),
-    audit: null, auditDraft: null, focus: []
+    audit: null, auditDraft: null, focus: [], auditHistory: []
   };
 }
 function normalize(d){
@@ -557,6 +558,7 @@ function normalize(d){
   s.audit = (d.audit && typeof d.audit === 'object') ? d.audit : null;
   s.auditDraft = (d.auditDraft && typeof d.auditDraft === 'object') ? d.auditDraft : null;
   s.focus = Array.isArray(d.focus) ? d.focus.filter(id => typeof id === 'string') : [];
+  s.auditHistory = Array.isArray(d.auditHistory) ? d.auditHistory.filter(x => x && typeof x === 'object').slice(0, 10) : [];
   s.assets.forEach(g => { g.items = g.items.filter(x => x !== 'подушки нет'); });
   return s;
 }
@@ -602,9 +604,11 @@ function render(){
   document.getElementById('view-questions').classList.toggle('hidden', ui.tab !== 'questions');
   document.getElementById('view-levers').classList.toggle('hidden', ui.tab !== 'levers');
   document.getElementById('view-check').classList.toggle('hidden', ui.tab !== 'check');
+  document.getElementById('view-me').classList.toggle('hidden', ui.tab !== 'me');
   if(ui.tab === 'questions') renderQuestions();
   if(ui.tab === 'levers') renderLevers();
   if(ui.tab === 'check') renderCheck();
+  if(ui.tab === 'me') renderMe();
 }
 
 function kindChip(k){ return '<span class="chip k-'+esc(k)+'">'+esc(KIND[k]||k)+'</span>'; }
@@ -647,7 +651,7 @@ function emptyHero(){
       '<button class="btn ghost" onclick="loadDemo()">Посмотреть на примере</button></div>'+
       '<p class="small muted" style="margin:14px 0 0">Разбор — это инвентаризация активов, фокус-рычаги и промпт для ИИ. Всё хранится в этом браузере — без аккаунта и трекеров.</p>'+
       '<p class="small" style="margin:8px 0 0"><button class="linkbtn" onclick="openStartMap()">Не знаю, чем заняться → куда направить усилия</button>'+
-      ((state.audit && state.audit.done) ? ' · <button class="linkbtn" onclick="ui.auditResult=true;render()">открыть мой разбор →</button>' : '')+'</p>'+
+      ((state.audit && state.audit.done) ? ' · <button class="linkbtn" onclick="go(\'me\')">обо мне →</button>' : '')+'</p>'+
     '</section>';
 }
 function demoBanner(){
@@ -665,7 +669,6 @@ function backupNudge(){
 
 function renderQuestions(){
   const el = document.getElementById('view-questions');
-  if(ui.auditResult && state.audit && state.audit.done){ el.innerHTML = auditResultHtml(); return; }
   if(ui.q){
     const q = qById(ui.q);
     if(q){ el.innerHTML = questionDetail(q); document.querySelectorAll('.lensans').forEach(lensGrow); return; }
@@ -1401,16 +1404,16 @@ function addAsset(gi){
   const t = String(inp.value || '').trim(); if(!t) return;
   const g = state.assets[gi]; if(!g) return;
   if(!g.items.includes(t)) g.items.push(t);
-  save(); openAssets(); toast('Актив добавлен');
+  save(); if(document.querySelector('.modal')) openAssets(); if(ui.tab === 'me') renderMe(); toast('Актив добавлен');
 }
 function delAsset(gi, ii){
   const g = state.assets[gi]; if(!g) return;
-  g.items.splice(ii, 1); save(); openAssets();
+  g.items.splice(ii, 1); save(); if(document.querySelector('.modal')) openAssets(); if(ui.tab === 'me') renderMe();
 }
 function addAssetGroup(){
   const inp = document.getElementById('as_newgrp'); if(!inp) return;
   const t = String(inp.value || '').trim(); if(!t) return;
-  state.assets.push({name: t, items: []}); save(); openAssets(); toast('Группа добавлена');
+  state.assets.push({name: t, items: []}); save(); if(document.querySelector('.modal')) openAssets(); if(ui.tab === 'me') renderMe(); toast('Группа добавлена');
 }
 
 /* ---------- EXPORT / IMPORT / DEMO / RESET ---------- */
@@ -1878,11 +1881,16 @@ function audFinish(){
   const top = auditTopLevers(a).map(x => x.id);
   const probe = suggestProbe(a);
   applyAuditToAssets(a);
+  if(state.audit && state.audit.done){
+    if(!Array.isArray(state.auditHistory)) state.auditHistory = [];
+    state.auditHistory.unshift(JSON.parse(JSON.stringify(state.audit)));
+    if(state.auditHistory.length > 10) state.auditHistory.length = 10;
+  }
   state.audit = {done: true, answers: JSON.parse(JSON.stringify(a)), top, probe, doneAt: Date.now()};
   state.auditDraft = null;
   save(); closeModal();
-  ui.auditResult = true; ui.tab = 'questions'; ui.q = null; render(); window.scrollTo({top: 0});
-  toast('Разбор готов');
+  ui.auditResult = false; ui.tab = 'me'; ui.q = null; render(); window.scrollTo({top: 0});
+  toast('Разбор сохранён: вкладка «Обо мне»');
 }
 
 function buildAuditPrompt(A){
@@ -1898,6 +1906,16 @@ function buildAuditPrompt(A){
     const L = LEVERS[id];
     return L ? (L.name + ' (' + (LEVER_TYPE[id] || '') + ', основание ' + L.ev + '/3)' + (L.one ? ' — ' + L.one : '')) : id;
   }).join('\n  ');
+  const assetGroups = (state.assets || []).filter(g => g.items && g.items.length);
+  const assetLines = assetGroups.map(g => '  ' + g.name + ': ' + g.items.join(', ')).join('\n');
+  const fallbackAssets = [
+    a.access ? '  Данные и доступ: ' + a.access : '',
+    a.people ? '  Люди и аудитория: ' + a.people : '',
+    a.reputation ? '  Репутация и доверие: ' + a.reputation : '',
+    a.ownership ? '  Право и собственность: ' + a.ownership : '',
+    (a.hours || a.runway) ? '  Деньги и время: ' + [lab(q.hours, a.hours), lab(q.runway, a.runway)].filter(Boolean).join(', ') : ''
+  ].filter(Boolean).join('\n');
+  const focusNames = (typeof focusIds === 'function' ? focusIds() : []).map(id => LEVERS[id] ? LEVERS[id].name : '').filter(Boolean).join(', ');
   const lines = [
     'Ты — партнёр по стратегии, а не коуч. Отвечай по-русски, коротко и предметно.',
     'Не льсти и не давай общих советов («развивайся», «пробуй», «делай контент»).',
@@ -1911,15 +1929,13 @@ function buildAuditPrompt(A){
     'Делаю сам, без денег и принуждения: ' + or(driveStr),
     'Навыки: ' + or(labs(q.skills, a.skills)),
     'Темы, где я сильнее среднего: ' + or(a.topics),
-    'Доступ: ' + or(a.access),
-    'Люди: ' + or(a.people),
-    'Аудитория и репутация: ' + or(a.reputation),
-    'Собственность: ' + or(a.ownership),
-    'Время: ' + or(lab(q.hours, a.hours)) + '; подушка: ' + or(lab(q.runway, a.runway)),
     'Не буду делать: ' + or(labs(q.dislikes, a.dislikes)),
     'Что пробовал и чем кончилось: ' + or(a.tried),
+    'Мои активы (что у меня уже есть):',
+    (assetLines || fallbackAssets || '  —'),
     'Фокус-рычаги (по моим ответам, с уровнем основания):',
     '  ' + (levers || '—'),
+    'В фокусе сейчас: ' + (focusNames || '—'),
     '',
     '---- ЗАДАЧА ----',
     '1) Что в моём профиле самое сильное (2–3 пункта, без лести) и главный риск самообмана.',
@@ -1956,64 +1972,121 @@ function focusTop(){
   save(); render();
   toast(added ? 'В фокусе: ' + t.filter(id => LEVERS[id]).map(id => LEVERS[id].name).join(', ') : 'Уже в фокусе');
 }
-function auditResultHtml(){
+function editAudit(){
   const A = state.audit;
-  if(!A || !A.done) return '';
-  const a = A.answers || {};
-  const top = (A.top || []).filter(id => !!LEVERS[id]);
-  const probe = PROBES[A.probe] || PROBES[0];
-  const driveLabels = (a.drive || []).map(id => audLabel(AUDIT_Q.drive, id)).filter(Boolean).join('; ');
-  const disLabels = (a.dislikes || []).map(id => audLabel(AUDIT_Q.dislikes, id)).filter(Boolean).join('; ');
-  const skillsLabels = (a.skills || []).map(id => audLabel(AUDIT_Q.skills, id)).filter(Boolean).join(', ');
-
+  if(!A || !A.done || !A.answers){ openAudit(true); return; }
+  ui.aud = JSON.parse(JSON.stringify(A.answers));
+  ui.aud.step = 2;
+  if(!ui.aud._open) ui.aud._open = {};
+  renderAudit();
+}
+function auditProfileRows(a){
   const rows = [];
+  const join = (list, ids) => (ids || []).map(id => audLabel(list, id)).filter(Boolean).join('; ');
   rows.push('<div><b>Сейчас:</b> ' + esc(audLabel(AUDIT_Q.situation, a.situation)) + '</div>');
   rows.push('<div><b>Узкое место:</b> ' + esc(audLabel(AUDIT_Q.bottleneck, a.bottleneck)) + '</div>');
   rows.push('<div><b>Горизонт:</b> ' + esc(audLabel(AUDIT_Q.horizon, a.horizon)) + '</div>');
-  if(driveLabels || a.driveText) rows.push('<div><b>Делаю без денег и принуждения:</b> ' + esc((driveLabels + (a.driveText ? ' — ' + a.driveText : '')).trim()) + '</div>');
-  if(disLabels) rows.push('<div><b>Не буду делать:</b> ' + esc(disLabels) + '</div>');
-  if(a.tried) rows.push('<div><b>Пробовал:</b> ' + esc(a.tried) + '</div>');
-
-  const tags = [];
-  if(skillsLabels) tags.push(skillsLabels);
-  [a.topics, a.access, a.people, a.reputation, a.ownership].forEach(v => { if(v && String(v).trim()) tags.push(String(v).trim()); });
+  const dl = join(AUDIT_Q.drive, a.drive);
+  if(dl || a.driveText) rows.push('<div><b>Делаю сам, без денег и принуждения:</b> ' + esc((dl + (a.driveText ? ' — ' + a.driveText : '')).trim()) + '</div>');
+  const dis = join(AUDIT_Q.dislikes, a.dislikes);
+  if(dis) rows.push('<div><b>Не буду делать:</b> ' + esc(dis) + '</div>');
+  if(a.tried) rows.push('<div><b>Что пробовал:</b> ' + esc(a.tried) + '</div>');
+  const sk = (a.skills || []).map(id => audLabel(AUDIT_Q.skills, id)).filter(Boolean).join(', ');
+  if(sk) rows.push('<div><b>Навыки:</b> ' + esc(sk) + '</div>');
+  if(a.topics) rows.push('<div><b>Темы:</b> ' + esc(a.topics) + '</div>');
   const hr = [audLabel(AUDIT_Q.hours, a.hours), audLabel(AUDIT_Q.runway, a.runway)].filter(Boolean).join(' · ');
-  if(hr) tags.push(hr);
-
-  const topHtml = top.length
-    ? top.map(id => leverLinkRow(id, '', false)).join('')
-    : '<p class="small muted" style="margin:0">Рычаг не выделился — уточните ответы разбора.</p>';
-
-  return '<div><button class="back" onclick="ui.auditResult=false;render()">← Все вопросы</button></div>'+
-    '<p class="kicker">Ваш разбор · ' + esc(fmtTs(A.doneAt)) + '</p>'+
-    '<h2 class="serif big">Что у меня есть и куда направить силы</h2>'+
-    '<p class="lead">Ответы собраны в один профиль: активы, фокус-рычаги, одна проба — и промпт, с которым можно идти в ИИ за планом.</p>'+
-    '<div class="sec"><section class="card">'+
-      '<h3 class="mid">Картина</h3>'+
-      '<div class="ameta">' + rows.join('') + '</div>'+
-      (tags.length ? '<div class="lab" style="margin-top:12px">Активы — сохранены в раздел «Активы»</div><div class="tags">' + tags.map(t => '<span class="tag">' + esc(t) + '</span>').join('') + '</div>' : '')+
-      '<div class="cardfoot"><button class="btn sm" onclick="openAudit(true)">Пройти заново</button></div>'+
-    '</section></div>'+
-    '<div class="sec"><section class="card">'+
-      '<h3 class="mid">Фокус-рычаги</h3><p class="small muted" style="margin:0 0 6px">На что опираться в первую очередь — по вашим ответам. Нажмите, чтобы открыть.</p>'+
-      topHtml+
-      (top.length ? '<div class="cardfoot"><button class="btn sm" onclick="focusTop()">★ Все три в фокус</button></div>' : '')+
-    '</section></div>'+
-    '<div class="sec"><section class="card">'+
-      '<h3 class="mid">Проба на 2 недели</h3>'+
-      '<div class="qmeta" style="margin-bottom:4px"><span class="chip k-' + esc(probe.kind) + '">' + esc(KIND[probe.kind] || probe.kind) + '</span><span class="chip">сигнал: ' + esc(probe.signal) + '</span></div>'+
-      '<p class="qwhy" style="margin:0 0 10px">' + esc(probe.what) + '</p>'+
-      '<div class="exp" style="margin:0"><p class="etitle" style="margin:0 0 4px">' + esc(probe.q) + '</p><p class="eline"><b>Шаг:</b> ' + esc(probe.next) + '</p></div>'+
-      '<div class="cardfoot"><button class="btn sm primary" onclick="pickProbe(' + (A.probe || 0) + ')">Взять эту пробу →</button><button class="btn sm ghost" onclick="openStartMap()">Другие пробы →</button></div>'+
-    '</section></div>'+
-    '<div class="sec"><section class="card">'+
-      '<h3 class="mid">Промпт для ИИ</h3>'+
-      '<p class="small muted" style="margin:0 0 8px">Скопируйте и отправьте в любую модель (ChatGPT, Claude, Gemini, DeepSeek). Внутри — ваш профиль и требования к ответу: три пробы, выбор первой, вопрос и прогноз. Ответ вставьте в заметку вопроса или в «Что я знаю».</p>'+
-      '<pre class="promptbox auditprompt" id="auditPrompt">' + esc(buildAuditPrompt(A)) + '</pre>'+
-      '<div class="cardfoot"><button class="btn sm primary" onclick="copyAuditPrompt()">Скопировать промпт</button><button class="btn sm" onclick="exportAuditPrompt()">Скачать .md</button></div>'+
-      '<p class="small muted" style="margin:10px 0 0">Промпт уходит тому, кому вы его отправите — в нём ваши ответы из разбора.</p>'+
-    '</section></div>';
+  if(hr) rows.push('<div><b>Время и запас:</b> ' + esc(hr) + '</div>');
+  return rows;
 }
+function auditDiff(prev, cur){
+  if(!prev || !cur) return '';
+  const items = [];
+  const pa = prev.answers || {}, ca = cur.answers || {};
+  const cmp = (label, f) => { const x = f(pa), y = f(ca); if(x !== y) items.push(label + ': «' + (x || '—') + '» → «' + (y || '—') + '»'); };
+  cmp('Ситуация', a => audLabel(AUDIT_Q.situation, a.situation));
+  cmp('Узкое место', a => audLabel(AUDIT_Q.bottleneck, a.bottleneck));
+  cmp('Горизонт', a => audLabel(AUDIT_Q.horizon, a.horizon));
+  cmp('Делаю сам', a => (a.drive || []).map(id => audLabel(AUDIT_Q.drive, id)).filter(Boolean).join('; '));
+  cmp('Не буду', a => (a.dislikes || []).map(id => audLabel(AUDIT_Q.dislikes, id)).filter(Boolean).join('; '));
+  const nm = ids => (ids || []).map(id => LEVERS[id] ? LEVERS[id].name : id).join(', ');
+  if(nm(prev.top) !== nm(cur.top)) items.push('Фокус-рычаги: «' + nm(prev.top) + '» → «' + nm(cur.top) + '»');
+  if((prev.probe != null ? prev.probe : -1) !== (cur.probe != null ? cur.probe : -1)) items.push('Проба: «' + ((PROBES[prev.probe] || {}).label || '—') + '» → «' + ((PROBES[cur.probe] || {}).label || '—') + '»');
+  if(!items.length) return '<p class="small muted" style="margin:8px 0 0">Ответы не изменились.</p>';
+  return '<ul class="why" style="margin-top:8px">' + items.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+}
+function assetsSectionHtml(){
+  return '<div class="sec"><section class="card">' +
+    '<div class="sechead"><h3 class="mid">Активы</h3><span class="small muted">что у меня уже есть</span></div>' +
+    '<p class="small muted" style="margin:0 0 8px">Сырьё для вопросов: то, что трудно скопировать другим. Отмечается в вопросе и применяется в линзе «Активы».</p>' +
+    state.assets.map((g, gi) =>
+      '<div class="agroup"><div class="lab">' + esc(g.name) + '</div>' +
+      '<div class="taglist">' + (g.items.length ? g.items.map((it, ii) => '<span class="tag tagx">' + esc(it) + '<button class="x" onclick="delAsset(' + gi + ',' + ii + ')" aria-label="Убрать">✕</button></span>').join('') : '<span class="small muted">пусто</span>') + '</div>' +
+      '<div class="rowacts"><input class="lsearch" style="flex:1;min-width:140px" id="as_in_' + gi + '" placeholder="Добавить…" onkeydown="if(event.key===\'Enter\')addAsset(' + gi + ')">' +
+      '<button class="btn sm" onclick="addAsset(' + gi + ')">+</button></div></div>').join('') +
+    '<div class="agroup"><div class="lab">Новая группа</div><div class="rowacts">' +
+    '<input class="lsearch" style="flex:1;min-width:140px" id="as_newgrp" placeholder="Название группы" onkeydown="if(event.key===\'Enter\')addAssetGroup()">' +
+    '<button class="btn sm" onclick="addAssetGroup()">+ группа</button></div></div>' +
+  '</section></div>';
+}
+function historySectionHtml(){
+  const cur = state.audit;
+  const hist = Array.isArray(state.auditHistory) ? state.auditHistory : [];
+  let out = '<div class="sec"><section class="card"><div class="sechead"><h3 class="mid">История разборов</h3><span class="small muted">' + (hist.length + ((cur && cur.done) ? 1 : 0)) + '</span></div>';
+  if(cur && cur.done){
+    out += '<details class="apick"><summary><span class="atit">Текущий · ' + esc(fmtTs(cur.doneAt)) + '</span><span class="aprev">' + esc((cur.top || []).map(id => LEVERS[id] ? LEVERS[id].name : id).join(', ')) + '</span><span class="arr">▾</span></summary>' +
+      '<div class="abody"><div class="ameta">' + auditProfileRows(cur.answers || {}).join('') + '</div></div></details>';
+  }
+  hist.forEach((h, i) => {
+    out += '<details class="apick"><summary><span class="atit">' + esc(fmtTs(h.doneAt)) + '</span><span class="aprev">' + esc((h.top || []).map(id => LEVERS[id] ? LEVERS[id].name : id).join(', ')) + '</span><span class="arr">▾</span></summary>' +
+      '<div class="abody"><div class="ameta">' + auditProfileRows(h.answers || {}).join('') + '</div>' +
+      (i === 0 ? '<div style="margin-top:10px"><b class="small">Что изменилось с тех пор:</b>' + auditDiff(h, cur) + '</div>' : '') +
+      '</div></details>';
+  });
+  out += '<p class="small muted" style="margin:10px 0 0">Каждое прохождение разбора сохраняется снимком — можно вернуться и сравнить.</p></section></div>';
+  return out;
+}
+function meHtml(){
+  const A = state.audit;
+  const hist = Array.isArray(state.auditHistory) ? state.auditHistory : [];
+  let out = '<p class="kicker">Профиль</p><h2 class="serif big">Обо мне</h2>' +
+    '<p class="lead">Всё, из чего собирается промпт для ИИ и от чего зависит выбор пробы. Ответы можно менять — они обновят активы и промпт.</p>';
+  if(!A || !A.done){
+    return out + '<div class="sec"><section class="card"><h3 class="mid">Разбора ещё не было</h3>' +
+      '<p class="small muted">Пять шагов: где вы сейчас → что у вас есть → что делаете сами → где узко → на какой срок. В конце — фокус-рычаги, проба на 2 недели и промпт для ИИ.</p>' +
+      '<div class="cardfoot"><button class="btn sm primary" onclick="openAudit(true)">Пройти разбор</button></div></section></div>' +
+      assetsSectionHtml() + (hist.length ? historySectionHtml() : '');
+  }
+  const a = A.answers || {};
+  const top = (A.top || []).filter(id => !!LEVERS[id]);
+  const probe = PROBES[A.probe] || PROBES[0];
+  out += '<div class="sec"><section class="card">' +
+      '<div class="sechead"><h3 class="mid">Профиль разбора</h3><span class="small muted">от ' + esc(fmtTs(A.doneAt)) + '</span></div>' +
+      '<div class="ameta">' + auditProfileRows(a).join('') + '</div>' +
+      '<div class="cardfoot"><button class="btn sm" onclick="editAudit()">Изменить ответы</button><button class="btn sm ghost" onclick="openAudit(true)">Пройти заново</button></div>' +
+    '</section></div>' +
+    '<div class="sec"><section class="card">' +
+      '<h3 class="mid">Фокус-рычаги</h3><p class="small muted" style="margin:0 0 6px">На что опираться в первую очередь — по вашим ответам. Нажмите, чтобы открыть.</p>' +
+      (top.length ? top.map(id => leverLinkRow(id, '', false)).join('') : '<p class="small muted" style="margin:0">Рычаг не выделился — поправьте ответы.</p>') +
+      (top.length ? '<div class="cardfoot"><button class="btn sm" onclick="focusTop()">★ Все три в фокус</button></div>' : '') +
+    '</section></div>' +
+    '<div class="sec"><section class="card">' +
+      '<h3 class="mid">Проба на 2 недели</h3>' +
+      '<div class="qmeta" style="margin-bottom:4px"><span class="chip k-' + esc(probe.kind) + '">' + esc(KIND[probe.kind] || probe.kind) + '</span><span class="chip">сигнал: ' + esc(probe.signal) + '</span></div>' +
+      '<p class="qwhy" style="margin:0 0 10px">' + esc(probe.what) + '</p>' +
+      '<div class="exp" style="margin:0"><p class="etitle" style="margin:0 0 4px">' + esc(probe.q) + '</p><p class="eline"><b>Шаг:</b> ' + esc(probe.next) + '</p></div>' +
+      '<div class="cardfoot"><button class="btn sm primary" onclick="pickProbe(' + (A.probe || 0) + ')">Взять эту пробу →</button><button class="btn sm ghost" onclick="openStartMap()">Другие пробы →</button></div>' +
+    '</section></div>' +
+    '<div class="sec"><section class="card">' +
+      '<h3 class="mid">Промпт для ИИ</h3>' +
+      '<p class="small muted" style="margin:0 0 8px">Собирается из профиля, активов и того, что в фокусе, — на момент копирования. Вставьте в любую модель: получите 3 пробы, выбор первой, вопрос и прогноз.</p>' +
+      '<pre class="promptbox auditprompt" id="auditPrompt">' + esc(buildAuditPrompt(A)) + '</pre>' +
+      '<div class="cardfoot"><button class="btn sm primary" onclick="copyAuditPrompt()">Скопировать промпт</button><button class="btn sm" onclick="exportAuditPrompt()">Скачать .md</button></div>' +
+      '<p class="small muted" style="margin:10px 0 0">Промпт уходит тому, кому вы его отправите — в нём ваши ответы.</p>' +
+    '</section></div>' +
+    assetsSectionHtml() + (hist.length ? historySectionHtml() : '');
+  return out;
+}
+function renderMe(){ const el = document.getElementById('view-me'); if(el) el.innerHTML = meHtml(); }
 
 function openHelp(){
   showModal(
@@ -2025,6 +2098,7 @@ function openHelp(){
       '<div class="hstep"><b>4. Сверка</b><p>Срок наступил — записываете, что вышло на самом деле. Вывод уходит в «Что я знаю», факт — в «Мои опоры».</p></div>'+
     '</div>'+
     '<p class="small muted" style="margin:12px 0 6px"><b>Когда сюда идти:</b> предстоит выбор · смущает убеждение · делаете ставку. Один вопрос за раз; приложение молчит, пока срок не наступил.</p>'+
+    '<p class="small muted" style="margin:0 0 8px"><b>Обо мне</b> — вкладка, где лежат профиль разбора, активы, фокус и промпт для ИИ. Ответы можно менять: активы и промпт пересоберутся.</p>'+
     '<div class="mrow"><button class="btn sm primary" onclick="openAudit()">Пройти разбор</button><button class="btn sm" onclick="openStartTest()">Подобрать стартовую точку</button><button class="btn sm" onclick="openStartMap()">Куда направить усилия</button><button class="btn sm ghost" onclick="closeModal();loadDemo()">Посмотреть на примере</button><button class="btn sm ghost" onclick="closeModal()">Закрыть</button></div>'
   );
 }
